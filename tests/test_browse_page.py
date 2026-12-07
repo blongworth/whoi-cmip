@@ -369,6 +369,17 @@ def test_multi_variable_dataset_and_vocabulary():
     assert res["count"] == "1 dataset"
 
 
+def test_start_end_shown_as_iso_8601():
+    res = run_probe(
+        "const col = (f) => $$(`.tabulator-row .tabulator-cell[tabulator-field='${f}']`)"
+        ".map((c) => c.textContent);"
+        "out({start: col('time_start'), end: col('time_end')});"
+    )
+    # DRS "185001"/"201412" become ISO; values already in ISO stay as they are
+    assert set(res["start"]) == {"1850-01", "1993-01-01"}
+    assert set(res["end"]) == {"2014-12", "1993-01-02"}
+
+
 def test_search_matches_every_word_and_long_names():
     res = run_probe(
         "const s = $('#browse-search');"

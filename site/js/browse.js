@@ -17,6 +17,20 @@ import {
   copyBlock, joinVocabulary, searchWords, put, size
 } from "./common.js";
 
+/**
+ * DRS time-range strings (YYYY, YYYYMM, YYYYMMDD, YYYYMMDDhh, YYYYMMDDhhmm,
+ * YYYYMMDDhhmmss) as ISO 8601; anything else (already ISO, unknown) unchanged.
+ * Display only: sorting and downloads keep the catalog's value.
+ * @param {string | null | undefined} v
+ */
+function isoTime(v) {
+  const m = /^(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?$/.exec(v ?? "");
+  if (!m) return v;
+  const [, y, mo, d, h, mi, sec] = m;
+  return y + (mo ? `-${mo}` : "") + (d ? `-${d}` : "") + (h ? `T${h}` : "") + (mi ? `:${mi}` : "") +
+    (sec ? `:${sec}` : "");
+}
+
 const MAX_SNIPPET = 50; // datasets in the Python snippet and path list
 const TOP_N = 8; // facet values shown before "Show all"
 
@@ -131,8 +145,8 @@ async function main() {
      tooltip: (e, cell) => cell.getRow().getData().var_tip ?? "", formatter: (cell) => cell.getValue() ?? "—"},
     {field: "cadence", title: "table / freq"},
     {field: "level", title: "level", auto: true},
-    {field: "time_start", title: "start", formatter: (cell) => cell.getValue() ?? "—"},
-    {field: "time_end", title: "end", formatter: (cell) => cell.getValue() ?? "—"},
+    {field: "time_start", title: "start", formatter: (cell) => isoTime(cell.getValue()) ?? "—"},
+    {field: "time_end", title: "end", formatter: (cell) => isoTime(cell.getValue()) ?? "—"},
     {field: "size_gb", title: "GB", hozAlign: "right", sorter: "number",
      formatter: (cell) => fmt(cell.getValue(), 1)},
     {field: "n_files", title: "files", hozAlign: "right", sorter: "number",

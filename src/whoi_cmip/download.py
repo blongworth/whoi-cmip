@@ -11,6 +11,9 @@ kept as ``<dst>.bad`` for inspection, never installed. If the item has
 ``remote_mtime`` the file gets it as its mtime.
 
 An existing ``dst`` is never overwritten: it's re-verified and reported.
+With ``recheck_bad``, an existing ``<dst>.bad`` (and no ``dst``) is checked
+again instead of fetched again (after a fix to the check); it's renamed to
+``dst`` if it passes now, back to ``.bad`` if not.
 
 Items may list ``mirrors`` (ESGF replicas): if ``url`` fails (connection
 error, timeout, HTTP error), each mirror is tried in turn, resuming the same
@@ -82,6 +85,7 @@ class FetchError(RuntimeError):
 RESULT_STATUSES = (
     "would_download",
     "would_resume",
+    "would_recheck",
     "present_ok",
     "present_bad",
     "downloaded",
@@ -191,6 +195,7 @@ def download_one(
     check: Check | None = None,
     dead_hosts: set[str] | None = None,
     fetcher: Fetcher | None = None,
+    recheck_bad: bool = False,
 ) -> Result:
     part = dst.with_name(dst.name + ".part")
     res = Result(a.rel_path, str(dst), "error", a.size_bytes)
@@ -200,6 +205,14 @@ def download_one(
         res.status, res.digest = ("present_ok" if ok else "present_bad"), digest
         res.error, res.size_bytes = err, dst.stat().st_size
         return res
+    bad = dst.with_name(dst.name + ".bad")
+    if recheck_bad and bad.exists() and not part.exists():
+        res.size_bytes = bad.stat().st_size
+        if not execute:
+            res.status = "would_recheck"
+            return res
+        bad.replace(part)
+        return finish_part(part, dst, a, check, res)
     start = part.stat().st_size if part.exists() and not is_cds else 0
     if not execute:
         res.status = "would_resume" if start else "would_download"
@@ -292,6 +305,7 @@ def run(
     check: Check | None = None,
     fetcher: Fetcher | None = None,
     workers: int = 1,
+    recheck_bad: bool = False,
 ) -> list[Result]:
     """Download every item (in order; ``workers`` > 1 runs that many at
     once, for CDS requests that mostly wait in the CDS queue)."""
@@ -308,7 +322,9 @@ def run(
 
     def one(a: Item) -> Result:
         dst = _safe_join(root, a.rel_path)
-        return download_one(a, dst, opener, execute, check, dead_hosts, fetcher)
+        return download_one(
+            a, dst, opener, execute, check, dead_hosts, fetcher, recheck_bad
+        )
 
     out = []
     if workers <= 1:

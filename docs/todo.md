@@ -266,8 +266,9 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 - [x] `check_esgf.py` pilot `CESM2-WACCM` (2026-11-30): plan correct, but
   the 3 `Ofx` files 404 at UCAR with no replica (`audit-findings.md`, "ESGF
   pilot"). Empties left in place.
-- [ ] Decide on the 3 CESM2-WACCM `Ofx` empties (no reachable copy): leave,
-  or quarantine without a replacement.
+- [x] The 3 CESM2-WACCM `Ofx` empties (no reachable copy): quarantined
+  without a replacement (2026-12-06, `audit-findings.md` "ESGF pilot").
+  Left: `rmdir` the three emptied `Ofx/*/gn/1` dirs (Brett).
 - [x] `CAS-ESM2-0` repaired in place (2026-11-30): 33 empties re-downloaded,
   quarantined and replaced; `check_nc` 33/33 ok (`audit-findings.md`).
 - [x] `whoi_cmip6` rebuilt, checked and promoted with the repaired
@@ -318,8 +319,9 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   only root can read on HPC, never the repo.
 - [x] Empties replaced in place, with SAM0-UNICON's missing files (incl.
   the `tasmax` 9): CAS-ESM2-0, SAM0-UNICON (2026-11-30), EC-Earth3-CC
-  (2026-12-03); 14,455 of 14,462 fixed, `whoi_cmip6` promoted. Left:
-  CESM2-WACCM 3 (no copy), KACE-1-0-G 4 (after its label decision).
+  (2026-12-03); 14,455 of 14,462 fixed, `whoi_cmip6` promoted. CESM2-WACCM
+  3 (no copy) quarantined 2026-12-06. Left: KACE-1-0-G 4 (after its label
+  decision).
 - [ ] Apply the gap batch (written approval per manifest, `--limit 2`
   first): missing files into `single` dirs (incl. GISS lig127k 3000-3099
   if on ESGF). `check_nc` on touched dirs, rebuild, check and promote

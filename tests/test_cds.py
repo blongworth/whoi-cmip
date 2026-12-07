@@ -358,6 +358,26 @@ def test_check_fetched(tmp_path, store):
     assert "not in reference" in cds.check_fetched(name, it_ref)
 
 
+def test_check_matches_old_grib_code_names(tmp_path):
+    # old CDS: p71.162; new CDS: viwve with GRIB_paramId 162071
+    d = date(2026, 1, 1)
+    ref = write_cds_nc(tmp_path / "ref.nc", day_times(d), var="p71.162", units="u")
+    it = _item("x.nc", 4, "2026-01-01T00:00:00", "2026-01-01T18:00:00", str(ref))
+    new = write_cds_nc(tmp_path / "new.nc", day_times(d), var="viwve", units="u")
+    assert "not in reference" in cds.check_fetched(new, it)  # no paramId
+    with netCDF4.Dataset(new, "a") as ds:
+        ds.variables["viwve"].GRIB_paramId = np.int64(162071)
+    assert cds.check_fetched(new, it) is None
+    other = write_cds_nc(tmp_path / "o.nc", day_times(d), var="viwvn", units="u")
+    with netCDF4.Dataset(other, "a") as ds:
+        ds.variables["viwvn"].GRIB_paramId = np.int64(162072)
+    assert "not in reference" in cds.check_fetched(other, it)
+    units = write_cds_nc(tmp_path / "un.nc", day_times(d), var="viwve", units="v")
+    with netCDF4.Dataset(units, "a") as ds:
+        ds.variables["viwve"].GRIB_paramId = np.int64(162071)
+    assert "units" in cds.check_fetched(units, it)
+
+
 def test_check_monthly_compares_dates_only(tmp_path):
     # accumulations are stamped 06:00 in new-CDS monthly means
     times = [datetime(2026, mo, 1, 6) for mo in range(1, 9)]
@@ -493,6 +513,36 @@ def test_download_cds_checks_one_at_a_time(tmp_path, m, store):
     )
     assert {r.status for r in res} == {"downloaded"}
     assert peak[0] == 1
+
+
+def test_recheck_bad(tmp_path, m, store):
+    exp = cds.expected(m, date(2026, 8, 31), date(2026, 8, 31)).filter(
+        group="single-levels/6hr"
+    )
+    fm = _fetch_manifest(cds.fetch_items(cds.status(exp, m, store, True), m))
+    from whoi_cmip.products import check_fetched
+
+    stage = tmp_path / "staging"
+    dst = stage / DAY.format("2026-08-31")
+    bad = dst.with_name(dst.name + ".bad")
+    write_cds_nc(bad, day_times(date(2026, 8, 31)))  # passes the check now
+    never = FakeCds(_good, fail={DAY.format("2026-08-31")})
+    kw = {"check": check_fetched, "fetcher": never, "recheck_bad": True}
+    res = run(fm, stage, None, execute=False, **kw)
+    assert [r.status for r in res] == ["would_recheck"]
+    res = run(fm, stage, None, execute=True, **kw)
+    assert [r.status for r in res] == ["downloaded"] and never.calls == []
+    assert dst.exists() and not bad.exists()
+    # still failing: stays .bad, not fetched again
+    dst.replace(bad)
+    with netCDF4.Dataset(bad, "a") as ds:
+        ds.variables["t2m"].units = "degC"
+    res = run(fm, stage, None, execute=True, **kw)
+    assert [r.status for r in res] == ["content_bad"] and never.calls == []
+    assert bad.exists() and not dst.exists()
+    # without the flag a .bad file is ignored and the file fetched again
+    res = run(fm, stage, None, execute=True, check=check_fetched, fetcher=never)
+    assert [r.status for r in res] == ["error"] and len(never.calls) == 1
 
 
 def test_download_cds_needs_check_and_fetcher(tmp_path):

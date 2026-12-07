@@ -380,7 +380,8 @@ def check_fetched(path: str | os.PathLike, item: FetchItem) -> str | None:
     Readable NetCDF with one data variable; exactly ``n_steps`` time steps
     from ``time_first`` to ``time_last``; every step's ``expver`` is the
     source's; same variable name, units, grid and levels as
-    ``reference_path``; for a replacement, the months the old file held as
+    ``reference_path`` (old-CDS files may name it by GRIB code, see
+    ``_ref_name``); for a replacement, the months the old file held as
     final are unchanged."""
     import netCDF4
     import numpy as np
@@ -420,28 +421,42 @@ def check_fetched(path: str | os.PathLike, item: FetchItem) -> str | None:
             netCDF4.Dataset(path, mode="r") as new,
             netCDF4.Dataset(ref, mode="r") as old,
         ):
-            if var not in old.variables:
+            ov = _ref_name(new, old, var)
+            if ov is None:
                 return f"variable {var} not in reference {ref}"
             tn, to = time_var(new), time_var(old)
             for what, a, b in (
                 (
                     "units",
                     getattr(new.variables[var], "units", None),
-                    getattr(old.variables[var], "units", None),
+                    getattr(old.variables[ov], "units", None),
                 ),
-                ("grid", _shape(new, var, tn), _shape(old, var, to)),
+                ("grid", _shape(new, var, tn), _shape(old, ov, to)),
                 ("levels", _levels(new), _levels(old)),
             ):
                 if a != b:
                     return f"{what} {a!r} differs from reference {b!r} ({ref})"
             if item.replaces and "expver" in old.variables and to and tn:
-                return _same_final_steps(new, old, var, tn, to, item.expver, np)
+                return _same_final_steps(new, old, var, ov, tn, to, item.expver, np)
     except NC_ERRORS as exc:
         return f"reference compare: {type(exc).__name__}: {exc}"
     return None
 
 
-def _same_final_steps(new, old, var, tn, to, want, np) -> str | None:
+def _ref_name(new, old, var: str) -> str | None:
+    """The reference file's name for ``var``. Old-CDS files name some fields
+    by GRIB code (``p71.162``); the new CDS uses the short name (``viwve``)
+    and records ``GRIB_paramId`` 162071. Only that exact code matches."""
+    if var in old.variables:
+        return var
+    pid = getattr(new.variables[var], "GRIB_paramId", None)
+    if pid is None:
+        return None
+    code = f"p{int(pid) % 1000}.{int(pid) // 1000}"
+    return code if code in old.variables else None
+
+
+def _same_final_steps(new, old, var, ov, tn, to, want, np) -> str | None:
     """Steps the old file held with the final expver must be equal in the
     new file (a year-file rewrite only adds months)."""
     ot, nt = old.variables[to][:].tolist(), new.variables[tn][:].tolist()
@@ -457,7 +472,7 @@ def _same_final_steps(new, old, var, tn, to, want, np) -> str | None:
         j = pos.get(t)
         if j is None:
             return f"final step {t} of the replaced file is missing"
-        a, b = old.variables[var][i], new.variables[var][j]
+        a, b = old.variables[ov][i], new.variables[var][j]
         if not np.ma.allequal(a, b):
             return f"final step {t} differs from the replaced file"
     return None

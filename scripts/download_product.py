@@ -14,7 +14,9 @@ the account's ~/.cdsapirc only. Each file is checked for its time steps,
 expver (final ERA5 only) and the reference file's variable, units, grid and
 levels (cds.check_fetched). Use a new staging root per run
 (<staging>/<product>/<date>) so leftovers never block a re-fetch.
---workers runs that many CDS requests at once.
+--workers runs that many CDS requests at once. --recheck-bad checks a
+staged .bad file again (after a fix to the check) instead of fetching it
+again: it becomes the staged file if it passes now, stays .bad if not.
 
 Example:
     uv run scripts/download_product.py --fetch manifests/fetch/2026-11-20-20crv3.yaml \\
@@ -85,6 +87,11 @@ def main(
     ap.add_argument(
         "--workers", type=int, default=1, help="files at once (CDS: e.g. 4)"
     )
+    ap.add_argument(
+        "--recheck-bad",
+        action="store_true",
+        help="check staged .bad files again instead of re-fetching them",
+    )
     args = ap.parse_args(argv)
 
     m = load(args.fetch, FetchManifest)
@@ -119,6 +126,7 @@ def main(
             check=check_fetched,
             fetcher=fetcher,
             workers=args.workers,
+            recheck_bad=args.recheck_bad,
         )
     except ValueError as exc:
         ap.error(str(exc))

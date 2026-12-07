@@ -323,6 +323,7 @@ _BAD_DOWNLOAD = {
     "error",
     "would_download",
     "would_resume",
+    "would_recheck",
 }
 
 

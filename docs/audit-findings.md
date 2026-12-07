@@ -250,7 +250,7 @@ Consequences for the repair plan:
   decide the label question first. Pilot on `CESM2-WACCM` (3 all-empty
   datasets, numeric dirs), then `CAS-ESM2-0` (bare-date dirs).
 
-### ESGF pilot: CESM2-WACCM (2026-11-30, open: no reachable copy)
+### ESGF pilot: CESM2-WACCM (2026-11-30; empties quarantined 2026-12-06)
 `check_esgf --issues ... --source-id CESM2-WACCM` against the ORNL bridge:
 4 datasets queried, 0 errors; 6 files `match`, the 3 empties
 `size_mismatch`; version map 3 `all_empty` (to `v20190227`), 1 `single`
@@ -266,10 +266,16 @@ and the AWS `esgf-world` mirror returned 404. The same field from other
 CESM2-WACCM experiments and members is reachable, but each file has a
 different checksum, so it is not a faithful repair.
 
-- Status: on ESGF, **no reachable copy**. The empties stay in place; the
-  pilot moves were not planned or applied. Quarantining them without a
-  replacement is a later decision. Only side effect: empty dirs under
+- Status: on ESGF, **no reachable copy**. The pilot moves were not planned
+  or applied. Only side effect: empty dirs under
   `/proj/cmip6/tmp/staging/CMIP/NCAR/CESM2-WACCM/`.
+- 2026-12-06 (decision: quarantine without a replacement): repair manifest
+  `manifests/repairs/2026-12-06-cesm2-waccm-ofx.yaml` (the 3 `quarantine`
+  actions of the pilot only; with its `redownload`s `plan_moves` would pair
+  them and plan nothing), moves `manifests/moves/2026-12-06-cesm2-waccm-ofx.yaml`,
+  3 applied, problems=0, log `runs/2026-12-06_cesm2-waccm-ofx/moves.jsonl`.
+  The files are under `/proj/cmip6/tmp/quarantine/cmip6/CMIP/NCAR/CESM2-WACCM/`;
+  the three `gn/1` dirs in the store are now empty (not removed).
 - `download_esgf` used one URL per file (the original's when there is one).
   Replica fallback built 2026-11-30 (see SAM0-UNICON below); it would not
   have helped here, since these files have no replica.
@@ -805,6 +811,24 @@ Gate (`updates/era5/2026-12-04_L2-gate/`): monthly 165 `present_ok`, 11
 (2025-12-18 rechecked after the retry). Catalog rebuilt in the run dir: 117
 datasets (= live), 476,562 files; all checks pass except `data_vars` (ERA5
 data loads as coordinates, pre-existing; `docs/todo.md`).
+
+**Backfill batch 1, L3 (2026-12-04)**, run dir `updates/era5/2026-12-04_L3-b1-monthly/`:
+monthly means 2026-01..09, both groups, 43 files (2.6 GB), all passed;
+installed (approved BL). Catalog built in the run dir (476,605 files).
+
+**Backfill batch 2, L3 (2026-12-04 to 12-07)**, run dir
+`updates/era5/2026-12-04_L3-b2-1hr/`: 1hr 2026-01..09, 32 variables
+(geopotential frozen), 8,735 files, 210 GB. Jobs 456338, 456339 (1-day
+limit each) and 456340, about 170-180 files/h at 4 workers. 1,638 files
+were rejected as `content_bad`: the six vertical-integral flux variables.
+Old-CDS files name them by GRIB code (`p71.162`), the new CDS by short name
+(`viwve`, with `GRIB_paramId` 162071). The check now matches the exact
+parameter id (`cds._ref_name`); units, grid and levels are still compared.
+3 files failed with CDS `AccessDenied` (0 bytes) on two tries. Fix job 456952
+(`fetch-fix.yaml`, `download_product.py --recheck-bad`, 2 min): all 1,638
+re-checked files passed, and the 3 came on a request with the hours reversed.
+Install plan regenerated: 8,735 `planned` (the first plan, 7,094 moves, kept as
+`moves-add.first.yaml`).
 
 ### GLORYS12V1 (cataloged; open: duplicates)
 - **Monthly: 36 duplicate `_(1).nc` files.** 2019-2021 each have 24 files,

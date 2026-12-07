@@ -346,10 +346,10 @@ Re-fetch from the source (repair plan):
 - [ ] ERA5: pressure-level monthly means 2022 stop in September
   (`geopotential`, `specific_humidity`, `temperature`). (6hr
   `volumetric_soil_water_layer_4` `1998-11`: moot if the 6hr data is deleted.)
-- [ ] ERA5: the 2022 monthly-means files of the 11 wave variables hold ERA5T
+- [x] ERA5: the 2022 monthly-means files of the 11 wave variables hold ERA5T
   (old-CDS, `expver` dim 1/5; L2 audit 2026-12-04). Left out of the L2 repair
-  (maintainer, 2026-12-04); list in
-  `updates/era5/2026-12-04_L2-audit/fetch-mon.full.yaml`.
+  (maintainer, 2026-12-04). Re-fetched and replaced 2026-12-07
+  (`updates/era5/2026-12-07_L2-wave2022/`).
 - [ ] GREP daily gaps (longest 1999-06-26 to 2001-06-30), or list as incomplete.
 
 Set aside after a checksum pass (quarantine, never delete):

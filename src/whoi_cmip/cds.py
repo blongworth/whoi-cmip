@@ -363,8 +363,10 @@ def _iso(s: str | None) -> str | None:
 
 
 def _shape(ds, var: str, time_name: str | None) -> tuple:
+    """Grid shape: the dims other than time (and the old-CDS ``expver`` dim)."""
     v = ds.variables[var]
-    return tuple(n for d, n in zip(v.dimensions, v.shape) if d != time_name)
+    skip = {time_name, "expver"}
+    return tuple(n for d, n in zip(v.dimensions, v.shape) if d not in skip)
 
 
 def _levels(ds) -> list[float] | None:
@@ -456,25 +458,52 @@ def _ref_name(new, old, var: str) -> str | None:
     return code if code in old.variables else None
 
 
+def _steps(ds, name: str) -> list[str]:
+    """Time steps as ISO strings (files differ in time units)."""
+    import netCDF4
+
+    t = ds.variables[name]
+    cal = getattr(t, "calendar", "standard")
+    return [str(d)[:19] for d in netCDF4.num2date(t[:], t.units, cal)]
+
+
+def _final_in_old(old, ov: str, want: str, np):
+    """(time index, values) for each step the old file holds as final.
+
+    Two old layouts: new-CDS files have an ``expver`` value per time step;
+    old-CDS files mixing ERA5 and ERA5T have an ``expver`` dimension (1, 5)
+    and each step is filled under one of them, masked under the other."""
+    v = old.variables[ov]
+    ev = old.variables["expver"][:].tolist()
+    if "expver" in v.dimensions:
+        k = v.dimensions.index("expver") - 1  # axis once time is indexed
+        if int(want) not in [int(x) for x in ev]:
+            return
+        e = [int(x) for x in ev].index(int(want))
+        for i in range(v.shape[0]):
+            a = np.ma.take(v[i], e, axis=k)
+            if not np.ma.getmaskarray(a).all():
+                yield i, a
+    else:
+        for i, x in enumerate(ev):
+            if str(x) == want:
+                yield i, v[i]
+
+
 def _same_final_steps(new, old, var, ov, tn, to, want, np) -> str | None:
     """Steps the old file held with the final expver must be equal in the
-    new file (a year-file rewrite only adds months)."""
-    ot, nt = old.variables[to][:].tolist(), new.variables[tn][:].tolist()
-    if getattr(old.variables[to], "units", None) != getattr(
-        new.variables[tn], "units", None
-    ):
-        return "time units differ from the replaced file"
-    oe = [str(x) for x in old.variables["expver"][:].tolist()]
+    new file (a year-file rewrite only adds months). Old values packed as
+    short integers are compared within one packing step."""
+    ot, nt = _steps(old, to), _steps(new, tn)
     pos = {t: i for i, t in enumerate(nt)}
-    for i, (t, e) in enumerate(zip(ot, oe)):
-        if e != want:
-            continue
-        j = pos.get(t)
+    atol = float(getattr(old.variables[ov], "scale_factor", 0.0))
+    for i, a in _final_in_old(old, ov, want, np):
+        j = pos.get(ot[i])
         if j is None:
-            return f"final step {t} of the replaced file is missing"
-        a, b = old.variables[ov][i], new.variables[var][j]
-        if not np.ma.allequal(a, b):
-            return f"final step {t} differs from the replaced file"
+            return f"final step {ot[i]} of the replaced file is missing"
+        b = new.variables[var][j]
+        if not np.ma.allclose(a, b, rtol=1e-6, atol=atol):
+            return f"final step {ot[i]} differs from the replaced file"
     return None
 
 

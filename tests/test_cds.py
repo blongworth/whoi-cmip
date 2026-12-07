@@ -411,6 +411,61 @@ def test_check_year_rewrite_keeps_final_months(tmp_path):
     assert "differs from the replaced file" in cds.check_fetched(bad, it)
 
 
+def write_old_cds_nc(path: Path, vals: list[float], n_final: int) -> Path:
+    """Old-CDS layout: dim ``time`` (hours since 1900), an ``expver`` dim
+    (1, 5), packed shorts; steps up to ``n_final`` are under 1, later ones
+    under 5 (ERA5T), the other slice masked."""
+    times = month_times(2022, len(vals))
+    with netCDF4.Dataset(path, "w") as ds:
+        ds.createDimension("longitude", 4)
+        ds.createDimension("latitude", 3)
+        ds.createDimension("expver", 2)
+        ds.createDimension("time", len(times))
+        ds.createVariable("longitude", "f4", ("longitude",))[:] = np.arange(4)
+        ds.createVariable("latitude", "f4", ("latitude",))[:] = np.arange(3)
+        ds.createVariable("expver", "i4", ("expver",))[:] = [1, 5]
+        t = ds.createVariable("time", "i4", ("time",))
+        t.units, t.calendar = "hours since 1900-01-01 00:00:00.0", "gregorian"
+        t[:] = netCDF4.date2num(times, t.units, t.calendar)
+        v = ds.createVariable(
+            "mwp", "i2", ("time", "expver", "latitude", "longitude"), fill_value=-32767
+        )
+        v.scale_factor, v.add_offset, v.units = 0.001, 10.0, "s"
+        data = np.ma.masked_all((len(times), 2, 3, 4))
+        for i, x in enumerate(vals):
+            data[i, 0 if i < n_final else 1] = x
+        v[:] = data
+    return path
+
+
+def test_check_replaces_old_cds_expver_dim(tmp_path):
+    vals = [10.0 + 0.1 * i for i in range(12)]
+    old = write_old_cds_nc(tmp_path / "old.nc", vals, n_final=10)  # Nov-Dec ERA5T
+    it = _item(
+        "x.nc",
+        12,
+        "2022-01-01T00:00:00",
+        "2022-12-01T00:00:00",
+        ref=str(old),
+        replaces=True,
+        day=False,
+    )
+    new_vals = [10.0 + 0.1 * i for i in range(10)] + [20.0, 21.0]
+    times = month_times(2022, 12)
+    good = write_cds_nc(
+        tmp_path / "good.nc", times, var="mwp", units="s", value=new_vals
+    )
+    assert cds.check_fetched(good, it) is None
+    bad_vals = [10.5] + new_vals[1:]  # January was final and changed
+    bad = write_cds_nc(tmp_path / "bad.nc", times, var="mwp", units="s", value=bad_vals)
+    assert "final step 2022-01-01" in cds.check_fetched(bad, it)
+    short = write_cds_nc(
+        tmp_path / "short.nc", times[:9], var="mwp", units="s", value=new_vals[:9]
+    )
+    it9 = it.model_copy(update={"n_steps": 9, "time_last": "2022-09-01T00:00:00"})
+    assert "missing" in cds.check_fetched(short, it9)
+
+
 # --- download ----------------------------------------------------------------
 
 

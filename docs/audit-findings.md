@@ -812,6 +812,19 @@ Gate (`updates/era5/2026-12-04_L2-gate/`): monthly 165 `present_ok`, 11
 datasets (= live), 476,562 files; all checks pass except `data_vars` (ERA5
 data loads as coordinates, pre-existing; `docs/todo.md`).
 
+**2022 wave monthly means (2026-12-07)**, run dir `updates/era5/2026-12-07_L2-wave2022/`:
+the 11 files left out of the L2 repair (`fetch.yaml`, from
+`fetch-mon.full.yaml`). Job 456962, 14 min, all 11 passed. Their old-CDS
+layout (an `expver` dimension (1, 5), packed shorts, hours since 1900) needed
+a check change: the grid skips the `expver` dim, steps are compared as dates,
+and packed values within one packing step. Checked by hand for
+`significant_height_of_combined_wind_waves_and_swell`: Jan-Sep (final in the old
+file) and Oct-Dec (ERA5T in the old file) all equal the new final data to
+within 5.3e-05 m (half the packing step). Replace plan `moves-replace.yaml`:
+11 quarantine + 11 install (quarantine `20261204T165744Z`), applied (approved BL
+2026-12-07). Catalog rebuilt in the run dir (job 456969): 485,340 files, checks
+OK except `data_vars`.
+
 **Backfill batch 1, L3 (2026-12-04)**, run dir `updates/era5/2026-12-04_L3-b1-monthly/`:
 monthly means 2026-01..09, both groups, 43 files (2.6 GB), all passed;
 installed (approved BL). Catalog built in the run dir (476,605 files).

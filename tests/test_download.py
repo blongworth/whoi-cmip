@@ -194,3 +194,106 @@ def test_all_copies_fail(repairs, fake_esgf, tmp_path):
     res = run(m, tmp_path / "staging", srv, execute=True)
     assert {r.status for r in res} == {"error"}
     assert "down.invalid" in res[0].error and "data.example.invalid" in res[0].error
+
+
+def _nc_bytes(tmp_path) -> bytes:
+    import netCDF4
+
+    p = tmp_path / "src.nc"
+    with netCDF4.Dataset(p, "w") as ds:
+        ds.createDimension("time", 2)
+        t = ds.createVariable("time", "f8", ("time",))
+        t.units = "hours since 2000-01-01"
+        t[:] = [0, 1]
+        v = ds.createVariable("water_temp", "f4", ("time",), zlib=True)
+        v[:] = [1.0, 2.0]
+    return p.read_bytes()
+
+
+def test_content_check_only(tmp_path):
+    """THREDDS subsets: no checksum or size; the deep NetCDF read decides."""
+    from datetime import UTC, datetime
+
+    from whoi_cmip.download import nc_content_check
+    from whoi_cmip.manifest import RepairAction
+
+    good = _nc_bytes(tmp_path)
+
+    def manifest(content_check=True):
+        acts = [
+            RepairAction(
+                action="redownload",
+                reason="nc_truncated",
+                drs_rel_path=f"h/{n}.nc",
+                url=f"https://ncss.example/{n}.nc",
+                content_check=content_check,
+            )
+            for n in ("good", "cut")
+        ]
+        return RepairManifest(
+            created=datetime.now(UTC), created_by="t", inputs={}, actions=acts
+        )
+
+    srv = FakeServer({"good.nc": good, "cut.nc": good[: len(good) // 2]})
+    res = run(
+        manifest(True),
+        tmp_path / "s1",
+        srv,
+        execute=True,
+        check=nc_content_check,
+    )
+    assert {r.drs_rel_path: r.status for r in res} == {
+        "h/good.nc": "downloaded",
+        "h/cut.nc": "content_bad",
+    }
+    assert (tmp_path / "s1" / "h" / "cut.nc.bad").exists()
+
+
+def test_content_check_expect_time(tmp_path):
+    """NCSS returns the nearest time for a missing one: a wrong day fails."""
+    from whoi_cmip.download import nc_content_check
+    from whoi_cmip.manifest import RepairAction
+
+    p = tmp_path / "x.nc"
+    p.write_bytes(_nc_bytes(tmp_path))  # first time 2000-01-01T00:00:00
+
+    def act(t):
+        return RepairAction(
+            action="redownload",
+            reason="r",
+            drs_rel_path="x.nc",
+            url="u",
+            content_check=True,
+            expect_time=t,
+        )
+
+    assert nc_content_check(p, act("2000-01-01T00:00:00")) is None
+    assert "expected" in nc_content_check(p, act("2000-01-02T00:00:00"))
+
+
+def test_complete_part_is_verified_without_request(tmp_path):
+    """A job killed after the last byte but before the check: no Range past
+    the end (HTTP 416), the .part is just verified and renamed."""
+    from datetime import UTC, datetime
+
+    from whoi_cmip.manifest import RepairAction
+
+    data = b"x" * 5000
+    act = RepairAction(
+        action="redownload",
+        reason="r",
+        drs_rel_path="h/a.nc",
+        url="https://e/a.nc",
+        size_bytes=len(data),
+    )
+    m = RepairManifest(
+        created=datetime.now(UTC), created_by="t", inputs={}, actions=[act]
+    )
+    part = tmp_path / "s" / "h" / "a.nc.part"
+    part.parent.mkdir(parents=True)
+    part.write_bytes(data)
+    srv = FakeServer({"a.nc": data})
+    (r,) = run(m, tmp_path / "s", srv, execute=True)
+    assert r.status == "downloaded"
+    assert srv.calls == []
+    assert (tmp_path / "s" / "h" / "a.nc").read_bytes() == data

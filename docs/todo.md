@@ -319,6 +319,10 @@ Re-fetch from the source (repair plan):
   (`geopotential`, `specific_humidity`, `temperature`); 6hr
   `volumetric_soil_water_layer_4` has `1998-11` holding October.
 - [ ] GREP daily gaps (longest 1999-06-26 to 2001-06-30), or list as incomplete.
+  2026-12-07: CMEMS no longer serves GREP v2 (only `202311`: 3 members, FOAM
+  dropped), so the 12 truncated files and the gaps have no like-for-like
+  source (`audit-findings.md`, GREP). Decide: freeze v2 (quarantine the 12
+  truncated files), and/or add `202311` as a separate product (~17 TB daily).
 
 Set aside after a checksum pass (quarantine, never delete):
 - [ ] GLORYS12V1 monthly: 36 `_(1).nc` copies (about 46 GB).

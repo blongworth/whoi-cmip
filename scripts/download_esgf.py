@@ -2,8 +2,9 @@
 
 DRY RUN by default: prints what it would fetch. --execute downloads. Runs on
 the DTN (or any node with outbound HTTPS) as the service account. Files land
-in <staging-root>/<drs_rel_path>, are size- and checksum-verified, and are
-never written into the live store; installing them is a reviewed move
+in <staging-root>/<drs_rel_path>, are size- and checksum-verified (or, for
+actions with content_check, e.g. HYCOM THREDDS subsets, by a deep NetCDF
+read), and are never written into the live store; installing them is a reviewed move
 (plan_moves.py --repairs, then apply_moves.py).
 
 Example:
@@ -23,6 +24,7 @@ import polars as pl
 from whoi_cmip.download import (
     DEFAULT_PROTECTED,
     Opener,
+    nc_content_check,
     requests_opener,
     run,
 )
@@ -57,6 +59,7 @@ def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
             execute=args.execute,
             protected=args.protect,
             progress=progress,
+            check=nc_content_check,
         )
     except ValueError as exc:
         ap.error(str(exc))
@@ -79,7 +82,14 @@ def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
     print(summ.sort("status"))
     bad = df.filter(
         pl.col("status").is_in(
-            ["checksum_mismatch", "size_mismatch", "present_bad", "error"]
+            [
+                "checksum_mismatch",
+                "size_mismatch",
+                "content_bad",
+                "unverifiable",
+                "present_bad",
+                "error",
+            ]
         )
     )
     return 1 if (args.execute and bad.height) else 0

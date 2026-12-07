@@ -62,6 +62,21 @@ def test_repair_action_rules():
     RepairAction(action="report_only", reason="retracted")
     with pytest.raises(ValidationError, match="redownload needs"):
         RepairAction(action="redownload", reason="x", url="https://e/x.nc")
+    with pytest.raises(ValidationError, match="content_check"):
+        RepairAction(
+            action="redownload", reason="x", url="https://e/x.nc", drs_rel_path="x.nc"
+        )
+    # no checksum: size alone, or a content check, is enough
+    RepairAction(
+        action="redownload", reason="x", url="u", drs_rel_path="x.nc", size_bytes=3
+    )
+    RepairAction(
+        action="redownload",
+        reason="x",
+        url="u",
+        drs_rel_path="x.nc",
+        content_check=True,
+    )
     with pytest.raises(ValidationError, match="local_path"):
         RepairAction(action="quarantine", reason="x")
     with pytest.raises(ValidationError, match="relative"):

@@ -741,6 +741,20 @@ catalog root.
   monthly downloads that stopped. The last file (2011-06-01) is truncated too,
   so the series probably ends where a download stopped. Proposal: re-fetch from
   CMEMS, or list as incomplete.
+- **No like-for-like source (checked 2026-12-07).** The store files are the
+  2018 GREP v2 release (`dataset: global-reanalysis-phy-001-031-grepv2-daily`,
+  history "Creation 2018-Nov-14"; 4 members x 6 variables, ~2.2 GB/day).
+  CMEMS STAC for `GLOBAL_MULTIYEAR_PHY_ENS_001_031` lists only version
+  `202311`: dataset `cmems_mod_glo_phy-all_my_0.25deg_P1D-m_202311`,
+  1993-01-01 to 2025-12-31, **3 members** (`cglo`, `glor`, `oras`; FOAM
+  dropped) plus `siconc`/`sithick`, native files
+  `<year>/<month>/cmems_mod_glo_phy-all_my_0.25deg_P1D-m-YYYYMMDD.nc`
+  (~1.4 GB/day). Re-fetching would mix two releases in one dataset, so the
+  12 truncated files and the gaps cannot be repaired in place. Options
+  (decision open): keep v2 frozen as an incomplete archive (quarantine the 12
+  truncated files, no replacement), and/or add `202311` as a separate product
+  (full daily 1993-2025 is ~12,000 files, ~17 TB; needs a CMEMS download path
+  with the maintainer's login, none exists yet).
 - **Monthly** is in the "ORAS5" dir: `ORAS5/oras5/monthly/global-reanalysis-phy-001-031`
   is GREP v2 monthly (27 files, 1993-2019), cataloged as `grep_monthly`.
 

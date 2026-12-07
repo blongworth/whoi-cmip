@@ -6,9 +6,12 @@ manifest; each has ``rel_path``, ``url``, ``size_bytes`` and optionally
 ``<dst>.part`` and resume with an HTTP Range request. A finished file is
 checked before it's renamed to ``dst``: size, then the checksum if there is
 one (ESGF), otherwise size alone (servers that publish no checksums), then an
-optional content ``check``. sha256 is always recorded. A file that fails is
-kept as ``<dst>.bad`` for inspection, never installed. If the item has
-``remote_mtime`` the file gets it as its mtime.
+optional content ``check``. Repair actions with ``content_check`` (THREDDS
+subsets: no checksum, no size known in advance) may rely on the check alone.
+sha256 is always recorded. A file that fails is kept as ``<dst>.bad`` for
+inspection, never installed. If the item has ``remote_mtime`` the file gets
+it as its mtime. A ``.part`` already at the expected size is verified without
+a new request.
 
 An existing ``dst`` is never overwritten: it's re-verified and reported.
 
@@ -140,7 +143,8 @@ def _verify(
     size = path.stat().st_size
     if a.size_bytes is not None and size != a.size_bytes:
         return False, "size_mismatch", "", f"size {size} != {a.size_bytes}"
-    if a.checksum is None and a.size_bytes is None:
+    content_only = getattr(a, "content_check", False) and check is not None
+    if a.checksum is None and a.size_bytes is None and not content_only:
         return False, "unverifiable", "", "no checksum and no size"
     algo = (a.checksum_type or "SHA256").lower() if a.checksum else "sha256"
     digest = sha256_file(path) if algo == "sha256" else _digest(path, algo)
@@ -149,6 +153,28 @@ def _verify(
     if check is not None and (problem := check(path, a)):
         return False, "content_bad", digest, problem
     return True, "", digest, None
+
+
+def nc_problem(path: Path, a: Item) -> str | None:
+    """Deep NetCDF read of a downloaded file: None if ``ok`` and (when the
+    item has ``expect_time``) its first time is the expected one."""
+    from whoi_cmip.ncinfo import check_file
+
+    row = check_file(path, deep=True)
+    if row["nc_status"] != "ok":
+        return f"nc_status={row['nc_status']}: {row['nc_error']}"
+    want = getattr(a, "expect_time", None)
+    if want is not None and row["time_first"] != want:
+        return f"time_first {row['time_first']} != expected {want}"
+    return None
+
+
+def nc_content_check(path: Path, a: Item) -> str | None:
+    """``Check`` for repair actions with ``content_check`` (``nc_problem``).
+    Items without the flag pass (None)."""
+    if not getattr(a, "content_check", False):
+        return None
+    return nc_problem(path, a)
 
 
 def _digest(path: Path, algo: str) -> str:
@@ -178,6 +204,10 @@ def download_one(
     if not execute:
         res.status = "would_resume" if start else "would_download"
         return res
+    if a.size_bytes is not None and start == a.size_bytes:
+        # finished but not verified (e.g. the job died in the check): a Range
+        # request past the end would get HTTP 416, so verify it as it is
+        return finish_part(part, dst, a, check, res)
     dst.parent.mkdir(parents=True, exist_ok=True)
     dead = set() if dead_hosts is None else dead_hosts
     errors = []

@@ -75,7 +75,8 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
 - [x] `hycom_gofs30`, `hycom_gofs31` and `eccov5` load with their
   `open_kwargs` (HYCOM `tau`, ECCO lat-lon `months since`; HPC 2026-11-20).
 - [ ] Repair proposals: move the complete nested ECCO `THETA_1992.nc` over
-  the truncated one; quarantine HYCOM `1999/1992/` stray file.
+  the truncated one; ~~quarantine HYCOM `1999/1992/` stray file~~ (done
+  2026-12-07).
 
 - [x] **Build the store vocabulary on HPC** (live 2026-11-23;
   `docs/audit-runbook.md` 8b). All ERA5 variables matched the ECMWF
@@ -313,6 +314,11 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 Re-fetch from the source (repair plan):
 - [ ] 36 damaged files: GREP daily 12 truncated, HYCOM 15 + 4 empty and 4
   truncated, ECCOv5 `THETA_1992.nc` (list in "X4 check_nc: 36 damaged files").
+  HYCOM done 2026-12-07 except `analysis/` 2013-08-02 (no source: leave, or
+  quarantine without a replacement); GREP has no like-for-like source.
+- [ ] HYCOM `analysis/`: 44 files whose time is the previous day's. Check
+  whether they are NCSS nearest-time substitutes (time not on the upstream
+  axis) and relabel or list them.
 - [ ] BRAN2020: 3 files with wrong times (`south_salt_1999_330`,
   `north_temp_2000_085`, `north_temp_2003_229`).
 - [ ] ERA5: pressure-level monthly means 2022 stop in September

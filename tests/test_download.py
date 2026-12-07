@@ -297,3 +297,15 @@ def test_complete_part_is_verified_without_request(tmp_path):
     assert r.status == "downloaded"
     assert srv.calls == []
     assert (tmp_path / "s" / "h" / "a.nc").read_bytes() == data
+
+
+def test_read_timeout_does_not_mark_host_dead():
+    import requests
+
+    from whoi_cmip.download import _unreachable
+
+    assert not _unreachable(requests.ReadTimeout("slow subset"))
+    assert not _unreachable(requests.HTTPError("404"))
+    assert _unreachable(requests.ConnectTimeout("no answer"))
+    assert _unreachable(requests.ConnectionError("refused"))
+    assert _unreachable(ConnectionError("no route to host"))

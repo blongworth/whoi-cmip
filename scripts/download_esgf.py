@@ -43,6 +43,13 @@ def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
         default=[DEFAULT_PROTECTED],
         help=f"refuse a staging root inside or above this (default {DEFAULT_PROTECTED})",
     )
+    ap.add_argument(
+        "--timeout",
+        type=float,
+        default=300.0,
+        help="read timeout in seconds (default 300; THREDDS NCSS subsets can "
+        "take longer to start sending)",
+    )
     args = ap.parse_args(argv)
 
     m = load(args.repairs, RepairManifest)
@@ -55,7 +62,7 @@ def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
         results = run(
             m,
             args.staging_root,
-            opener or requests_opener(),
+            opener or requests_opener(timeout=args.timeout),
             execute=args.execute,
             protected=args.protect,
             progress=progress,

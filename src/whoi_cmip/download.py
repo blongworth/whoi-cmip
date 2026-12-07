@@ -76,7 +76,8 @@ RESULT_STATUSES = (
 )
 
 
-def requests_opener(timeout: float = 300.0) -> Opener:
+def requests_opener(timeout: float = 300.0, connect_timeout: float = 30.0) -> Opener:
+    """``timeout`` is the read timeout (seconds without data)."""
     import requests
 
     s = requests.Session()
@@ -84,7 +85,7 @@ def requests_opener(timeout: float = 300.0) -> Opener:
 
     def open_(url: str, start: int) -> tuple[Iterator[bytes], bool]:
         headers = {"Range": f"bytes={start}-"} if start else {}
-        r = s.get(url, headers=headers, stream=True, timeout=timeout)
+        r = s.get(url, headers=headers, stream=True, timeout=(connect_timeout, timeout))
         r.raise_for_status()
         return r.iter_content(CHUNK), start > 0 and r.status_code == 206
 
@@ -124,15 +125,14 @@ def _host(url: str) -> str:
 
 
 def _unreachable(exc: OSError) -> bool:
-    """A failure to reach the host at all (not an HTTP error from it)."""
+    """A failure to connect to the host at all (not an HTTP error from it,
+    and not a slow answer: a read timeout is per request, e.g. a THREDDS
+    subset that takes minutes to build, so the host stays in use)."""
     import requests
 
-    if isinstance(exc, requests.HTTPError):
+    if isinstance(exc, requests.HTTPError | requests.ReadTimeout):
         return False
-    return isinstance(
-        exc,
-        requests.ConnectionError | requests.Timeout | ConnectionError | TimeoutError,
-    )
+    return isinstance(exc, requests.ConnectionError | ConnectionError)
 
 
 def _verify(

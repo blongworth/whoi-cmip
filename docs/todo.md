@@ -65,7 +65,8 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   `soda3122` rebuilt identical to `live`.
 - [ ] Re-run the site summary and render with the 13 enabled catalogs
   (`sbatch slurm/build_site.sbatch`); check a HYCOM or ECCO dataset page
-  shows the Notes block with the open options.
+  shows the Notes block with the open options. Rendered and published
+  2026-12-07 (release `20261207T221423Z`); page check still to do.
 - [x] Decided 2026-11-18: catalog `eccov5` (alpha, no final V5 exists);
   keep `prism` listed (no coordinates, intake-esm cannot join it).
 - [x] `eccov5`: the latlon one-step files load in date order with
@@ -241,10 +242,13 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 - [x] `check_esgf.py` pilot `CESM2-WACCM` (2026-11-30): plan correct, but
   the 3 `Ofx` files 404 at UCAR with no replica (`audit-findings.md`, "ESGF
   pilot"). Empties left in place.
-- [ ] Decide on the 3 CESM2-WACCM `Ofx` empties (no reachable copy): leave,
-  or quarantine without a replacement.
+- [x] The 3 CESM2-WACCM `Ofx` empties (no reachable copy): quarantined
+  without a replacement (decision 2026-12-06, applied 2026-12-07;
+  `manifests/moves/2026-12-06-cesm2-waccm-ofx.yaml`); empty dirs removed.
 - [x] `CAS-ESM2-0` repaired in place (2026-11-30): 33 empties re-downloaded,
   quarantined and replaced; `check_nc` 33/33 ok (`audit-findings.md`).
+- [x] `whoi_cmip6` rebuilt and promoted after the CESM2-WACCM `Ofx`
+  quarantine (2026-12-07; invalid 2,304 -> 2,301, datasets unchanged).
 - [x] `whoi_cmip6` rebuilt, checked and promoted with the repaired
   CAS-ESM2-0 and SAM0-UNICON files, site rebuilt (2026-12-02). Post-repair
   ncinfo passed after the L4 ncinfo (last dir wins); no rescan needed.
@@ -294,7 +298,8 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 - [x] Empties replaced in place, with SAM0-UNICON's missing files (incl.
   the `tasmax` 9): CAS-ESM2-0, SAM0-UNICON (2026-11-30), EC-Earth3-CC
   (2026-12-03); 14,455 of 14,462 fixed, `whoi_cmip6` promoted. Left:
-  CESM2-WACCM 3 (no copy), KACE-1-0-G 4 (after its label decision).
+  KACE-1-0-G 4 (after its label decision). CESM2-WACCM 3 (no copy)
+  quarantined 2026-12-07.
 - [ ] Apply the gap batch (written approval per manifest, `--limit 2`
   first): missing files into `single` dirs (incl. GISS lig127k 3000-3099
   if on ESGF). `check_nc` on touched dirs, rebuild, check and promote
@@ -309,13 +314,15 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   underscore names, stray `logs/`/`runs/` dirs, version dir
   renames.
 
-## Cleanup proposals (need approval; nothing done)
+## Cleanup proposals (need approval)
 
 Re-fetch from the source (repair plan):
 - [ ] 36 damaged files: GREP daily 12 truncated, HYCOM 15 + 4 empty and 4
   truncated, ECCOv5 `THETA_1992.nc` (list in "X4 check_nc: 36 damaged files").
-  HYCOM done 2026-12-07 except `analysis/` 2013-08-02 (no source: leave, or
-  quarantine without a replacement); GREP has no like-for-like source.
+  HYCOM done 2026-12-07: 22 re-fetched; `analysis/` 2013-08-02 (no source)
+  quarantined without a replacement
+  (`manifests/moves/2026-12-07-hycom-cleanup.yaml`, applied 2026-12-07).
+  Left: GREP (no like-for-like source) and ECCOv5 `THETA_1992.nc`.
 - [ ] HYCOM `analysis/`: 44 files whose time is the previous day's. Check
   whether they are NCSS nearest-time substitutes (time not on the upstream
   axis) and relabel or list them.
@@ -332,13 +339,25 @@ Re-fetch from the source (repair plan):
 
 Set aside after a checksum pass (quarantine, never delete):
 - [ ] GLORYS12V1 monthly: 36 `_(1).nc` copies (about 46 GB).
-- [ ] HYCOM: 363 files of `GOFS30/1993` copied to `GOFS31/global/1994` (1.05 TB).
+- [x] HYCOM: 363 files of `GOFS30/1993` copied to `GOFS31/global/1994` (1.05 TB).
+  sha256 2026-12-07 (`runs/2026-12-07_hycom_cleanup/`): all 363 pairs identical.
+  Quarantined 2026-12-07 (`manifests/moves/2026-12-07-hycom-dups.yaml`, from
+  `manifests/repairs/2026-12-07-hycom-dups.yaml`). The other 325 files in
+  `GOFS31/global/1994` stay. Space is freed only when the quarantine is
+  emptied (same filesystem).
+- [x] Rebuilt, checked and promoted `whoi_hycom_gofs30` and `whoi_hycom_gofs31`
+  after the cleanup and duplicate quarantines (2026-12-07,
+  `runs/2026-12-07_hycom_cleanup/catalog_*`): files unchanged (9,381; 20,945),
+  invalid 1 -> 0 and 363 -> 0, datasets unchanged (3; 4).
 - [ ] ERA5: `monthly-means/evaporation/x.nc`,
   `1hr/evaporation/1993-05-03_evaporation_corrupted.nc`, and the 21 yearly 1hr
   files for 2023-2025 (redundant with the daily files; catalog-invalid).
 - [ ] `era5/quarantine_2022_20260807T140218` (28 files): delete once the owner
   confirms.
 - [ ] Litter: `.DS_Store`, `._*`, `*.nc.lck`, `index.html` and `wget-log` under HYCOM.
+  HYCOM part (12 `wget-log*`, `GOFS30/1995/index.html`, and a saved FTP
+  listing named U+F021 in `HYCOMvGOFS30/`) quarantined 2026-12-07 (cleanup
+  moves); `HYCOMvGOFS30/1999/1992/` removed. The rest of the store is left.
 
 Decide what to do with:
 - [ ] `ORAS5` yearly `.tar.gz` archives (extract, and where, or leave listed).

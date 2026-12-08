@@ -279,10 +279,6 @@ products:
       - {match: '^latlon_monthly/', frequency: mon, level: latlon}
       - {match: '^latlon_\w+/\w+\.nc/\w+_(?P<start>(?P<end>\d{6,8}))\.nc$'}
       - {match: '^nctiles_', level: llc270}
-    exclude:
-      # complete copy of the truncated nctiles_monthly/THETA/THETA_1992.nc,
-      # nested in a mirrored path (docs/audit-findings.md, ECCOv5)
-      - {match: '^nctiles_monthly/THETA/Version5/', reason: nested copy of THETA_1992.nc (repair pending)}
     # latlon TIME is "months since 1992-01-01" with a standard calendar, which
     # xarray refuses to decode (HPC check 2026-11-20; daily SSH counts days
     # under the same units). The files still join on the raw values.

@@ -76,7 +76,7 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
 - [x] `hycom_gofs30`, `hycom_gofs31` and `eccov5` load with their
   `open_kwargs` (HYCOM `tau`, ECCO lat-lon `months since`; HPC 2026-11-20).
 - [ ] Repair proposals: move the complete nested ECCO `THETA_1992.nc` over
-  the truncated one; ~~quarantine HYCOM `1999/1992/` stray file~~ (done
+  the truncated one (done 2026-12-07, `manifests/moves/2026-12-07-ecco-theta1992.yaml`); ~~quarantine HYCOM `1999/1992/` stray file~~ (done
   2026-12-07).
 
 - [x] **Build the store vocabulary on HPC** (live 2026-11-23;
@@ -322,7 +322,13 @@ Re-fetch from the source (repair plan):
   HYCOM done 2026-12-07: 22 re-fetched; `analysis/` 2013-08-02 (no source)
   quarantined without a replacement
   (`manifests/moves/2026-12-07-hycom-cleanup.yaml`, applied 2026-12-07).
-  Left: GREP (no like-for-like source) and ECCOv5 `THETA_1992.nc`.
+  Left: GREP (no like-for-like source) and ECCOv5 `THETA_1992.nc`. ECCO
+  2026-12-07: the nested complete copy reads ok (deep read, 12 months of
+  1992; sha256 in `runs/2026-12-07_glorys_ecco/`). Moves
+  `manifests/moves/2026-12-07-ecco-theta1992.yaml` (quarantine the truncated
+  file, move the copy into its place) applied 2026-12-07, nested dirs
+  removed, `catalogs.yaml` exclude rule dropped. `whoi_eccov5` rebuilt:
+  10,797 files (THETA nctiles 25 -> 26 years), invalid 2 -> 0.
 - [ ] HYCOM `analysis/`: 44 files whose time is the previous day's. Check
   whether they are NCSS nearest-time substitutes (time not on the upstream
   axis) and relabel or list them.
@@ -338,7 +344,11 @@ Re-fetch from the source (repair plan):
   truncated files), and/or add `202311` as a separate product (~17 TB daily).
 
 Set aside after a checksum pass (quarantine, never delete):
-- [ ] GLORYS12V1 monthly: 36 `_(1).nc` copies (about 46 GB).
+- [x] GLORYS12V1 monthly: 36 `_(1).nc` copies (about 46 GB). sha256
+  2026-12-07 (`runs/2026-12-07_glorys_ecco/`): all 36 pairs identical.
+  Quarantine moves `manifests/moves/2026-12-07-glorys-dups.yaml` (from
+  `manifests/repairs/2026-12-07-glorys-dups.yaml`) applied 2026-12-07.
+  `whoi_glorys12v1_monthly` rebuilt: 373 files, invalid 36 -> 0.
 - [x] HYCOM: 363 files of `GOFS30/1993` copied to `GOFS31/global/1994` (1.05 TB).
   sha256 2026-12-07 (`runs/2026-12-07_hycom_cleanup/`): all 363 pairs identical.
   Quarantined 2026-12-07 (`manifests/moves/2026-12-07-hycom-dups.yaml`, from

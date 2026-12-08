@@ -111,6 +111,22 @@ def plan_reorg(
     return moves, report
 
 
+def _staged_problem(staged: Path, a) -> str | None:
+    """Re-verify a staged redownload (``--verify``): checksum if the action
+    has one, else size, plus a deep NetCDF read for ``content_check``."""
+    if a.checksum is not None:
+        if sha256_file(staged) != a.checksum.lower():
+            return "staged_checksum_mismatch"
+    elif a.size_bytes is not None and staged.stat().st_size != a.size_bytes:
+        return "staged_size_mismatch"
+    if getattr(a, "content_check", False):
+        from whoi_cmip.download import nc_problem
+
+        if nc_problem(staged, a) is not None:
+            return "staged_content_bad"
+    return None
+
+
 def plan_repair_moves(
     repairs: RepairManifest,
     staging_root: str,
@@ -161,8 +177,8 @@ def plan_repair_moves(
         if not staged.exists():
             report("not_staged", str(staged), str(final))
             continue
-        if verify and sha256_file(staged) != (a.checksum or "").lower():
-            report("staged_checksum_mismatch", str(staged), str(final))
+        if verify and (problem := _staged_problem(staged, a)):
+            report(problem, str(staged), str(final))
             continue
         orig = a.local_path if a.local_path and os.path.lexists(a.local_path) else None
         if orig is not None and Path(orig).is_relative_to(store):

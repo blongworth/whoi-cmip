@@ -8,6 +8,8 @@
 #   mkdir -p logs
 #   sbatch --export=ALL,REPAIRS=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=runs/<date>_esgf/download.parquet \
 #       slurm/download_esgf.sbatch
+# Optional: TIMEOUT (read timeout, seconds; default 300). THREDDS NCSS subsets
+# (HYCOM) build the file before sending: use e.g. TIMEOUT=1800.
 # Re-submitting resumes interrupted files (.part) and skips finished ones, so a
 # job that hits its time limit can simply be submitted again.
 #
@@ -34,4 +36,5 @@ if [[ -n "$first_url" ]]; then
     curl -sSI --max-time 30 -o /dev/null "$first_url"
 fi
 uv run --frozen scripts/download_esgf.py --repairs "$REPAIRS" \
-    --staging-root "$STAGING" --log "$LOG" --execute
+    --staging-root "$STAGING" --log "$LOG" --execute \
+    ${TIMEOUT:+--timeout "$TIMEOUT"}

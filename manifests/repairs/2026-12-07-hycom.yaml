@@ -1,0 +1,779 @@
+schema_version: 1
+created: '2026-12-07T15:24:13.196586Z'
+created_by: 'hand (blongworth/Claude): HYCOM damaged files from X4 check_nc, sources checked 2026-12-07'
+inputs:
+  ncinfo: runs/2026-11-14_X4/ncinfo_ocean_reanalysis
+actions:
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003051512_t000.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003051512_t000.nc
+  url: https://data.hycom.org/datasets/GLBv0.08/expt_53.X/data/2003/hycom_GLBv0.08_532_2003051512_t000.nc
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: 4827801984
+  content_check: true
+  expect_time: '2003-05-15T12:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: data.hycom.org raw
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052512_t000.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052512_t000.nc
+  url: https://data.hycom.org/datasets/GLBv0.08/expt_53.X/data/2003/hycom_GLBv0.08_532_2003052512_t000.nc
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: 4827801984
+  content_check: true
+  expect_time: '2003-05-25T12:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: data.hycom.org raw
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052712_t000.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052712_t000.nc
+  url: https://data.hycom.org/datasets/GLBv0.08/expt_53.X/data/2003/hycom_GLBv0.08_532_2003052712_t000.nc
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: 4827801984
+  content_check: true
+  expect_time: '2003-05-27T12:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: data.hycom.org raw
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052912_t000.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052912_t000.nc
+  url: https://data.hycom.org/datasets/GLBv0.08/expt_53.X/data/2003/hycom_GLBv0.08_532_2003052912_t000.nc
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: 4827801984
+  content_check: true
+  expect_time: '2003-05-29T12:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: data.hycom.org raw
+- action: redownload
+  reason: nc_truncated
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2001/hycom_GLBv0.08_53x_20011008_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS31/2001/hycom_GLBv0.08_53x_20011008_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBv0.08/expt_53.X/data/2001?var=salinity&var=water_temp&var=water_u&var=water_v&north=60&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2001-10-08T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2001-10-08T00:00:00'
+  evidence:
+    nc_status: truncated
+    source: ncss.hycom.org subset (re-cut of 2001-10-09 matched the store copy exactly)
+- action: redownload
+  reason: nc_truncated
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2007/hycom_GLBv0.08_53x_20070511_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS31/2007/hycom_GLBv0.08_53x_20070511_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBv0.08/expt_53.X/data/2007?var=salinity&var=water_temp&var=water_u&var=water_v&north=60&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2007-05-11T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2007-05-11T00:00:00'
+  evidence:
+    nc_status: truncated
+    source: ncss.hycom.org subset (re-cut of 2001-10-09 matched the store copy exactly)
+- action: redownload
+  reason: nc_truncated
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2007/hycom_GLBv0.08_53x_20071015_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS31/2007/hycom_GLBv0.08_53x_20071015_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBv0.08/expt_53.X/data/2007?var=salinity&var=water_temp&var=water_u&var=water_v&north=60&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2007-10-15T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2007-10-15T00:00:00'
+  evidence:
+    nc_status: truncated
+    source: ncss.hycom.org subset (re-cut of 2001-10-09 matched the store copy exactly)
+- action: redownload
+  reason: nc_truncated
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2008/hycom_GLBv0.08_53x_20080120_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS31/2008/hycom_GLBv0.08_53x_20080120_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBv0.08/expt_53.X/data/2008?var=salinity&var=water_temp&var=water_u&var=water_v&north=60&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2008-01-20T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2008-01-20T00:00:00'
+  evidence:
+    nc_status: truncated
+    source: ncss.hycom.org subset (re-cut of 2001-10-09 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130801_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130801_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-01T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-01T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130803_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130803_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-03T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-03T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130804_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130804_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-04T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-04T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130805_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130805_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-05T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-05T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130806_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130806_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-06T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-06T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130807_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130807_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-07T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-07T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130808_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130808_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-08T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-08T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130809_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130809_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-09T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-09T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130810_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130810_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-10T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-10T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130811_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130811_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-11T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-11T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130812_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130812_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-12T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-12T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130813_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130813_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-13T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-13T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130814_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130814_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-14T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-14T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: redownload
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130815_t00.nc
+  drs_rel_path: ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130815_t00.nc
+  url: https://ncss.hycom.org/thredds/ncss/grid/GLBu0.08/expt_90.9?var=surf_el&var=salinity&var=water_temp&var=water_u&var=water_v&north=65.04&south=30&west=-85.04&east=-40&horizStride=1&vertCoord=&accept=netcdf4&time=2013-08-15T00%3A00%3A00Z
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: true
+  expect_time: '2013-08-15T00:00:00'
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003051512_t000.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: data.hycom.org raw
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052512_t000.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: data.hycom.org raw
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052712_t000.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: data.hycom.org raw
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2003/hycom_GLBv0.08_532_2003052912_t000.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: data.hycom.org raw
+- action: quarantine
+  reason: nc_truncated
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2001/hycom_GLBv0.08_53x_20011008_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: truncated
+    source: ncss.hycom.org subset (re-cut of 2001-10-09 matched the store copy exactly)
+- action: quarantine
+  reason: nc_truncated
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2007/hycom_GLBv0.08_53x_20070511_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: truncated
+    source: ncss.hycom.org subset (re-cut of 2001-10-09 matched the store copy exactly)
+- action: quarantine
+  reason: nc_truncated
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2007/hycom_GLBv0.08_53x_20071015_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: truncated
+    source: ncss.hycom.org subset (re-cut of 2001-10-09 matched the store copy exactly)
+- action: quarantine
+  reason: nc_truncated
+  dataset_id: hycom_gofs31
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2008/hycom_GLBv0.08_53x_20080120_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: truncated
+    source: ncss.hycom.org subset (re-cut of 2001-10-09 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130801_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130803_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130804_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130805_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130806_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130807_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130808_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130809_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130810_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130811_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130812_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130813_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130814_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: nc_empty
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130815_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: ncss.hycom.org subset (re-cut of 2013-08-16 matched the store copy exactly)
+- action: quarantine
+  reason: stray_partial_copy
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/1999/1992/hycom_GLBu0.08_190_1992100200_t000.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 61285032
+    note: 61 MB file named like the 2.9 GB 1992/ file
+- action: report_only
+  reason: nc_empty_no_source
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130802_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    source: expt_90.9 time axis has no 2013-08-02 (checked 2026-12-07)

@@ -109,16 +109,26 @@ class RepairAction(_Strict):
     checksum: str | None = None
     checksum_type: str | None = None
     size_bytes: int | None = None
+    # verify the download by a deep NetCDF read (ncinfo.check_file, status
+    # ``ok``) instead of, or as well as, checksum/size. For sources that
+    # publish neither (e.g. THREDDS NCSS subsets, generated on request).
+    content_check: bool = False
+    # with content_check: the file's first time must be this (ISO, as
+    # ncinfo's ``time_first``). THREDDS NCSS returns the nearest time when
+    # the requested one is missing upstream, so a wrong day passes otherwise.
+    expect_time: str | None = None
     evidence: dict[str, str | int | float | bool | None] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _needs(self) -> RepairAction:
         if self.action == "redownload":
-            missing = [
-                k
-                for k in ("drs_rel_path", "url", "checksum")
-                if getattr(self, k) is None
-            ]
+            missing = [k for k in ("drs_rel_path", "url") if getattr(self, k) is None]
+            if (
+                self.checksum is None
+                and self.size_bytes is None
+                and not self.content_check
+            ):
+                missing.append("checksum (or size_bytes, or content_check)")
             if missing:
                 raise ValueError(f"redownload needs {missing}")
         if self.action == "quarantine" and self.local_path is None:

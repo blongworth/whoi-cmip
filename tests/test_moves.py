@@ -504,3 +504,54 @@ def test_repair_moves_quarantine_only(tree, tmp_path):
         (str(f), str(quar / "a" / "f2.nc"), "quarantine")
     ]
     assert sorted(report["status"]) == ["missing_src", "planned"]
+
+
+def test_repair_moves_verify_without_checksum(tmp_path):
+    """--verify on actions with no checksum: size, then the content check."""
+    from whoi_cmip.manifest import RepairAction, RepairManifest
+    from whoi_cmip.moves import plan_repair_moves
+
+    store, staging = tmp_path / "store", tmp_path / "staging"
+    (store / "h").mkdir(parents=True)
+    (staging / "h").mkdir(parents=True)
+    for n in ("a", "b", "c"):
+        (store / "h" / f"{n}.nc").write_bytes(b"")
+    (staging / "h" / "a.nc").write_bytes(b"xyz")  # size 3: ok by size
+    (staging / "h" / "b.nc").write_bytes(b"xy")  # wrong size
+    (staging / "h" / "c.nc").write_bytes(b"not netcdf")  # fails content check
+    acts = [
+        RepairAction(
+            action="redownload",
+            reason="r",
+            local_path=str(store / "h" / "a.nc"),
+            drs_rel_path="h/a.nc",
+            url="u",
+            size_bytes=3,
+        ),
+        RepairAction(
+            action="redownload",
+            reason="r",
+            local_path=str(store / "h" / "b.nc"),
+            drs_rel_path="h/b.nc",
+            url="u",
+            size_bytes=3,
+        ),
+        RepairAction(
+            action="redownload",
+            reason="r",
+            local_path=str(store / "h" / "c.nc"),
+            drs_rel_path="h/c.nc",
+            url="u",
+            content_check=True,
+        ),
+    ]
+    rep = RepairManifest(
+        created=datetime.now(UTC), created_by="t", inputs={}, actions=acts
+    )
+    moves, report = plan_repair_moves(
+        rep, str(staging), str(tmp_path / "q"), str(store), str(store), verify=True
+    )
+    assert [m.kind for m in moves] == ["quarantine", "install"]
+    st = dict(zip(report["src"], report["status"]))
+    assert st[str(staging / "h" / "b.nc")] == "staged_size_mismatch"
+    assert st[str(staging / "h" / "c.nc")] == "staged_content_bad"

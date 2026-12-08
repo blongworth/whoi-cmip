@@ -1,0 +1,234 @@
+schema_version: 1
+created: '2026-12-07T22:05:48.166760Z'
+created_by: 'hand (blongworth/Claude): HYCOM cleanup, decision 2026-12-07'
+inputs:
+  scan: runs/2026-11-14_X4/scan_ocean_reanalysis
+actions:
+- action: quarantine
+  reason: nc_empty_no_source
+  dataset_id: hycom_gofs30
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/hycom_GLBu0.08_20130802_t00.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    nc_status: empty
+    local_size: 0
+    note: 2013-08-02 not on the GLBu0.08/expt_90.9 time axis (checked 2026-12-07); quarantined without
+      a replacement (decision 2026-12-07)
+- action: quarantine
+  reason: litter_index_html
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/1995/index.html
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 347136
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/wget-log
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 497
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/wget-log.1
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 316
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/wget-log.2
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 35940
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/wget-log.3
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 35978
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/wget-log.4
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5903
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/wget-log.5
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 6892
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/wget-log.6
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1527
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/analysis/wget-log.7
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 36934
+- action: quarantine
+  reason: litter_ftp_listing
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30/
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 43680
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/1994/wget-log
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5598
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/2006/wget-log
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 3587
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/2004/wget-log
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 593091
+- action: quarantine
+  reason: litter_wget_log
+  dataset_id: hycom
+  local_path: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31/global/wget-log
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 478820

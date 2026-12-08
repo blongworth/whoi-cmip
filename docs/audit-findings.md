@@ -741,6 +741,20 @@ catalog root.
   monthly downloads that stopped. The last file (2011-06-01) is truncated too,
   so the series probably ends where a download stopped. Proposal: re-fetch from
   CMEMS, or list as incomplete.
+- **No like-for-like source (checked 2026-12-07).** The store files are the
+  2018 GREP v2 release (`dataset: global-reanalysis-phy-001-031-grepv2-daily`,
+  history "Creation 2018-Nov-14"; 4 members x 6 variables, ~2.2 GB/day).
+  CMEMS STAC for `GLOBAL_MULTIYEAR_PHY_ENS_001_031` lists only version
+  `202311`: dataset `cmems_mod_glo_phy-all_my_0.25deg_P1D-m_202311`,
+  1993-01-01 to 2025-12-31, **3 members** (`cglo`, `glor`, `oras`; FOAM
+  dropped) plus `siconc`/`sithick`, native files
+  `<year>/<month>/cmems_mod_glo_phy-all_my_0.25deg_P1D-m-YYYYMMDD.nc`
+  (~1.4 GB/day). Re-fetching would mix two releases in one dataset, so the
+  12 truncated files and the gaps cannot be repaired in place. Options
+  (decision open): keep v2 frozen as an incomplete archive (quarantine the 12
+  truncated files, no replacement), and/or add `202311` as a separate product
+  (full daily 1993-2025 is ~12,000 files, ~17 TB; needs a CMEMS download path
+  with the maintainer's login, none exists yet).
 - **Monthly** is in the "ORAS5" dir: `ORAS5/oras5/monthly/global-reanalysis-phy-001-031`
   is GREP v2 monthly (27 files, 1993-2019), cataloged as `grep_monthly`.
 
@@ -772,7 +786,7 @@ as archives and list without a catalog.
 - Time is `ocean_time` (no `axis`/`standard_name`; `ncinfo` finds it by
   units). `lat` units are `"tcell latitude"` (not CF).
 
-### HYCOM (cataloged 2026-11-20; open: repairs)
+### HYCOM (cataloged 2026-11-20; repaired 2026-12-07)
 - GOFS 3.0 (`GLBu0.08` expts 190/191, 1992-2012) and 3.1 (`GLBv0.08_53x`,
   1994-2015). The 3.1 files seen are a NW Atlantic subset (30-60N,
   85.04-40W); 3.1 also has `hycom_bottomtempsaltssh_*` files (NETCDF3) and
@@ -796,6 +810,28 @@ as archives and list without a catalog.
   16165, 2021-04-23; the file of that name in `1992/` is 2.9 GB. A stray
   partial copy (found by the HPC build, 2026-11-20), excluded from the
   catalog. Proposal: quarantine.
+- **Repair 2026-12-07** (`manifests/repairs/2026-12-07-hycom.{yaml,md}`,
+  moves `manifests/moves/2026-12-07-hycom.yaml`, log
+  `runs/2026-12-07_hycom/moves.jsonl`): 22 of the 23 damaged files replaced,
+  originals and the `1999/1992/` stray quarantined (45 moves, problems=0).
+  Sources: the 4 `global/2003` empties are raw files from
+  `data.hycom.org/datasets/GLBv0.08/expt_53.X/data/2003/` (4,827,801,984 B);
+  the 4 truncated NW Atlantic files and 14 `analysis/` empties were re-cut
+  with THREDDS NCSS (`GLBv0.08/expt_53.X/data/<year>`, `GLBu0.08/expt_90.9`).
+  Re-cuts of good files (2001-10-09, 2013-08-16) matched the store copies
+  exactly (only the `History` translation date differs). Every download
+  passed a deep read and its expected time (`content_check`, `expect_time`).
+  **NCSS returns the nearest time** when the requested one is missing, with
+  no error: `analysis/` 2013-08-02 is not on the expt_90.9 axis, so its
+  empty file stays (no source); the 44 `analysis/` files whose time is the
+  previous day's may be the same effect in the original downloads.
+  Downloads: compute nodes got 0.5-2 MB/s from data.hycom.org (login node
+  7 MB/s); NCSS takes minutes per subset before sending (read timeout 1800 s).
+  Catalogs rebuilt with the post-repair ncinfo (`runs/2026-12-07_hycom/`);
+  every check passes except `data_vars` (multi-variable, known). Promoted
+  2026-12-07: `whoi_hycom_gofs30` 9,367 -> 9,381 files (invalid 16 -> 1,
+  2013-08-02), `whoi_hycom_gofs31` 20,937 -> 20,945 (invalid 371 -> 363, the
+  GOFS 3.0 copies in `global/1994`); dataset counts unchanged (3, 4).
 - HPC build 2026-11-20: counts match X4 for both. `to_dataset_dict` fails
   for the GOFS 3.0 year-dir dataset (`Unable to parse date string
   'analysis'`: the `tau` variable's units are `hours since analysis`) and

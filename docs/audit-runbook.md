@@ -313,6 +313,20 @@ Create the quarantine dir once before the first repair move
 account). Quarantined files land at `<quarantine>/<path relative to
 /proj/cmip6/data>`.
 
+**Use Slurm for any `apply_moves.py --execute` expected to take more than a
+few seconds** (more than a few hundred moves; each one is a link, an unlink
+and a log write on VAST). Run the dry run and `--limit 2` on the login node,
+then submit the rest as a job, from the repo root:
+
+```bash
+mkdir -p logs
+sbatch --job-name=apply_moves --cpus-per-task=1 --mem=4G --time=04:00:00 \
+    --output=logs/apply_moves_%j.log --wrap \
+    "uv run --frozen scripts/apply_moves.py --manifest $M --log $R/moves.jsonl --execute"
+```
+
+A job that times out or fails resumes with the same command (see below).
+
 Moves use `link` + `unlink`, so they never overwrite and need the same
 filesystem. Keep the move log; rollback replays it. If a run stops on an
 error (e.g. permission denied on unlink), fix the cause and re-run the same

@@ -59,8 +59,10 @@ def variable_token_expr() -> pl.Expr:
 def master_id_expr() -> pl.Expr:
     """ESGF-style unversioned dataset id (ESGF ``master_id``), e.g.
     ``CMIP6.CMIP.NCAR.CESM2.historical.r1i1p1f1.Amon.tas.gn``,
-    ``reanalysis.20crv3.3hr.2m.air`` or
-    ``ocean_reanalysis.bran2020.mon.eta_t`` (null ``level`` left out)."""
+    ``reanalysis.20crv3.3hr.2m.air``,
+    ``ocean_reanalysis.bran2020.mon.eta_t`` (null ``level`` left out) or,
+    for a non-CMIP6 ensemble member (generic ``member`` rule),
+    ``ocean_reanalysis.oras5.mon.ORCA025.opa0.votemper``."""
     cmip6 = pl.concat_str(
         [pl.lit("CMIP6"), *(pl.col(f) for f in CMIP6_FACETS)], separator="."
     )
@@ -68,6 +70,7 @@ def master_id_expr() -> pl.Expr:
         [
             pl.col("collection"),
             *(pl.col(f) for f in REANALYSIS_FACETS[:-1]),
+            pl.col("member_id"),
             variable_token_expr(),
         ],
         separator=".",

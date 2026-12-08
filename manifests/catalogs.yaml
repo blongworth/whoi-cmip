@@ -326,18 +326,34 @@ products:
     license: >-
       Free to reproduce and distribute with attribution (name, URL, and date
       of access); see https://prism.oregonstate.edu/terms/.
-
-# --- Listed only: shown on the site's "Other holdings" page
-# (site/holdings.qmd), never catalogued. path is relative to /proj/cmip6/data.
-# Disabled products above are listed there too, with their years and caveats.
-# Citations are drafts: CONFIRM (Brett).
-listed:
   - name: oras5
-    path: ocean_reanalysis/ORAS5/oras5/monthly/oras5
+    root: /proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5
+    builder: generic
+    collection: ocean_reanalysis
+    output: whoi_oras5
+    # Being extracted from the yearly .tar.gz archives into NetCDF4
+    # (docs/oras5-plan.md; pilot r1x1/sosaline/opa0 installed 2026-12-08).
+    # Enable once every shard is extracted and the build and check pass.
+    enabled: false
+    version: ORAS5
+    rules:
+      # land-sea masks: fixed fields, one file each; tmask_r1x1.nc (75 depths)
+      # and tmask2D_r1x1.nc (1) share the variable name, so keep them apart
+      - {match: '^r1x1/LSM_r1x1/\w+2D_r1x1\.nc$', frequency: fx, level: r1x1_2d}
+      - {match: '^r1x1/LSM_r1x1/', frequency: fx, level: r1x1}
+      - {match: '^ORCA025/', level: ORCA025}
+      - {match: '^r1x1/', level: r1x1}
+      # <grid>/<var>/<member>/: one dataset per member, with a member facet
+      - {match: '^[^/]+/[^/]+/(?P<member>opa\d)/', frequency: mon}
+    exclude_patterns: ['*/._*']
     description: ECMWF ORAS5 ocean reanalysis, monthly, ORCA025 and 1x1 grids, members opa0-opa4
+    years: 1979-2018
     caveats: >-
-      Yearly .tar.gz archives; only a few files are extracted. Some member
-      dirs are incomplete.
+      Being extracted from yearly .tar.gz archives into NetCDF4 (deflate,
+      lossless); until that is finished most of it is still archives. Members
+      missing or incomplete: ORCA025 vomecrtn (no opa0; one member 14 of 40
+      years), votemper (no opa4; one member 38 years), vozocrte (no opa3; one
+      member 3 years); r1x1 vomecrtn (one member 10 years).
     citation: >-
       Zuo, H. et al. (2019) The ECMWF operational ensemble reanalysis-analysis
       system for ocean and sea ice: a description of the system and
@@ -345,6 +361,12 @@ listed:
       Dataset: Copernicus Climate Change Service, ORAS5 global ocean
       reanalysis monthly data from 1958 to present, doi:10.24381/cds.67e8eeb7.
     license: CC-BY licence (Copernicus Climate Data Store)
+
+# --- Listed only: shown on the site's "Other holdings" page
+# (site/holdings.qmd), never catalogued. path is relative to /proj/cmip6/data.
+# Disabled products above are listed there too, with their years and caveats.
+# Citations are drafts: CONFIRM (Brett).
+listed:
   - name: cfsr932
     path: ocean_reanalysis/cfsr932
     description: NCEP Climate Forecast System Reanalysis (CFSR, NCAR RDA ds093.2), converted from GRIB to NetCDF

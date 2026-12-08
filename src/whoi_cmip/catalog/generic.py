@@ -23,6 +23,8 @@ Per file:
   ``catalogs.yaml`` that sets it;
   else ``frequency`` from the dataset's time step (``frequency_from_step``;
   ``unknown`` if one single-step file), ``fx`` if it has no time axis.
+- ``member_id``: the ``member`` group of the first matching rule that has
+  one (ensemble members, ORAS5 ``opa0``-``opa4``), else null.
 
 A dataset is a directory (year dirs folded to ``*``) plus the set of data
 variables, the same grouping as ``find_gaps.py --ncinfo``. intake-esm groups
@@ -93,9 +95,9 @@ def _crawl(root: str, exclude_patterns: list[str], jobs: int) -> list[str]:
 
 
 def _apply_rules(df: pl.DataFrame, prod: Product) -> pl.DataFrame:
-    """Add ``rule_frequency``, ``rule_level`` and ``rule_time_range``: each
-    from the first matching rule that sets it."""
-    freq, level, trange = [], [], []
+    """Add ``rule_frequency``, ``rule_level``, ``rule_time_range`` and
+    ``rule_member``: each from the first matching rule that sets it."""
+    freq, level, trange, member = [], [], [], []
     for rel in df["rel"].to_list():
         hits = [(r, m) for r in prod.rules if (m := re.search(r.match, rel))]
         freq.append(next((r.frequency for r, _ in hits if r.frequency), None))
@@ -106,10 +108,12 @@ def _apply_rules(df: pl.DataFrame, prod: Product) -> pl.DataFrame:
                 None,
             )
         )
+        member.append(next((m["member"] for r, m in hits if r.sets_member), None))
     return df.with_columns(
         rule_frequency=pl.Series(freq, dtype=pl.String),
         rule_level=pl.Series(level, dtype=pl.String),
         rule_time_range=pl.Series(trange, dtype=pl.String),
+        rule_member=pl.Series(member, dtype=pl.String),
     )
 
 
@@ -213,6 +217,7 @@ def build_from_paths(
         product=pl.lit(prod.name),
         frequency=pl.coalesce("rule_frequency", "auto_frequency"),
         level="rule_level",
+        member_id="rule_member",
         variable_id=pl.col("data_vars").list.sort().list.join(","),
         version=pl.lit(prod.version or DEFAULT_VERSION),
         time_range=pl.when(pl.col("time_first").str.contains(day))

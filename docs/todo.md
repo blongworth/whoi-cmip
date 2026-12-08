@@ -301,9 +301,20 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   KACE-1-0-G 4 (after its label decision). CESM2-WACCM 3 (no copy)
   quarantined 2026-12-07.
 - [ ] Apply the gap batch (written approval per manifest, `--limit 2`
-  first): missing files into `single` dirs (incl. GISS lig127k 3000-3099
-  if on ESGF). `check_nc` on touched dirs, rebuild, check and promote
-  `whoi_cmip6`.
+  first): missing files into `single` dirs. `check_nc` on touched dirs,
+  rebuild, check and promote `whoi_cmip6`. 2026-12-08: `check_esgf.py
+  --issues --issue-class missing` (Slurm 458190, `runs/2026-12-08_esgf_gaps/`,
+  new `slurm/check_esgf.sbatch`): of 108 gap dirs, 13 fillable, 83 missing
+  upstream too (incl. GISS lig127k 3000-3099, TaiESM1, CNRM-CM6-1-HR,
+  NorESM2-LM), 5 `mixed` (CIESM, IPSL), 6 `none` (CESM2 ssp585 day
+  tasmax/tasmin, GISS-E2-1-G-CC), 1 not on ESGF (IITM-ESM); per dir in
+  `gap_outcomes.parquet`. Manifest `manifests/repairs/2026-12-08-gaps.yaml`
+  (hand-edited: EC-Earth3-CC and KACE removed): 104 redownloads (49 GB;
+  FGOALS-g3 59 incl. 3 truncated, E3SM-1-0 45), 3 quarantines. Download
+  to staging running (Slurm 458194). Next: `plan_moves.py repairs --verify`,
+  approval, apply.
+- [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
+  table), and look at the 5 `mixed` and 6 `none` gap dirs.
 - [ ] **Move native CESM out of `cmip6/`** (decision 2026-11-30; runbook
   7c): confirm the destination name (proposed `/proj/cmip6/data/cesm`),
   check the prefixes against the scan, plan with `plan_moves.py relocate`,

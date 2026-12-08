@@ -29,11 +29,25 @@ cd "${SLURM_SUBMIT_DIR}"
 mkdir -p "$(dirname "$LOG")"
 
 echo "host=$(hostname) job=${SLURM_JOB_ID} repairs=${REPAIRS} staging=${STAGING}"
-# Fail fast if this node has no route to the index's data nodes (compute
-# nodes may not). Only checks reachability: a 404 here is reported per file.
-first_url=$(sed -n '/^ *url: /{s/^ *url: //p;q;}' "$REPAIRS")
-if [[ -n "$first_url" ]]; then
-    curl -sSI --max-time 30 -o /dev/null "$first_url"
+# Fail fast if this node has no route to the data nodes (compute nodes may
+# not): passes if any URL of the first item (url, then mirrors) answers. Only
+# checks reachability: a 404 here is reported per file. A host that times out
+# is skipped by the downloader in favour of the mirrors.
+mapfile -t first_urls < <(uv run --frozen python - "$REPAIRS" <<'EOF'
+import sys, yaml
+for a in yaml.safe_load(open(sys.argv[1]))["actions"]:
+    if a.get("action") == "redownload" and a.get("url"):
+        print("\n".join([a["url"], *(a.get("mirrors") or [])]))
+        break
+EOF
+)
+if (( ${#first_urls[@]} )); then
+    ok=0
+    for u in "${first_urls[@]}"; do
+        if curl -sSI --max-time 30 -o /dev/null "$u"; then ok=1; break; fi
+        echo "unreachable: $u" >&2
+    done
+    (( ok )) || { echo "no URL of the first item is reachable from $(hostname)" >&2; exit 1; }
 fi
 uv run --frozen scripts/download_esgf.py --repairs "$REPAIRS" \
     --staging-root "$STAGING" --log "$LOG" --execute \

@@ -311,8 +311,15 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   `gap_outcomes.parquet`. Manifest `manifests/repairs/2026-12-08-gaps.yaml`
   (hand-edited: EC-Earth3-CC and KACE removed): 104 redownloads (49 GB;
   FGOALS-g3 59 incl. 3 truncated, E3SM-1-0 45), 3 quarantines. Download
-  to staging running (Slurm 458194). Next: `plan_moves.py repairs --verify`,
-  approval, apply.
+  to staging done (Slurm 458194, all checksums ok). Moves
+  `manifests/moves/2026-12-08-gaps.yaml` (107: 3 quarantine, 104 install;
+  `--verify` passed, dry run clean) applied 2026-12-08; ncinfo of the 104
+  installed files all ok. `whoi_cmip6` rebuilt in `catalog/next` (Slurm
+  458352): 730,079 files (+178), 31,148 datasets (+25), invalid 2,301 ->
+  2,224; promoted 2026-12-08. The build's NCINFO now lists every post-repair
+  dir (L4, CAS, SAM0, EC-Earth3-CC, gaps): the 2026-12-03 and 2026-12-07
+  builds had left out CAS and SAM0, so their 77 repaired files showed as
+  `excluded` in live.
 - [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
   table), and look at the 5 `mixed` and 6 `none` gap dirs.
 - [ ] **Move native CESM out of `cmip6/`** (decision 2026-11-30; runbook

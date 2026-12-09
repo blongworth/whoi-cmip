@@ -1,0 +1,66 @@
+schema_version: 1
+created: '2026-12-09T02:29:34.879792Z'
+created_by: 'hand (blongworth/Claude): ORAS5 truncated archives, re-download decided 2026-12-08'
+inputs:
+  extract_log: runs/2026-12-08_oras5/extract_orca_3d
+actions:
+- action: redownload
+  reason: truncated_archive
+  dataset_id: oras5
+  local_path: /proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5/ORCA025/vomecrtn/opa3/vomecrtn_ORAS5_1m_1988.tar.gz
+  drs_rel_path: ocean_reanalysis/ORAS5/oras5/monthly/oras5/ORCA025/vomecrtn/opa3/vomecrtn_ORAS5_1m_1988.tar.gz
+  url: https://icdc.cen.uni-hamburg.de/thredds/fileServer/ftpthredds/EASYInit/oras5/ORCA025/vomecrtn/opa3/vomecrtn_ORAS5_1m_1988.tar.gz
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: 2474774828
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 182264099
+    remote_size: 2474774828
+    error: gzip EOF (Compressed file ended before the end-of-stream marker)
+    months_readable: none
+    source: original URL in /proj/cmip6/data/ocean_reanalysis/ORAS5/wget_oras5.sh (http; https used)
+    found_by: runs/2026-12-08_oras5/extract_orca_3d (array 458196)
+- action: redownload
+  reason: truncated_archive
+  dataset_id: oras5
+  local_path: /proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5/ORCA025/vomecrty/opa0/vomecrty_ORAS5_1m_2006.tar.gz
+  drs_rel_path: ocean_reanalysis/ORAS5/oras5/monthly/oras5/ORCA025/vomecrty/opa0/vomecrty_ORAS5_1m_2006.tar.gz
+  url: https://icdc.cen.uni-hamburg.de/thredds/fileServer/ftpthredds/EASYInit/oras5/ORCA025/vomecrty/opa0/vomecrty_ORAS5_1m_2006.tar.gz
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: 2454208874
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1612316664
+    remote_size: 2454208874
+    error: gzip EOF (Compressed file ended before the end-of-stream marker)
+    months_readable: 200601-200607
+    source: original URL in /proj/cmip6/data/ocean_reanalysis/ORAS5/wget_oras5.sh (http; https used)
+    found_by: runs/2026-12-08_oras5/extract_orca_3d (array 458196)
+- action: redownload
+  reason: truncated_archive
+  dataset_id: oras5
+  local_path: /proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5/ORCA025/vozocrte/opa2/vozocrte_ORAS5_1m_2000.tar.gz
+  drs_rel_path: ocean_reanalysis/ORAS5/oras5/monthly/oras5/ORCA025/vozocrte/opa2/vozocrte_ORAS5_1m_2000.tar.gz
+  url: https://icdc.cen.uni-hamburg.de/thredds/fileServer/ftpthredds/EASYInit/oras5/ORCA025/vozocrte/opa2/vozocrte_ORAS5_1m_2000.tar.gz
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: 2467925035
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 2290721059
+    remote_size: 2467925035
+    error: gzip EOF (Compressed file ended before the end-of-stream marker)
+    months_readable: 200001-200011
+    source: original URL in /proj/cmip6/data/ocean_reanalysis/ORAS5/wget_oras5.sh (http; https used)
+    found_by: runs/2026-12-08_oras5/extract_orca_3d (array 458196)

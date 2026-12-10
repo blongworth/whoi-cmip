@@ -197,6 +197,13 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   keyboard-scrollable table); applied filters right above the results; Get
   data shows no code or paths until a search, filter or pick. Check on a
   real Mac trackpad and with the full catalog after the next HPC render.
+- [ ] **Access page user comments** (2026-12-10, done on the site): SMB
+  explained as "network drive", HTTPS meant for up to `https_large_gb`
+  (10 GB) with warnings in the browser and on dataset pages, Windows
+  download with `curl.exe`, ERA5 points to the WHOI copy first and to the
+  Copernicus CDS (deprecated AWS ERA5 link removed). **Still to check on a
+  Windows PC:** the share path `\\vast.whoi.edu\proj\cmip6` and the
+  PowerShell download loop in `site/download-guide.qmd`, including resuming.
 
 ## Data updates (needs a plan)
 

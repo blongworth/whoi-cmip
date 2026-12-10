@@ -119,7 +119,7 @@ html`<div style="max-height: 480px; overflow-y: auto;"><table class="table table
 
 These products are on the store but are **not in the intake catalog**, so
 they are not on the [Browse](browse.qmd) page. Open the files at the path shown
-on the HPC cluster, over the SMB share, or through [Globus](access.qmd#globus). Some may be added to the catalog later.
+on the HPC cluster, on the [network drive (SMB share)](access.qmd#smb-share), or through [Globus](access.qmd#globus). Some may be added to the catalog later.
 
 ```{ojs}
 //| echo: false

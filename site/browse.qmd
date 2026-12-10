@@ -71,7 +71,7 @@ include-in-header:
 
 <div id="gd-python"></div>
 
-## VAST path (HPC, SMB)
+## VAST path (HPC, network drive)
 
 <div id="gd-paths"></div>
 

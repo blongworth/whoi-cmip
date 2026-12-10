@@ -11,6 +11,7 @@ test-results/<test name>/ (`uv run playwright show-trace <trace.zip>`).
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -242,3 +243,31 @@ def test_failed_catalog_shows_error(browser, server, request):
     expect(page.locator("#browse-table")).to_have_text("Not loaded.")
     expect(page.locator("#browse-search")).to_be_disabled()
     expect(page.locator(".browse-skeleton")).to_have_count(0)
+
+
+def test_large_https_request_points_to_faster_access(browser, request):
+    data = _data()
+    config = json.loads(data["site_config.json"])
+    data["site_config.json"] = json.dumps({**config, "https_large_gb": 1}).encode()
+    server = _Server(data)
+    request.addfinalizer(server.close)
+    page = _open(browser, request, WIDE)
+    page.goto(f"{server.url}/{PAGE}?source_id=ModelB")  # 2 datasets, 3 GB > 1 GB
+    _ready(page)
+    page.locator('[aria-controls$="-3"], .nav-link', has_text="HTTPS download").click()
+    warn = page.locator("#gd-https-large")
+    expect(warn).to_contain_text("3 GB")
+    expect(warn).to_contain_text("up to about 1 GB")
+    expect(warn.locator('a[href="access.html#smb-share"]')).to_be_visible()
+    expect(warn.locator("a", has_text="Globus")).to_have_attribute(
+        "href", "access.html#globus"
+    )  # the test site has no Globus link
+
+
+def test_small_https_request_has_no_warning(browser, server, request):
+    page = _open(browser, request, WIDE)
+    page.goto(f"{server.url}/{PAGE}?source_id=ModelB")  # 3 GB, under 10 GB
+    _ready(page)
+    page.locator(".nav-link", has_text="HTTPS download").click()
+    expect(page.locator("#gd-urls-download")).to_be_visible()
+    expect(page.locator("#gd-https-large")).to_have_count(0)

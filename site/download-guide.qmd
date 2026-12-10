@@ -2,7 +2,10 @@
 title: "Download guide"
 ---
 
-This page is for people who cannot use the HPC cluster or the SMB share
+This page is for downloads up to about {{< var https_large_gb >}} GB,
+by people who cannot use the HPC cluster or the
+[network drive (SMB share)](access.qmd#smb-share). For anything larger, and
+for the best performance, use one of those or [Globus](access.qmd#globus)
 (see [Access](access.qmd)).
 
 ::: {.callout-note}
@@ -18,6 +21,8 @@ capped at {{< var wget_max_files >}} files per request.
 
 ## 2. Download
 
+### macOS and Linux
+
 With `wget`, keeping the directory layout:
 
 ```bash
@@ -32,6 +37,27 @@ aria2c --continue=true --max-concurrent-downloads=2 -i urls.txt
 
 `--continue` resumes interrupted downloads, so you can rerun the same command.
 
+### Windows
+
+Windows does not include `wget` (in Windows PowerShell, `wget` is another
+name for `Invoke-WebRequest`, which cannot read a URL list). Use `curl.exe`,
+which comes with Windows 10 and 11. Open PowerShell in the folder with
+`urls.txt` and run:
+
+```powershell
+Get-Content urls.txt | Where-Object { $_ } | ForEach-Object {
+    $out = ([uri]$_).AbsolutePath.TrimStart('/')
+    if (Test-Path $out) { return }  # already downloaded
+    curl.exe --fail --location --create-dirs --continue-at - --output "$out.part" $_
+    if ($LASTEXITCODE -eq 0) { Move-Item "$out.part" $out }
+}
+```
+
+This keeps the same directory layout as `wget`. Rerun it to resume: finished
+files are skipped and partly downloaded `.part` files continue where they
+stopped. Type `curl.exe`, not `curl`, which in Windows PowerShell also runs
+`Invoke-WebRequest`.
+
 ## 3. Open the files
 
 ```python
@@ -41,7 +67,9 @@ ds = xr.open_mfdataset("cmip6/CMIP/NCAR/CESM2/historical/r1i1p1f1/Amon/tas/gn/1/
 
 ## Limits
 
-- Downloads are rate limited per address. There is no directory listing:
-  files are reachable only by exact URL.
-- For more than a few hundred GB, use the cluster or
-  [Globus](access.qmd#globus). Questions: see [Help](report.qmd).
+- HTTPS is meant for requests up to about {{< var https_large_gb >}} GB.
+  Downloads are rate limited per address, so larger requests are slow: use the
+  cluster, the [network drive](access.qmd#smb-share) or
+  [Globus](access.qmd#globus) instead.
+- There is no directory listing: files are reachable only by exact URL.
+- Questions: see [Help](report.qmd).

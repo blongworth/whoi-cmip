@@ -286,8 +286,8 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   `check_nc` 14,623/14,623 ok (`audit-findings.md`).
 - [x] `check_esgf.py --issues` on `EC-Earth3-CC` (2026-12-02).
 - [ ] Next `check_esgf.py --issues`: the gap source_ids (`--issue-class
-  missing`) and overlap source_ids (`--issue-class duplicated`), then the
-  whole store (version map for every `1/` dir).
+  missing`) and overlap source_ids (`--issue-class duplicated`) done
+  2026-12-08; still to do: the whole store (version map for every `1/` dir).
 - [x] Commit the repair manifests from hydra (2026-12-03): CAS-ESM2-0,
   SAM0-UNICON, the CESM2-WACCM pilot and the EC-Earth3-CC batches
   (`manifests/repairs/2026-1*-*.yaml`, `manifests/moves/2026-1*-*.yaml`).
@@ -329,7 +329,7 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   (2026-12-03); 14,455 of 14,462 fixed, `whoi_cmip6` promoted. Left:
   KACE-1-0-G 4 (after its label decision). CESM2-WACCM 3 (no copy)
   quarantined 2026-12-07.
-- [ ] Apply the gap batch (written approval per manifest, `--limit 2`
+- [x] Apply the gap batch (written approval per manifest, `--limit 2`
   first): missing files into `single` dirs. `check_nc` on touched dirs,
   rebuild, check and promote `whoi_cmip6`. 2026-12-08: `check_esgf.py
   --issues --issue-class missing` (Slurm 458190, `runs/2026-12-08_esgf_gaps/`,
@@ -358,8 +358,8 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   out) `manifests/moves/2026-12-08-overlaps.yaml` (10 GB); approved and
   applied 2026-12-10 (113/113, `moves.jsonl`); rebuild in `catalog/next`
   (Slurm 459613): 729,966 files (-113), 31,148 datasets, 2,224 invalid, all
-  checks pass; promoted 2026-12-10, site rebuild Slurm 459660. 68 extend beyond the ESGF version (FGOALS-f3-L 46,
-  FGOALS-g3 21, E3SM-1-0 1) and 8 E3SM-1-0 sit in ESGF holes: keep. Then:
+  checks pass; promoted 2026-12-10, site release 20261210T150002Z. 68
+  extend beyond the ESGF version (FGOALS-f3-L 46, FGOALS-g3 21, E3SM-1-0 1) and 8 E3SM-1-0 sit in ESGF holes: keep. Then:
   the 95 `mixed`, the 17 unmapped.
 - [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
   table), and look at the 5 `mixed` and 6 `none` gap dirs.

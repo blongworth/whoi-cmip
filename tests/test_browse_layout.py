@@ -60,6 +60,12 @@ def _ready(page: Page) -> None:
     expect(page.locator("#browse")).to_have_attribute("data-ready", "true")
 
 
+def _rem(page: Page) -> float:
+    return float(
+        page.evaluate("getComputedStyle(document.documentElement).fontSize")[:-2]
+    )
+
+
 def _box(page: Page, selector: str) -> dict:
     box = page.locator(selector).bounding_box()
     assert box, f"{selector} not visible"
@@ -108,22 +114,97 @@ def test_table_ends_with_filter_panel_on_wide_screens(browser, server, request):
             :-2
         ]
     )
+    foot = _box(page, "#browse-table-foot")
     assert results["y"] == pytest.approx(facets["y"], abs=1)
     assert results["height"] == pytest.approx(panel, abs=1)
-    assert table["y"] + table["height"] == pytest.approx(
+    # table, then its "Rows a–b of n" line, end with the results pane
+    assert foot["y"] >= table["y"] + table["height"] - 1
+    assert foot["y"] + foot["height"] == pytest.approx(
         results["y"] + results["height"], abs=1
     )
     # rows scroll inside the table, not the page
     assert page.locator(".tabulator-tableholder").evaluate("e => e.clientHeight") > 0
 
 
-def test_table_is_60vh_on_narrow_screens(browser, server, request):
+@pytest.mark.parametrize(
+    "viewport", [WIDE, {"width": 1920, "height": 1080}], ids=["1400", "1920"]
+)
+def test_browser_uses_full_width_and_ends_above_bar(browser, server, request, viewport):
+    page = _open(browser, request, viewport)
+    page.goto(f"{server.url}/{PAGE}")
+    _ready(page)
+    browse = _box(page, "#browse")
+    # wider than the text column that Get data keeps
+    assert browse["width"] > _box(page, "#gd-summary")["width"] + 200
+    gutter = 1.5 * _rem(page) + 1
+    assert browse["x"] <= gutter
+    width = page.evaluate("document.documentElement.clientWidth")  # less scrollbar
+    assert browse["x"] + browse["width"] >= width - gutter
+    # scroll so the panes are in view: neither runs under the sticky bar
+    page.locator(".browse-main").evaluate(
+        "e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 72)"
+    )
+    bar = _box(page, "#browse-bar")
+    for sel in ("#browse-facets", ".browse-results"):
+        box = _box(page, sel)
+        assert box["y"] + box["height"] <= bar["y"] + 1, sel
+
+
+def test_table_scroll_is_visible_and_keyboard_reachable(browser, server, request):
+    # short viewport, so the 6 synthetic rows overflow the table
+    page = _open(browser, request, {"width": 1400, "height": 420})
+    page.goto(f"{server.url}/{PAGE}")
+    _ready(page)
+    holder = page.locator(".tabulator-tableholder")
+    expect(holder).to_have_attribute("tabindex", "0")
+    foot = page.locator("#browse-table-foot")
+    expect(foot).to_contain_text("of 6")
+    expect(page.locator(".browse-table-wrap")).to_have_class(re.compile("more-below"))
+    before = foot.text_content()
+    holder.focus()
+    holder.evaluate("e => e.scrollTo(0, e.scrollHeight)")
+    expect(foot).not_to_have_text(before or "")
+    expect(page.locator(".browse-table-wrap")).not_to_have_class(
+        re.compile("more-below")
+    )
+
+
+def test_table_is_short_on_narrow_screens(browser, server, request):
     page = _open(browser, request, NARROW)
     page.goto(f"{server.url}/{PAGE}")
     _ready(page)
-    assert _box(page, "#browse-table")["height"] == pytest.approx(
-        0.6 * NARROW["height"], abs=1
+    # min(60vh, 32rem): short enough to leave page to scroll by touch
+    assert _box(page, ".browse-table-wrap")["height"] == pytest.approx(
+        min(0.6 * NARROW["height"], 32 * _rem(page)), abs=1
     )
+
+
+def test_get_data_waits_for_a_search_filter_or_pick(browser, server, request):
+    page = _open(browser, request, WIDE)
+    shards: list[str] = []
+    page.on(
+        "request", lambda r: shards.append(r.url) if "/data/files/" in r.url else None
+    )
+    page.goto(f"{server.url}/{PAGE}")
+    _ready(page)
+    tabs = page.locator("#get-data ~ .panel-tabset, .panel-tabset").first
+    expect(tabs).to_be_hidden()
+    expect(page.locator("#gd-summary")).to_contain_text("No datasets chosen yet")
+    expect(page.locator("#gd-python pre")).to_have_count(0)
+    expect(page.locator("#browse-bar a.btn")).to_have_attribute("aria-disabled", "true")
+    assert shards == []
+
+    page.locator('[data-facet="source_id"] li', has_text="ModelB").locator(
+        "input"
+    ).check()
+    expect(tabs).to_be_visible()
+    expect(page.locator("#gd-python pre")).to_contain_text("cat.search(")
+    expect(page.locator("#browse-bar a.btn")).not_to_have_attribute(
+        "aria-disabled", "true"
+    )
+    # clearing the filters brings the empty state back
+    page.locator(".browse-facets-head button", has_text="Clear filters").click()
+    expect(tabs).to_be_hidden()
 
 
 def test_loading_placeholders_until_catalog_arrives(browser, server, request):

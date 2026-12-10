@@ -422,7 +422,10 @@ def test_loading_state_and_lazy_url_list():
         " left: $$('.browse-skeleton, .browse-loading').length,"
         " disabled: $('#browse-search').disabled, before: shards()};"
         "const urls = await urlsTxt();"
-        "out({...a, after: shards(), n: urls.trim().split(String.fromCharCode(10)).length});"
+        "out({...a, after: shards(), n: urls.trim().split(String.fromCharCode(10)).length});",
+        # every collection picked: every dataset, but Get data is no longer
+        # empty (it waits for a search, filter or pick)
+        query="?collection=cmip6&collection=ocean_reanalysis",
     )
     assert res["busy"] == "false"
     assert res["left"] == 0

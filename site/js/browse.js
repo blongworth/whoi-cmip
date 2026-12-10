@@ -178,6 +178,29 @@ async function main() {
     columns: columnDefs.map(({auto, optional, ...c}) => ({...c, visible: !optional}))
   });
   const built = new Promise((resolve) => table.on("tableBuilt", resolve));
+  // The table scrolls on its own: make that visible (fade at the bottom while
+  // there are more rows, "Rows a–b of n" under it) and keyboard-scrollable.
+  const wrap = /** @type {HTMLElement} */ (document.querySelector(".browse-table-wrap"));
+  let holder = /** @type {HTMLElement|null} */ (null);
+  function renderTableFoot() {
+    if (!holder) return;
+    const n = table.getDataCount("active");
+    const pos = table.getRows("visible").map((r) => r.getPosition()).filter((p) => p);
+    wrap.classList.toggle("more-above", holder.scrollTop > 1);
+    wrap.classList.toggle("more-below", holder.scrollTop + holder.clientHeight < holder.scrollHeight - 1);
+    $("browse-table-foot").textContent = !n ? "" : pos.length && pos.length < n
+      ? `Rows ${fmt(Math.min(...pos))}–${fmt(Math.max(...pos))} of ${fmt(n)}: scroll the table for more`
+      : `All ${plural(n, "row")} shown`;
+  }
+  built.then(() => {
+    holder = $("browse-table").querySelector(".tabulator-tableholder");
+    if (!holder) return;
+    holder.tabIndex = 0;
+    holder.setAttribute("role", "region");
+    holder.setAttribute("aria-label", "Dataset table (scrolls)");
+    holder.addEventListener("scroll", renderTableFoot, {passive: true});
+    new ResizeObserver(renderTableFoot).observe(holder);
+  });
   // One event per user action (also "select all"), with the rows it changed.
   table.on("rowSelectionChanged", (data, rows, selected = [], deselected = []) => {
     if (syncing) return;
@@ -367,7 +390,13 @@ async function main() {
   }
 
   const more = el("details", {class: "facet-more-group"}, el("summary", {}, "More filters"));
+  const clearFacets = el("button", {type: "button", class: "btn btn-link btn-sm p-0", onclick: () => {
+    for (const s of state.picks.values()) s.clear();
+    render();
+  }}, "Clear filters");
+  const facetsHead = el("div", {class: "browse-facets-head"}, el("h2", {class: "browse-facets-title"}, "Filters"), clearFacets);
   function renderFacets() {
+    clearFacets.hidden = ![...state.picks.values()].some((s) => s.size);
     const main = FACETS.filter((f) => !f.more).map((f) => renderFacetList(f).details);
     const extra = FACETS.filter((f) => f.more).map((f) => renderFacetList(f).details);
     if (extra.some((d) => !d.hidden)) {
@@ -375,7 +404,7 @@ async function main() {
       if (more.childElementCount !== extra.length + 1) more.append(...extra);
     } else more.hidden = true;
     const panel = $("browse-facets");
-    if (!panel.contains(more)) panel.replaceChildren(...main, more);
+    if (!panel.contains(more)) panel.replaceChildren(facetsHead, ...main, more);
     if (extra.some((d) => state.picks.get(d.dataset.facet)?.size)) more.open = true;
   }
 
@@ -390,19 +419,26 @@ async function main() {
     syncing = true;
     try {
       await table.replaceData(shown);
+      requestAnimationFrame(renderTableFoot);
       const ids = shown.filter((d) => state.basket.has(d.dataset_id)).map((d) => d.dataset_id);
       if (ids.length) table.selectRow(ids);
       // Columns that are empty for every shown dataset are hidden, unless set
       // in the Columns menu.
+      let changed = false;
       for (const c of columnDefs) {
         if (!c.field || !(c.auto || c.optional)) continue;
         const user = state.columns.get(c.field);
         const visible = user ?? (c.optional ? false : shown.some((d) => d[c.field] != null));
         const col = table.getColumn(c.field);
-        if (col && col.isVisible() !== visible) visible ? col.show() : col.hide();
+        if (col && col.isVisible() !== visible) {
+          visible ? col.show() : col.hide();
+          changed = true;
+        }
         const box = /** @type {HTMLInputElement|null} */ (document.getElementById(`col-${c.field}`));
         if (box) box.checked = visible;
       }
+      // fitDataStretch widens the last column only on a full redraw
+      if (changed) table.redraw(true);
     } finally {
       syncing = false;
     }
@@ -421,11 +457,21 @@ async function main() {
     return state.basket.size ? [...state.basket.values()] : results;
   }
 
+  /** True once a search, filter or pick narrows the catalog: Get data waits for it. */
+  const narrowed = () => state.basket.size > 0 || state.search.trim() !== "" ||
+    [...state.picks.values()].some((s) => s.size > 0);
+
   function renderBar() {
     const n = state.basket.size;
     const ch = chosen();
     const files = ch.reduce((a, d) => a + d.n_files, 0);
     const gb = ch.reduce((a, d) => a + d.size_gb, 0);
+    if (!narrowed()) {
+      put($("browse-bar"),
+        el("span", {class: "browse-bar-text"}, "Search, filter or tick datasets to get data."),
+        el("a", {class: "btn btn-sm btn-outline-light", href: "#get-data", "aria-disabled": "true"}, "Get data ↓"));
+      return;
+    }
     put($("browse-bar"), 
       el("span", {class: "browse-bar-text"},
         n ? [el("strong", {}, plural(n, "dataset")), " picked"] : ["No datasets picked: ", el("strong", {}, "Get data"), ` uses all ${plural(ch.length, "matching dataset")}`],
@@ -624,6 +670,15 @@ ${one ? "dsets = {k: cat[k].to_dask() for k in keys}" : "dsets.update({k: cat[k]
   let gdToken = 0;
   async function renderGetData() {
     const token = ++gdToken;
+    const tabs = /** @type {HTMLElement|null} */ ($("gd-python").closest(".panel-tabset"));
+    if (!narrowed()) {
+      if (tabs) tabs.hidden = true;
+      put($("gd-summary"), el("span", {class: "gd-empty"}, el("strong", {}, "No datasets chosen yet. "),
+        el("a", {href: "#browse"}, "Search, filter or tick rows"),
+        " above to get a Python snippet, storage paths and download links."));
+      return;
+    }
+    if (tabs) tabs.hidden = false;
     const list = chosen();
     const n = state.basket.size;
     put($("gd-summary"), 
@@ -673,6 +728,10 @@ ${one ? "dsets = {k: cat[k].to_dask() for k in keys}" : "dsets.update({k: cat[k]
     history.replaceState(history.state, "", `${location.pathname}${s ? `?${s}` : ""}${location.hash}`);
   }
 
+  // Panes end above the sticky Get data bar, which wraps on narrow screens.
+  new ResizeObserver(() => $("browse").style.setProperty("--browse-bar-h", `${$("browse-bar").offsetHeight}px`))
+    .observe($("browse-bar"));
+
   render();
   $("browse").dataset.ready = "true";
   $("browse").setAttribute("aria-busy", "false");
@@ -680,16 +739,17 @@ ${one ? "dsets = {k: cat[k].to_dask() for k in keys}" : "dsets.update({k: cat[k]
 
 function renderIntro(stats, config) {
   put($("browse-intro"), 
-    el("p", {class: "mb-1"}, "Catalog ", el("strong", {}, config.catalog_version), ": ",
-      `${fmt(stats.n_datasets)} datasets, ${fmt(stats.n_files)} files, ${fmt(stats.size_tb, 1)} TB. `,
-      "Search or filter, tick datasets to collect them (picks stay as you search), then ",
-      el("a", {href: "#get-data"}, "get data"), ". ",
-      "Products not in the catalog are listed on ", el("a", {href: "holdings.html#other-holdings"}, "Other holdings"), "; ",
-      "variables are defined on ", el("a", {href: "variables.html"}, "Variables"), ".",
+    el("p", {class: "mb-1"}, "Search or filter, tick datasets to collect them (picks stay as you search), then ",
+      el("a", {href: "#get-data"}, "get data"), ".",
       config.catalog_version === "sample" ? [" ", el("strong", {}, "This is a preview catalog: datasets from a synthetic sample are not real.")] : ""),
-    el("p", {class: "small text-body-secondary mb-0"}, "Data sources: ",
-      stats.catalogs.map((c, i) => [i ? "; " : "", `${c.name} (${plural(c.n_datasets, "dataset")}`,
-        c.synthetic ? [", ", el("strong", {}, "synthetic sample")] : "", ")"]), ".")
+    el("details", {class: "small text-body-secondary browse-about"},
+      el("summary", {}, "Catalog ", el("strong", {}, config.catalog_version), ": ",
+        `${fmt(stats.n_datasets)} datasets, ${fmt(stats.n_files)} files, ${fmt(stats.size_tb, 1)} TB`),
+      el("p", {class: "mb-0"}, "Data sources: ",
+        stats.catalogs.map((c, i) => [i ? "; " : "", `${c.name} (${plural(c.n_datasets, "dataset")}`,
+          c.synthetic ? [", ", el("strong", {}, "synthetic sample")] : "", ")"]), ". ",
+        "Products not in the catalog are listed on ", el("a", {href: "holdings.html#other-holdings"}, "Other holdings"), "; ",
+        "variables are defined on ", el("a", {href: "variables.html"}, "Variables"), "."))
   );
 }
 

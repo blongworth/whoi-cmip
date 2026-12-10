@@ -191,6 +191,12 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   (compared on synthetic data). **Check after the next HPC render** with the
   13 catalogs and `--vocab`: facet sizes, page load time, and that the
   Variables page's "Datasets" links open the right datasets.
+- [x] **Browse page UI pass 2** (2026-12-10): full-width layout; filters and
+  table as two bordered panes the height of the viewport, ending above the
+  Get data bar (visible scrollbars, fades, "Rows a–b of n" line,
+  keyboard-scrollable table); applied filters right above the results; Get
+  data shows no code or paths until a search, filter or pick. Check on a
+  real Mac trackpad and with the full catalog after the next HPC render.
 
 ## Data updates (needs a plan)
 

@@ -326,8 +326,10 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   overlap as published, 36 NorESM2-MM not on ESGF, 17 not mapped (E3SM-1-1-ECA
   16), 1 `none`. Of the 191 extra files (`extra_files.parquet`): 115 fully
   covered by the ESGF version's files; quarantine moves for 113 (KACE 2 left
-  out) `manifests/moves/2026-12-08-overlaps.yaml` (10 GB, dry run clean),
-  awaiting approval. 68 extend beyond the ESGF version (FGOALS-f3-L 46,
+  out) `manifests/moves/2026-12-08-overlaps.yaml` (10 GB); approved and
+  applied 2026-12-10 (113/113, `moves.jsonl`); rebuild in `catalog/next`
+  (Slurm 459613): 729,966 files (-113), 31,148 datasets, 2,224 invalid, all
+  checks pass; promoted 2026-12-10, site rebuild Slurm 459660. 68 extend beyond the ESGF version (FGOALS-f3-L 46,
   FGOALS-g3 21, E3SM-1-0 1) and 8 E3SM-1-0 sit in ESGF holes: keep. Then:
   the 95 `mixed`, the 17 unmapped.
 - [ ] List the 83 upstream gaps on the site (dataset page or a known-issues

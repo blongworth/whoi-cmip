@@ -250,7 +250,7 @@ Consequences for the repair plan:
   decide the label question first. Pilot on `CESM2-WACCM` (3 all-empty
   datasets, numeric dirs), then `CAS-ESM2-0` (bare-date dirs).
 
-### ESGF pilot: CESM2-WACCM (2026-11-30, open: no reachable copy)
+### ESGF pilot: CESM2-WACCM (2026-11-30; empties quarantined 2026-12-06)
 `check_esgf --issues ... --source-id CESM2-WACCM` against the ORNL bridge:
 4 datasets queried, 0 errors; 6 files `match`, the 3 empties
 `size_mismatch`; version map 3 `all_empty` (to `v20190227`), 1 `single`
@@ -266,10 +266,16 @@ and the AWS `esgf-world` mirror returned 404. The same field from other
 CESM2-WACCM experiments and members is reachable, but each file has a
 different checksum, so it is not a faithful repair.
 
-- Status: on ESGF, **no reachable copy**. The empties stay in place; the
-  pilot moves were not planned or applied. Quarantining them without a
-  replacement is a later decision. Only side effect: empty dirs under
+- Status: on ESGF, **no reachable copy**. The pilot moves were not planned
+  or applied. Only side effect: empty dirs under
   `/proj/cmip6/tmp/staging/CMIP/NCAR/CESM2-WACCM/`.
+- 2026-12-06 (decision: quarantine without a replacement): repair manifest
+  `manifests/repairs/2026-12-06-cesm2-waccm-ofx.yaml` (the 3 `quarantine`
+  actions of the pilot only; with its `redownload`s `plan_moves` would pair
+  them and plan nothing), moves `manifests/moves/2026-12-06-cesm2-waccm-ofx.yaml`,
+  3 applied, problems=0, log `runs/2026-12-06_cesm2-waccm-ofx/moves.jsonl`.
+  The files are under `/proj/cmip6/tmp/quarantine/cmip6/CMIP/NCAR/CESM2-WACCM/`;
+  the three `gn/1` dirs in the store are now empty (not removed).
 - `download_esgf` used one URL per file (the original's when there is one).
   Replica fallback built 2026-11-30 (see SAM0-UNICON below); it would not
   have helped here, since these files have no replica.
@@ -712,6 +718,146 @@ weren't quarantined: their 2022 files were complete (fetched 2023-01-14). So
 the incomplete files were re-fetched and the old ones set aside; nothing in the
 quarantine is needed. Proposal: delete after the owner confirms. Outside the
 catalog root.
+
+**Proposed deletions** (decided 2026-12-04; open: approval). Stop updating
+the 1 deg and 6-hourly data and delete it from the store. Updates to
+`pressure-levels/6hr` were dropped from `products/era5.yaml` (no `cds` block);
+the other sets were already frozen. Sizes from the X4 scan:
+
+| Dir | Contents | `.nc` | TB |
+|---|---|---:|---:|
+| `single-levels/3hr` | 1 deg, 7 dirs, 1979-2021 | 3,568 | 0.213 |
+| `single-levels/6hr` | 0.25 deg, 25 variables, 1979-2022 | 13,200 | 1.601 |
+| `pressure-levels/3hr` | 1 deg `uvq`, 37 levels, 1979-2021 | 507 | 1.786 |
+| `pressure-levels/6hr` | 0.25 deg, 5 variables, 37 levels, 1979-2022-10; 1 deg `Z` | 80,559 | 11.492 |
+| **Total** | | **97,834** | **15.092** |
+
+After deletion the only pressure-level ERA5 left is the monthly means. The
+groups stay in the manifest and catalog until the files are removed, then are
+dropped (and the `catalogs.yaml` caveats on 1 deg dirs and 6hr soil water).
+Deletion goes through plan, approve, apply like any move. Moot once done: the
+6hr `volumetric_soil_water_layer_4` 1998-11 re-fetch, and the provenance part
+of owner question 2.
+
+**ERA5T on the store** (open; found 2026-11-19 with `plan_product.py
+--check-expver` on the mount, read-only). New-CDS files carry an `expver`
+per time step: `0001` final ERA5, `0005` ERA5T (preliminary; the CDS
+overwrites it with final 2-3 months later, and the two can differ). Files
+fetched soon after the month hold ERA5T that was never replaced:
+- all 44 monthly-means files for 2025 (39 single-level, 5 pressure-level;
+  fetched 2026-01-22): November and December are `0005`;
+- `1hr/2m_temperature` 2025-12-01 to 2025-12-31 (fetched 2026-02-07) are
+  `0005`; September to November are `0001`. The other six 1hr variables
+  held to 2025 are probably the same (audit not run on them yet).
+
+Decision (2026-11-18): `era5/reanalysis` holds final ERA5 only; updates
+reject `0005`. The files above are replaced through the reviewed replace
+path (`docs/audit-runbook.md`, "Updating ERA5", ladder L2). If users want
+ERA5T, it gets its own product and catalog (`era5t`), never mixed in.
+
+Draft question for PIs (not sent):
+
+> The WHOI ERA5 holdings will be updated monthly with final ERA5, about
+> three months behind real time. ECMWF also publishes a preliminary version
+> (ERA5T) about five days behind, which it replaces with final ERA5 two to
+> three months later. The two usually agree closely but have differed
+> (September to December 2021 globally, July to November 2024 over the
+> Alps), and ERA5T has been republished after errors (January 2025). Would
+> you use ERA5T if we kept it as a separate collection (`era5t`, the last
+> few months only, files replaced or removed as final ERA5 arrives)? The
+> main ERA5 collection stays final-only either way, so code and results
+> based on it would not change under you.
+
+**ERA5T audit, L2 (2026-12-04)**, jobs 456127 (monthly, 9 s) and 456128 (1hr,
+2 min 21 s); run dir `/proj/cmip6/updates/era5/2026-12-04_L2-audit/`.
+- 1hr, the 7 variables, 2023-2025: 7,455 `present_ok`, 217
+  `present_preliminary` (all of December 2025), as expected.
+- Monthly 2022-2025: 3 `present_incomplete` (pressure-level 2022) and the 44
+  expected 2025 `present_preliminary`, plus **11 not expected**: the 2022
+  files of the 11 wave variables (`mean_wave_period`,
+  `significant_height_of_*`, ...). These are old-CDS files (0.5 deg,
+  720 x 361, dim `time`, fetched 2023-01-14) with an `expver` dimension
+  (1, 5), so they hold ERA5T for late 2022. They are in `fetch-mon.yaml`;
+  replacing them gives new-CDS format for 2022 (as for the other 2022
+  monthly files). No `missing`, nothing unreadable.
+- Compute nodes reach CDS (`srun curl`, HTTP 200).
+- Set-aside list (1c'): `setaside.txt`, 23 files, 246.7 GB.
+
+**Pilot, L0/L1 (2026-12-04)**, run dir `updates/era5/2026-12-04_L1-pilot/`.
+CDS needed the dataset licences accepted (403 "required licences not
+accepted" until then). 1hr `2m_temperature` 2026-01-01: 69 s, 36 MB; monthly
+`2m_temperature` 2026 (Jan-Sep): 43 s, 12 MB. Both `expver` `0001`; names,
+units, grid, `valid_time`, CF-1.7 match the store neighbors. Installed
+(approved BL 2026-12-04). About 1 min per request; batch 3 (~28k requests,
+4 workers) estimated ~5 days on CDS if the rate holds.
+
+**Repair downloads, L2 (2026-12-04)**, run dir `updates/era5/2026-12-04_L2-audit/`.
+Jobs 456149/456150 (40 and 61 min for 47 + 217 files, ~14 GB): 3 good files
+marked `content_bad` ("NetCDF: HDF error" in the reference compare). Cause:
+`--workers 4` ran the NetCDF content checks in parallel threads, and
+netCDF/HDF5 is not thread-safe; the files pass when checked alone. Fixed in
+`download.py` (checks run one at a time; test in `test_cds.py`). Reruns
+456187/456188: all 47 monthly files ok. 1hr
+`10m_v_component_of_wind` 2025-12-18 fails every time: CDS answers from a
+result cached 2026-06-13 whose object-store URL returns `AccessDenied`
+(0 bytes). Replacement plans: 94 moves (monthly) and 432 (1hr) planned, 1
+`not_staged`; apply dry runs show no problems. Applied (approved BL
+2026-12-04): 94 + 432 moves, quarantine `20261204T165744Z`. The stuck file
+came on a retry with the hours listed in reverse order (`fetch-1hr-retry2.yaml`;
+a new request, so CDS made a fresh result): passed the check, replace plan
+`moves-replace-1hr-retry.yaml`, applied (approved BL 2026-12-04).
+Gate (`updates/era5/2026-12-04_L2-gate/`): monthly 165 `present_ok`, 11
+`present_preliminary` (the deferred 2022 wave files); 1hr all `present_ok`
+(2025-12-18 rechecked after the retry). Catalog rebuilt in the run dir: 117
+datasets (= live), 476,562 files; all checks pass except `data_vars` (ERA5
+data loads as coordinates, pre-existing; `docs/todo.md`).
+
+**2022 wave monthly means (2026-12-07)**, run dir `updates/era5/2026-12-07_L2-wave2022/`:
+the 11 files left out of the L2 repair (`fetch.yaml`, from
+`fetch-mon.full.yaml`). Job 456962, 14 min, all 11 passed. Their old-CDS
+layout (an `expver` dimension (1, 5), packed shorts, hours since 1900) needed
+a check change: the grid skips the `expver` dim, steps are compared as dates,
+and packed values within one packing step. Checked by hand for
+`significant_height_of_combined_wind_waves_and_swell`: Jan-Sep (final in the old
+file) and Oct-Dec (ERA5T in the old file) all equal the new final data to
+within 5.3e-05 m (half the packing step). Replace plan `moves-replace.yaml`:
+11 quarantine + 11 install (quarantine `20261204T165744Z`), applied (approved BL
+2026-12-07). Catalog rebuilt in the run dir (job 456969): 485,340 files, checks
+OK except `data_vars`.
+
+**Backfill batch 1, L3 (2026-12-04)**, run dir `updates/era5/2026-12-04_L3-b1-monthly/`:
+monthly means 2026-01..09, both groups, 43 files (2.6 GB), all passed;
+installed (approved BL). Catalog built in the run dir (476,605 files).
+
+**Backfill batch 3, L3 (from 2026-12-07)**: 1hr 2022-11..2025, about 29,200
+files (~650 GB) in four runs (`updates/era5/2026-12-07_L3-b3-1hr-<year>/`).
+Day requests were slow: about 130 files/h for one run, even for the 7 MB
+wave files, so CDS queue time, not transfer, sets the pace. Four runs at once
+(16 requests) gave only about 75 files/h in total: CDS seems to limit the
+requests it runs per user. Month requests (`download_product.py
+--month-requests`: one request per variable and month, split into the daily
+files on hydra, each checked as before): pilot `2026-12-07_month-pilot`,
+2m_temperature 2026-03, one request, 22 min (while 16 day requests of ours
+were queued), 31 files. Against the batch 2 daily downloads of the same days:
+data bit-identical, variable and global attributes equal (but `history`),
+compression equal; chunking differed (`[24,121,240]` from the month file vs
+`[12,361,720]`), so the split now uses the netCDF default chunks, which equal
+CDS's daily files (also `[12,181,360]` on the wave grid). Runs resubmitted
+with month requests the same day, 2 workers each.
+
+**Backfill batch 2, L3 (2026-12-04 to 12-07)**, run dir
+`updates/era5/2026-12-04_L3-b2-1hr/`: 1hr 2026-01..09, 32 variables
+(geopotential frozen), 8,735 files, 210 GB. Jobs 456338, 456339 (1-day
+limit each) and 456340, about 170-180 files/h at 4 workers. 1,638 files
+were rejected as `content_bad`: the six vertical-integral flux variables.
+Old-CDS files name them by GRIB code (`p71.162`), the new CDS by short name
+(`viwve`, with `GRIB_paramId` 162071). The check now matches the exact
+parameter id (`cds._ref_name`); units, grid and levels are still compared.
+3 files failed with CDS `AccessDenied` (0 bytes) on two tries. Fix job 456952
+(`fetch-fix.yaml`, `download_product.py --recheck-bad`, 2 min): all 1,638
+re-checked files passed, and the 3 came on a request with the hours reversed.
+Install plan regenerated: 8,735 `planned` (the first plan, 7,094 moves, kept as
+`moves-add.first.yaml`).
 
 ### GLORYS12V1 (cataloged; open: duplicates)
 - **Monthly: 36 duplicate `_(1).nc` files.** 2019-2021 each have 24 files,

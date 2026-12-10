@@ -28,8 +28,10 @@ mkdir -p "$(dirname "$LOG")"
 echo "host=$(hostname) job=${SLURM_JOB_ID} fetch=${FETCH} staging=${STAGING}"
 # Fail fast if this node has no route to the source (compute nodes may not).
 first_url=$(sed -n '/^- url: /{s/^- url: //p;q;}' "$FETCH")
-if [[ -n "$first_url" ]]; then
+if [[ -n "$first_url" && "$first_url" != null ]]; then  # CDS items have no url
     curl -sSfI --max-time 30 "$first_url" >/dev/null
 fi
+# DOWNLOAD_ARGS: extra options, e.g. "--workers 4 --recheck-bad"
+# shellcheck disable=SC2086
 uv run --frozen scripts/download_product.py --fetch "$FETCH" \
-    --staging-root "$STAGING" --log "$LOG" --execute
+    --staging-root "$STAGING" --log "$LOG" --execute ${DOWNLOAD_ARGS:-}

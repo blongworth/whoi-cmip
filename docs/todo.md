@@ -103,6 +103,16 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   CSV. Keep CSV as the published default until users can be told a minimum
   intake-esm version; `summarize_catalog.py`, `check_catalog.py`,
   `build_vocab.py` and the docs read `.csv` today.
+- [ ] **ERA5 loads its data as coordinates** (found 2026-12-04, L2 catalog
+  check). `variable_id` in `whoi_era5` is the CDS name (`geopotential`,
+  `total_column_water_vapour`) but the file's variable is the short name
+  (`z`, `tcwv`), so intake-esm keeps no data variables: `z` etc. come back as
+  coordinates. Every ERA5 dataset is affected, and was when live was built
+  (2026-11-15, before the `data_vars` check existed). The `reset_coords`
+  snippet on the dataset page uses `variable_id`, so it doesn't help for
+  ERA5. Until fixed, ERA5 promotes need `--accept-failed data_vars`. Fix options: a
+  short-name column used as intake-esm's `variable_column_name`, or a
+  documented per-product workaround (`ds.reset_coords(<short names>)`).
 - [ ] **`variable_id` as a list column for multi-variable products** (found
   2026-11-24; GLORYS, GREP, HYCOM, SODA). The generic builder joins a file's
   variables with `,` (`so,thetao,zos`). intake-esm takes that as one variable
@@ -185,21 +195,35 @@ Found 2026-11-18: the plans cover a one-time fill and catalog rebuilds, not
 getting new data into the store. Only the pieces below exist; the rest needs
 planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
 
-- [ ] **Decide the update policy per product**: which products get updates
-  (ERA5 at least), how often (regular or on demand), who runs them, and
-  whether ERA5T (preliminary, later replaced) goes on the store.
+- [ ] **Decide the update policy per product**: which products get updates,
+  how often (regular or on demand), who runs them. ERA5 decided 2026-11-18:
+  monthly, final ERA5 only (`docs/audit-runbook.md`, "Updating ERA5").
 - [ ] **Decide how often catalogs are checked and rebuilt** (regular or on
   demand, per product). Nothing in the docs assumes a nightly rebuild.
-- [ ] **ERA5 fetch path**: `manifests/products/era5.yaml` is catalog-only (no
-  source) and `download_product.py` reads only HTTPS autoindex listings, so
-  there is no way to fetch new ERA5 data. Needs a CDS source and download mode;
-  the CDS API key stays in the account's own credentials file, never the repo.
-  Plan for the old/new CDS format change (`time` vs `valid_time`).
-  Option (2026-12-02): NCAR GDEX ds633.x over Globus (`source.kind:
-  globus`, built). Pilot one file (runbook 6, ladder G-E1) and compare it
-  with the CDS file; GDEX names, layout and variables differ, so the
-  recommendation is a separate tree (`reanalysis/era5_gdex/`) with its own
-  catalog entry, not mixed into `era5`.
+- [x] **ERA5 fetch path** (code done 2026-11-19, tested offline only): `cds`
+  source in `era5.yaml`, `plan_product.py --window/--check-expver`,
+  `download_product.py` with `cdsapi` (key in `~/.cdsapirc` only),
+  `plan_moves.py install --auto-approve` / `replace`,
+  `slurm/update_product.sbatch`. New files are new-CDS format
+  (`valid_time`), like 2023 on; the catalog recipe already handles both.
+- [ ] **ERA5 rollout** (`docs/audit-runbook.md`, "Updating ERA5"): L0 CDS
+  account, licences, `~/.cdsapirc`, reachability from login/compute nodes;
+  L1 one day + one monthly file; L2 ERA5T audit over 2022 on and reviewed
+  replacement (44 monthly-means files for 2025, 1hr December 2025);
+  L3 backfill (1hr from 2022-11/2023-01; 6hr pressure levels dropped
+  2026-12-04, so the ~44k requests / ~2 TB estimate is high); L4 `scrontab` on the 8th, then
+  `auto_install: additions` after two clean manual months.
+- [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr
+  if updated daily. Keep it in the updated group, or drop it from updates.
+- [ ] **ERA5 caveats on the site**: after the backfill, update `years` and
+  `caveats` for `era5` in `manifests/catalogs.yaml` ("final ERA5 through
+  <date>, updated monthly").
+- [ ] **ERA5 from NCAR GDEX** (option, 2026-12-02): ds633.x over Globus
+  (`source.kind: globus`, built). Pilot one file (runbook 6, ladder G-E1) and
+  compare it with the CDS file; GDEX names, layout and variables differ, so
+  the recommendation is a separate tree (`reanalysis/era5_gdex/`) with its own
+  catalog entry, not mixed into `era5`. Decide before the ERA5 backfill (L3)
+  whether bulk history comes from GDEX instead of ~44k CDS requests.
 - [ ] **20CRv3 and other HTTPS products**: updating works by hand (raise
   `years`, `plan_product.py`, download, approve, apply), but files changed
   upstream are only reported (`present_differs`), never re-fetched.
@@ -219,6 +243,8 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   the above is decided: plan, download, approve, move, `check_nc` (generic),
   rebuild, check and promote, site news post.
 - [ ] Then add the update loop to `docs/pipeline-flowchart.html` (not before).
+- [ ] Quarantine growth: monthly-means year-file rewrites move ~3 GB a month
+  to `/proj/cmip6/tmp/quarantine`; nothing clears it. Decide a retention.
 
 ## CMIP6 repairs (plan 2026-11-30; runbook 3b-7)
 
@@ -365,8 +391,12 @@ Re-fetch from the source (repair plan):
 - [ ] BRAN2020: 3 files with wrong times (`south_salt_1999_330`,
   `north_temp_2000_085`, `north_temp_2003_229`).
 - [ ] ERA5: pressure-level monthly means 2022 stop in September
-  (`geopotential`, `specific_humidity`, `temperature`); 6hr
-  `volumetric_soil_water_layer_4` has `1998-11` holding October.
+  (`geopotential`, `specific_humidity`, `temperature`). (6hr
+  `volumetric_soil_water_layer_4` `1998-11`: moot if the 6hr data is deleted.)
+- [x] ERA5: the 2022 monthly-means files of the 11 wave variables hold ERA5T
+  (old-CDS, `expver` dim 1/5; L2 audit 2026-12-04). Left out of the L2 repair
+  (maintainer, 2026-12-04). Re-fetched and replaced 2026-12-07
+  (`updates/era5/2026-12-07_L2-wave2022/`).
 - [ ] GREP daily gaps (longest 1999-06-26 to 2001-06-30), or list as incomplete.
   2026-12-07: CMEMS no longer serves GREP v2 (only `202311`: 3 members, FOAM
   dropped), so the 12 truncated files and the gaps have no like-for-like
@@ -399,6 +429,12 @@ Set aside after a checksum pass (quarantine, never delete):
   listing named U+F021 in `HYCOMvGOFS30/`) quarantined 2026-12-07 (cleanup
   moves); `HYCOMvGOFS30/1999/1992/` removed. The rest of the store is left.
 
+Delete (need approval):
+- [ ] ERA5 1 deg and 6-hourly sets: `single-levels/3hr`, `single-levels/6hr`,
+  `pressure-levels/3hr`, `pressure-levels/6hr` (incl. `Z`); 97,834 files,
+  ~15.1 TB. Decided 2026-12-04; `docs/audit-findings.md`, ERA5, "Proposed
+  deletions".
+
 Decide what to do with:
 - [x] `ORAS5` yearly `.tar.gz` archives: extracted to NetCDF4, installed and
   verified (2026-12-08/09), catalogued (`oras5` enabled); archives deleted
@@ -410,3 +446,5 @@ Decide what to do with:
 
 - [ ] The owner questions in `docs/audit-findings.md`, "Owners" (1-9), now
   including the ECCOv5 `THETA_1992.nc` question. Claude drafts; Brett sends.
+- [ ] PI question: do users want ERA5T as a separate `era5t` collection?
+  Draft in `docs/audit-findings.md`, ERA5, "ERA5T on the store".

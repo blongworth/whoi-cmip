@@ -4,17 +4,29 @@
 # and logs shell (bottom) stacked on the right.
 # Smaller terminal: separate main, slurm, and logs windows.
 # The layout is chosen when the session is created, not on later attaches.
-# Run from the repo root on the HPC login node: scripts/tmux-cmip.sh
+# Run from anywhere on an HPC login node. Install once as a symlink:
+#   ln -s ~/whoi-cmip/scripts/tmux-cmip.sh ~/.local/bin/tmux-cmip
+# Sessions live on one login node: ssh to the same node to find it again.
+# CMIP_REPO overrides the repo path (default: the repo holding this script).
 set -euo pipefail
 
 S=cmip
-REPO=$(cd "$(dirname "$0")/.." && pwd)
+REPO=${CMIP_REPO:-$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)}
 MIN_COLS=${MIN_COLS:-80}
 MIN_LINES=${MIN_LINES:-20}
 WATCH="watch -n 5 'squeue -u \$USER'"
 
+# Inside tmux already: switch to the session instead of nesting one.
+attach() {
+  if [[ -n ${TMUX:-} ]]; then
+    exec tmux switch-client -t "$S"
+  else
+    exec tmux attach -t "$S"
+  fi
+}
+
 if tmux has-session -t "$S" 2>/dev/null; then
-  exec tmux attach -t "$S"
+  attach
 fi
 
 cols=$(tput cols)
@@ -35,4 +47,4 @@ else
   tmux select-window -t "$S:main"
 fi
 
-exec tmux attach -t "$S"
+attach

@@ -2,11 +2,12 @@
 
 Checks: columns/types match CATALOG_SCHEMA, paths unique, key columns not
 null, a sample of paths exists, intake-esm opens the catalog and
-to_dataset_dict() loads a few sample datasets (a dataset that opens only
-with ``normalize_cds`` passes, and the detail says so), each loaded dataset
-has data variables (``data_vars``: a comma-joined ``variable_id`` such as
-``so,thetao,zos`` makes intake-esm load a multi-file dataset with every
-variable as a coordinate; docs/todo.md), and the dataset count did not
+to_dataset_dict() loads a few sample datasets (a dataset that opens, or
+has data variables, only with ``normalize_cds`` passes, and the detail says
+so), each loaded dataset has data variables (``data_vars``: intake-esm keeps
+as data only the ``nc_name`` names, so a comma-joined ``nc_name`` such as
+``so,thetao,zos`` loads a multi-file dataset with every variable as a
+coordinate; docs/todo.md), and the dataset count did not
 drop more than --max-drop vs the last good catalog (--previous). With
 --vocabulary, every variable key of the catalog has a row in the store
 vocabulary (whoi_cmip_vocabulary.csv, scripts/build_vocab.py).
@@ -64,26 +65,56 @@ def _intake_errors() -> tuple[type[BaseException], ...]:
 INTAKE_ERRORS = _intake_errors()
 
 
+# ERA5 parameters the old CDS named by GRIB code (param 162xxx); the new CDS
+# and the catalog's nc_name use the short name.
+GRIB_SHORT_NAMES = {
+    "p71.162": "viwve",
+    "p72.162": "viwvn",
+    "p84.162": "vimd",
+    "p88.162": "vilwe",
+    "p89.162": "vilwn",
+    "p90.162": "viiwe",
+    "p91.162": "viiwn",
+}
+
+
 def normalize_cds(ds):
     """``preprocess`` for ERA5 datasets that mix download formats. Files from
     the old CDS use ``time`` (calendar ``gregorian``) and, for pressure
-    levels, ``level`` (int, ``millibars``, 1 to 1000). Files from the new CDS
-    (2022 onward) use ``valid_time`` (``proleptic_gregorian``),
-    ``pressure_level`` (float, ``hPa``, 1000 to 1), and add ``number`` and
-    ``expver``. Rename to the old names, drop the extras, put levels in
-    ascending order, and make the calendars equal (they are the same after
-    1582). Meant for users too (docs/audit-findings.md, site/catalog.qmd)."""
+    levels, ``level`` (int, ``millibars``, 1 to 1000), and name the vertical
+    integrals by GRIB code (``p71.162``). Files from the new CDS (2022
+    onward) use ``valid_time`` (``proleptic_gregorian``), ``pressure_level``
+    (float, ``hPa``, 1000 to 1) and short names (``viwve``), and add
+    ``number`` and ``expver``. Rename to the old dimension names and the
+    short variable names (the catalog's ``nc_name``), drop the extras, put
+    levels in ascending order, and make the calendars equal (they are the
+    same after 1582). Meant for users too (docs/audit-findings.md,
+    site/catalog.qmd)."""
     ren = {
         new: old
         for new, old in (("valid_time", "time"), ("pressure_level", "level"))
         if new in ds.dims
     }
+    ren |= {k: v for k, v in GRIB_SHORT_NAMES.items() if k in ds.variables}
     ds = ds.rename(ren).drop_vars(["number", "expver"], errors="ignore")
     if "level" in ds.dims:
         ds = ds.sortby("level")
     if "time" in ds.dims and ds["time"].dtype == object:  # cftime
         ds = ds.convert_calendar("standard", dim="time", use_cftime=True)
     return ds
+
+
+def demoted(ds) -> list[str]:
+    """Non-index coordinates that look like data intake-esm demoted: fields
+    of 3 or more dimensions, as many as the dataset's largest data variable
+    (an old ERA5 file's ``p72.162`` next to the new files' ``viwvn``). Grid
+    coordinates (2-D latitude) and bounds are smaller and not counted."""
+    nd = max((ds[v].ndim for v in ds.data_vars), default=0)
+    return sorted(
+        str(c)
+        for c in ds.coords
+        if c not in ds.dims and ds[c].ndim >= 3 and ds[c].ndim >= nd
+    )
 
 
 def root_cause(exc: BaseException) -> str:
@@ -131,17 +162,23 @@ def run_checks(
         results.append({"check": name, "ok": bool(ok), "detail": detail})
 
     def add_data_vars(key: str, ds) -> None:
-        # intake-esm keeps as data only the names in variable_id; anything
-        # else becomes a coordinate (or is dropped)
+        # intake-esm keeps as data only the names in nc_name; anything else
+        # becomes a coordinate (or is dropped)
         names = sorted(map(str, ds.data_vars))
         coords = sorted(str(c) for c in ds.coords if c not in ds.dims)
-        add(
-            "data_vars",
-            bool(names),
-            f"{key}: {names}"
-            if names
-            else f"{key}: no data variables; non-index coordinates: {coords}",
-        )
+        if not names:
+            add(
+                "data_vars",
+                False,
+                f"{key}: no data variables; non-index coordinates: {coords}",
+            )
+        elif bad := demoted(ds):
+            add("data_vars", False, f"{key}: {names}; data left as coordinates: {bad}")
+        else:
+            add("data_vars", True, f"{key}: {names}")
+
+    def good(ds) -> bool:
+        return bool(ds.data_vars) and not demoted(ds)
 
     raw = _read(catalog)
     cols = list(raw.columns)
@@ -217,9 +254,14 @@ def run_checks(
                 # long runs (piControl past year 2262) mix pandas and cftime
                 # time types unless cftime is forced; users need this too
                 ds = cat[key](xarray_open_kwargs=xr_kw).to_dask()
-                add("to_dataset_dict", True, key + note)
-                add_data_vars(key, ds)
-                continue
+                if good(ds):
+                    add("to_dataset_dict", True, key + note)
+                    add_data_vars(key, ds)
+                    continue
+                # e.g. old ERA5 files with GRIB-code names (alone, or next to
+                # new files, which then load on a second time axis): retry as
+                # below, and fall back to this result if that is no better
+                plain = None
             except INTAKE_ERRORS as exc:
                 msg = str(exc).strip().splitlines()[0]
                 plain = f"{key}: {type(exc).__name__}: {msg}"
@@ -228,13 +270,22 @@ def run_checks(
             # known case: files in two time formats; passes only with the
             # documented preprocess, which the detail records
             try:
-                ds = cat[key](
+                fixed = cat[key](
                     xarray_open_kwargs=xr_kw, preprocess=normalize_cds
                 ).to_dask()
-                add("to_dataset_dict", True, f"{key} (only with preprocess)")
-                add_data_vars(key, ds)
             except INTAKE_ERRORS:
-                add("to_dataset_dict", False, plain)
+                if plain is None:  # opened without preprocess, but no data
+                    add("to_dataset_dict", True, key + note)
+                    add_data_vars(key, ds)
+                else:
+                    add("to_dataset_dict", False, plain)
+                continue
+            if plain is None and not good(fixed):
+                add("to_dataset_dict", True, key + note)
+                add_data_vars(key, ds)
+                continue
+            add("to_dataset_dict", True, f"{key} (only with preprocess)")
+            add_data_vars(key, fixed)
     return results
 
 

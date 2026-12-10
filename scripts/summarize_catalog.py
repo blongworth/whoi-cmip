@@ -50,6 +50,7 @@ from whoi_cmip.catalog_schema import (
     SUMMARY_SCHEMA,
     VOCAB_SCHEMA,
     dataset_id_expr,
+    read_catalog,
 )
 from whoi_cmip.manifest import CatalogsManifest, ProductManifest, load
 
@@ -248,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     catalogs = []
     for path in args.catalog:
         name = Path(path).stem
-        df = pl.read_csv(path, schema_overrides=CATALOG_SCHEMA)
+        df = read_catalog(path)
         if (n_bad := df.filter(~pl.col("path").str.starts_with(prefix)).height) > 0:
             ap.error(f"{name}: {n_bad} paths do not start with --root {prefix}")
         if not df["path"].is_unique().all():

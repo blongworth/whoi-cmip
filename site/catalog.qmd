@@ -160,11 +160,18 @@ services. Older files use a `time` coordinate (and, for pressure levels, a
 `level` coordinate counting 1 to 1000 hPa); newer ones (2022 onward) use
 `valid_time` and `pressure_level` (counting 1000 to 1), with different
 calendar names. `to_dataset_dict()` fails on these (`Cannot combine along
-dimension 'time' with mixed types`). Open them with this `preprocess`:
+dimension 'time' with mixed types`). Older files also name the vertical
+integrals by GRIB code (`p71.162`) instead of their short name (`viwve`).
+Open them with this `preprocess`:
 
 ```python
+# old-CDS GRIB codes -> ECMWF short names
+GRIB = {"p71.162": "viwve", "p72.162": "viwvn", "p84.162": "vimd", "p88.162": "vilwe",
+        "p89.162": "vilwn", "p90.162": "viiwe", "p91.162": "viiwn"}
+
 def fix(ds):
     ren = {n: o for n, o in (("valid_time", "time"), ("pressure_level", "level")) if n in ds.dims}
+    ren |= {k: v for k, v in GRIB.items() if k in ds.variables}
     ds = ds.rename(ren).drop_vars(["number", "expver"], errors="ignore")
     return ds.sortby("level") if "level" in ds.dims else ds
 
@@ -176,6 +183,13 @@ dsets = cat.search(product="era5", variable_id="2m_temperature", frequency="mon"
 ERA5 starts in 1979, so leave `use_cftime` off here: both calendars then
 decode to ordinary `datetime64` times. Datasets entirely in the new format
 open without it.
+
+ERA5's `variable_id` is the Copernicus name (`2m_temperature`); the
+variable inside the files has the ECMWF short name (`t2m`), which is in the
+catalog's `nc_name` column. The loaded dataset holds `ds["t2m"]`. The
+1-degree files that hold several variables (`uvq`, `tcw`, `uv10m`,
+`vert-int`) load them as coordinates, as described in
+[Several variables per file](#multi-variable).
 
 ## Versions
 

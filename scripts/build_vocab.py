@@ -31,9 +31,9 @@ import polars as pl
 
 from whoi_cmip import vocab
 from whoi_cmip.catalog_schema import (
-    CATALOG_SCHEMA,
     DEFAULT_DATA_ROOT,
     VOCAB_NAME,
+    read_catalog,
 )
 from whoi_cmip.vocab_sources import read_sources
 
@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     keys, attrs = [], []
     for path in args.catalog:
         name = Path(path).stem
-        df = pl.read_csv(path, schema_overrides=CATALOG_SCHEMA)
+        df = read_catalog(path)
         keys.append(vocab.catalog_keys(name, df))
         p = Path(args.var_attrs or "") / f"var_attrs_{name}.parquet"
         if args.var_attrs and p.exists():

@@ -28,7 +28,7 @@ import yaml
 from netCDF4 import Dataset
 
 from whoi_cmip.catalog import generic, reanalysis
-from whoi_cmip.catalog_schema import CATALOG_SCHEMA
+from whoi_cmip.catalog_schema import CATALOG_SCHEMA, read_catalog
 from whoi_cmip.gaps import dataset_dir_expr, header_gaps
 from whoi_cmip.manifest import (
     CatalogsManifest,
@@ -937,6 +937,10 @@ def test_check_catalog_era5_mixed_time_format(other, tmp_path):
     assert [r["detail"] for r in res if r["check"] == "to_dataset_dict"] == [
         f"{key} (only with preprocess)"
     ]
+    # nc_name (t2m, from era5.yaml) keeps the variable as data, not a coordinate
+    assert [r for r in res if r["check"] == "data_vars"] == [
+        {"check": "data_vars", "ok": True, "detail": f"{key}: ['t2m']"}
+    ]
     res = check_catalog.run_checks(out / "whoi_era5.json", datasets=["nope"])
     assert not next(r for r in res if r["check"] == "dataset_keys")["ok"]
 
@@ -1211,3 +1215,122 @@ def test_load_ncinfo_last_dir_wins(tmp_path):
         .iter_rows()
     )
     assert got["/s/a.nc"] == "empty"
+
+
+def _era5_catalog(root: Path, tmp_path: Path) -> Path:
+    """Build whoi_era5 over ``root`` with the repo's era5.yaml; its JSON."""
+    (tmp_path / "products").mkdir()
+    shutil.copy(
+        Path(__file__).parent.parent / "manifests/products/era5.yaml",
+        tmp_path / "products/era5.yaml",
+    )
+    cats = tmp_path / "catalogs.yaml"
+    prod = {
+        "name": "era5",
+        "root": str(root),
+        "builder": "reanalysis",
+        "spec": "products/era5.yaml",
+        "output": "whoi_era5",
+    }
+    cats.write_text(yaml.safe_dump({"schema_version": 1, "products": [prod]}))
+    out = tmp_path / "next"
+    assert build_catalog.main(["--manifest", str(cats), "--out", str(out)]) == 0
+    return out / "whoi_era5.json"
+
+
+def test_check_catalog_era5_grib_code_names(tmp_path):
+    """Old-CDS files name the vertical integrals by GRIB code (p71.162), new
+    ones by short name (viwve, the catalog's nc_name). Plainly opened, the
+    old files' variable becomes a coordinate; normalize_cds renames it, so
+    the check passes with the preprocess and says so, both for a dataset
+    that mixes formats and for one with only old files."""
+    var = "vertical_integral_of_eastward_water_vapour_flux"
+    root = tmp_path / "store/era5/reanalysis"
+    sl = root / "single-levels"
+    monthly = [(d - 1) * 24.0 for d in (1, 32, 60, 91, 121, 152)]
+    write(
+        sl / f"monthly-means/{var}/1979_{var}.nc",
+        {"p71.162": 3},
+        monthly,
+        units="hours since 1979-01-01",
+    )
+    write(
+        sl / f"monthly-means/{var}/1980_{var}.nc",
+        {"viwve": 3},
+        [86400.0 * (3652 + d) for d in (0, 31, 60, 91, 121, 152)],
+        units="seconds since 1970-01-01",
+        calendar="proleptic_gregorian",
+        tname="valid_time",
+        cdsnew=True,
+    )
+    for month in ("1979-01", "1979-02"):
+        write(
+            sl / f"6hr/{var}/{month}_{var}.nc",
+            {"p71.162": 3},
+            [0.0, 6.0],
+            units=f"hours since {month}-01",
+        )
+    js = _era5_catalog(root, tmp_path)
+    df = pl.read_csv(js.with_suffix(".csv"))
+    assert set(df["nc_name"]) == {"viwve"} and set(df["variable_id"]) == {var}
+
+    # Plainly, p71.162 is a coordinate: alone (6hr, only old files) the
+    # dataset has no data; mixed (mon) it opens with viwve on valid_time and
+    # p71.162 on time, which the check must not pass. It retries both.
+    keys = [f"reanalysis.era5.{f}.sfc.{var}.v1" for f in ("mon", "6hr")]
+    res = check_catalog.run_checks(js, datasets=keys)
+    assert [r["detail"] for r in res if r["check"] == "to_dataset_dict"] == [
+        f"{k} (only with preprocess)" for k in keys
+    ]
+    assert [r for r in res if r["check"] == "data_vars"] == [
+        {"check": "data_vars", "ok": True, "detail": f"{k}: ['viwve']"} for k in keys
+    ]
+    # both formats: one variable on one time axis with the preprocess
+    import dask
+    import intake
+
+    cat = intake.open_esm_datastore(str(js))
+    with dask.config.set(scheduler="synchronous"):  # netCDF4 + threads crash
+        ds = cat[f"reanalysis.era5.mon.sfc.{var}.v1"](
+            preprocess=check_catalog.normalize_cds
+        ).to_dask()
+    assert list(ds.data_vars) == ["viwve"] and ds.sizes["time"] == 12
+
+
+def test_read_catalog_fills_nc_name_for_old_catalogs(tmp_path):
+    """Catalogs built before nc_name existed read as the current schema,
+    nc_name = variable_id; summaries can mix them with new ones."""
+    new = pl.read_csv(Path(__file__).parent / "fixtures/whoi_20crv3.csv")
+    old = tmp_path / "old.csv"
+    new.drop("nc_name").write_csv(old)
+    df = read_catalog(old)
+    assert df.schema == pl.Schema(CATALOG_SCHEMA)
+    assert df["nc_name"].to_list() == df["variable_id"].to_list()
+    assert read_catalog(Path(__file__).parent / "fixtures/whoi_20crv3.csv").equals(df)
+
+
+def test_manifest_rejects_nc_names_for_unknown_variables():
+    bad = {**ERA5, "nc_names": {"2m_temperature": "t2m", "nope": "x"}}
+    with pytest.raises(ValueError, match="nc_names for unknown variables"):
+        ProductManifest.model_validate(bad)
+    ok = ProductManifest.model_validate({**ERA5, "nc_names": {"2m_temperature": "t2m"}})
+    assert ok.nc_name("2m_temperature") == "t2m"
+    assert ok.nc_name("other") == "other"
+
+
+def test_demoted_finds_fields_left_as_coordinates():
+    """Full-size fields as coordinates are demoted data; 2-D grid coordinates
+    and time bounds are not."""
+    import xarray as xr
+
+    f = np.zeros((2, 3, 4))
+    ds = xr.Dataset(
+        {"viwvn": (("valid_time", "y", "x"), f)},
+        coords={
+            "p72.162": (("time", "y", "x"), f),
+            "lat2d": (("y", "x"), f[0]),
+            "time_bnds": (("time", "bnds"), np.zeros((2, 2))),
+        },
+    )
+    assert check_catalog.demoted(ds) == ["p72.162"]
+    assert check_catalog.demoted(ds.reset_coords("p72.162").drop_vars("p72.162")) == []

@@ -29,7 +29,7 @@ from pathlib import Path
 
 import polars as pl
 
-from whoi_cmip.catalog_schema import CATALOG_SCHEMA
+from whoi_cmip.catalog_schema import read_catalog
 from whoi_cmip.vocab import (
     KEY_COLS,
     VAR_ATTRS_SCHEMA,
@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     name = Path(args.catalog).stem
-    df = pl.read_csv(args.catalog, schema_overrides=CATALOG_SCHEMA)
+    df = read_catalog(args.catalog)
     samples = sample_files(name, df)
     out = Path(args.out) / f"var_attrs_{name}.parquet"
 

@@ -14,6 +14,7 @@ from whoi_cmip.catalog_schema import (
     CATALOG_SCHEMA,
     DATASET_KEYS,
     SUMMARY_SCHEMA,
+    read_catalog,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -107,10 +108,10 @@ def test_summary_columns_and_counts(sample, summary):
     assert all(list(r) == list(SUMMARY_SCHEMA) for r in records)
     cat = pl.concat(
         [
-            pl.read_csv(
-                sample / "sample_catalog.csv", schema_overrides=CATALOG_SCHEMA
-            ).filter(pl.col("product").ne_missing("20crv3")),
-            pl.read_csv(TCR_CSV, schema_overrides=CATALOG_SCHEMA),
+            read_catalog(sample / "sample_catalog.csv").filter(
+                pl.col("product").ne_missing("20crv3")
+            ),
+            read_catalog(TCR_CSV),
         ]
     )
     by = cat.group_by(DATASET_KEYS).len()

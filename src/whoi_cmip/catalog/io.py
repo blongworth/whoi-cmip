@@ -8,7 +8,7 @@ from pathlib import Path
 
 import polars as pl
 
-from whoi_cmip.catalog_schema import CATALOG_SCHEMA, master_id_expr
+from whoi_cmip.catalog_schema import CATALOG_SCHEMA, master_id_expr, nc_name_expr
 
 INVALID_SCHEMA = {"path": pl.String, "reason": pl.String}
 
@@ -35,14 +35,17 @@ def esm_descriptor(
         ],
         "assets": {"column_name": "path", "format": "netcdf"},
         "aggregation_control": {
-            "variable_column_name": "variable_id",
+            # the name inside the files: intake-esm turns every variable not
+            # named here into a coordinate when it joins files (ERA5 files
+            # hold t2m, catalogued as 2m_temperature)
+            "variable_column_name": "nc_name",
             # CMIP6 facets are null on reanalysis rows and intake-esm rejects
             # partly-null groupby columns, so group on master_id + version.
             # Keys are then "<master_id>.<version>" (= summary dataset_id).
             # (A single groupby column breaks key lookup with pandas 3.)
             "groupby_attrs": ["master_id", "version"],
             "aggregations": [
-                {"type": "union", "attribute_name": "variable_id"},
+                {"type": "union", "attribute_name": "nc_name"},
                 {
                     "type": "join_existing",
                     "attribute_name": "time_range",
@@ -119,7 +122,7 @@ def from_builder(
         )
         df = df.filter(~pl.col("path").is_in(ex.implode()))
     df = (
-        df.with_columns(master_id_expr())
+        df.with_columns(master_id_expr(), nc_name_expr())
         .select(list(CATALOG_SCHEMA))
         .unique("path", keep="first")
         .sort("path")

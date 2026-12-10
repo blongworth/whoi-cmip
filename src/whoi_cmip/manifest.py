@@ -385,6 +385,10 @@ class ProductManifest(_Strict):
     source: Source | None = None
     years: tuple[int, int] | None = None
     groups: list[ProductGroup]
+    # Catalog variable_id -> the variable's name inside the files, where they
+    # differ (ERA5: 2m_temperature: t2m). Catalog column nc_name; files of
+    # several variables list them joined with "," (uvq: q,u,v).
+    nc_names: dict[str, str] = Field(default_factory=dict)
 
     @field_validator("product", "version")
     @classmethod
@@ -405,6 +409,9 @@ class ProductManifest(_Strict):
                 raise ValueError(f"{g.remote_dir}: {{year}} in file_pattern, no years")
             if yrs is not None and yrs[0] > yrs[1]:
                 raise ValueError(f"{g.remote_dir}: bad year range {list(yrs)}")
+        ids = {g.variable_id(v) for g in self.groups for v in g.variables}
+        if bad := sorted(set(self.nc_names) - ids):
+            raise ValueError(f"nc_names for unknown variables {bad}")
         rows = self.expand()
         dup = [p for p, n in Counter(r["rel_path"] for r in rows).items() if n > 1]
         if dup:
@@ -420,6 +427,9 @@ class ProductManifest(_Strict):
                 raise ValueError(f"dataset {'.'.join(key)} has year {r['year']} twice")
             yrs.add(r["year"])
         return self
+
+    def nc_name(self, variable_id: str) -> str:
+        return self.nc_names.get(variable_id, variable_id)
 
     def group_years(self, g: ProductGroup) -> list[int | None]:
         if not g.yearly:

@@ -30,6 +30,7 @@ from whoi_cmip.catalog_schema import (
     CMIP6_FACETS,
     DEFAULT_DATA_ROOT,
     master_id_expr,
+    nc_name_expr,
 )
 
 SEED = 20261105
@@ -210,7 +211,7 @@ def make_catalog(root: str = DEFAULT_DATA_ROOT, seed: int = SEED) -> pl.DataFram
     schema = {k: v for k, v in CATALOG_SCHEMA.items() if k != "master_id"}
     return (
         pl.DataFrame(rows, schema=schema)
-        .with_columns(master_id_expr())
+        .with_columns(master_id_expr(), nc_name_expr())
         .select(list(CATALOG_SCHEMA))
         .sort("path")
     )

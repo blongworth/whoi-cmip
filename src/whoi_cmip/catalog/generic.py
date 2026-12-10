@@ -214,6 +214,7 @@ def build_from_paths(
         frequency=pl.coalesce("rule_frequency", "auto_frequency"),
         level="rule_level",
         variable_id=pl.col("data_vars").list.sort().list.join(","),
+        nc_name=pl.col("data_vars").list.sort().list.join(","),
         version=pl.lit(prod.version or DEFAULT_VERSION),
         time_range=pl.when(pl.col("time_first").str.contains(day))
         .then(

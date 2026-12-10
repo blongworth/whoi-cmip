@@ -12,7 +12,7 @@ include-in-header:
 ---
 
 ```{=html}
-<div id="browse" class="browse" aria-busy="true">
+<div id="browse" class="browse column-screen-inset" aria-busy="true">
   <div id="browse-intro" role="status"><p>Loading the catalog…</p></div>
   <noscript><div class="alert alert-warning">The dataset browser needs JavaScript.</div></noscript>
   <div id="browse-warning"></div>
@@ -23,7 +23,6 @@ include-in-header:
       placeholder='Search variables, models, experiments… e.g. "sea surface temperature"' autocomplete="off" disabled>
     <div id="browse-collections" class="browse-collections" role="group" aria-label="Collection"><!-- skeletons: replaced by browse.js -->
       <span class="browse-skeleton browse-skeleton-pill"></span><span class="browse-skeleton browse-skeleton-pill"></span><span class="browse-skeleton browse-skeleton-pill"></span></div>
-    <div id="browse-chips" class="browse-chips" aria-live="polite"></div>
   </div>
 
   <div class="browse-main">
@@ -36,6 +35,8 @@ include-in-header:
       <div class="browse-skeleton-facet"><span class="browse-skeleton"></span><span class="browse-skeleton"></span><span class="browse-skeleton"></span><span class="browse-skeleton"></span></div>
     </div>
     <section class="browse-results" aria-label="Results">
+      <!-- applied filters, right above the results they narrow -->
+      <div id="browse-chips" class="browse-chips" aria-live="polite"></div>
       <div class="browse-results-head">
         <span id="browse-count" aria-live="polite"></span>
         <span class="ms-auto d-flex gap-2">
@@ -52,6 +53,7 @@ include-in-header:
           <div class="browse-loading" aria-hidden="true"><span class="spinner-border text-secondary" aria-hidden="true"></span> Loading the catalog…</div>
         </div>
       </div>
+      <div id="browse-table-foot" class="browse-table-foot"></div>
     </section>
   </div>
 

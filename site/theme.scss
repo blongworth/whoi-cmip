@@ -91,6 +91,7 @@ button:focus-visible,
 }
 .browse-table .tabulator-header {
   color: $whoi-dark-blue;
+  border-bottom: 2px solid $whoi-dark-blue; // stays put while rows scroll
 }
 
 // Dataset id heading: breaks only after the dots (see dataset.qmd).
@@ -164,9 +165,38 @@ div.cell-output-display .btn-quarto.btn-outline-secondary {
 }
 
 // ---- Browse page (site/js/browse.js) ----
-// Height of the filter panel and the results (count row + table) side by
-// side on wide screens.
-$browse-panel-height: calc(100vh - 6rem);
+// On wide screens the filters and the results (chips, count row, table) are
+// two side-by-side panes that each scroll on their own and end above the
+// sticky Get data bar (--browse-bar-h, measured by browse.js).
+$browse-pane-top: 4.5rem; // below the navbar
+$browse-panel-height: calc(100dvh - #{$browse-pane-top} - var(--browse-bar-h, 3.25rem) - 1.5rem);
+#browse-intro {
+  max-width: 75ch;
+}
+// The title lines up with the full-width browser below it.
+main:has(> #browse) > #title-block-header {
+  grid-column: screen-start-inset / screen-end-inset;
+}
+.browse-about summary {
+  cursor: pointer;
+}
+// Visible scrollbars on the panes (macOS hides overlay scrollbars).
+@mixin browse-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: $whoi-gray-4 transparent;
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $whoi-gray-4;
+    border-radius: 5px;
+    border: 2px solid #ffffff;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
 .browse-top {
   display: grid;
   gap: 0.6rem;
@@ -193,6 +223,7 @@ $browse-panel-height: calc(100vh - 6rem);
   align-items: center;
   gap: 0.4rem;
   min-height: 2rem;
+  margin-bottom: 0.5rem;
 }
 .browse-chip {
   display: inline-flex;
@@ -286,21 +317,94 @@ $browse-panel-height: calc(100vh - 6rem);
   gap: 1.25rem;
 }
 .browse-table-wrap {
-  height: 60vh; // stacked under the filters on narrow screens
+  position: relative;
+  // Stacked under the filters on narrow screens: short enough that the page
+  // around it can still be scrolled by touch.
+  height: min(60vh, 32rem);
+  border: 1px solid $whoi-gray-4;
+  border-radius: 0.25rem;
+  overflow: hidden;
 }
 .browse-table {
   height: 100%;
+  border: 0;
+}
+.browse-table .tabulator-tableholder {
+  @include browse-scrollbar;
+}
+.browse-table .tabulator-tableholder:focus-visible {
+  outline: 3px solid $whoi-blue;
+  outline-offset: -3px;
+}
+// Fades at the table edges while there are more rows that way (classes set
+// by browse.js).
+.browse-table-wrap::before,
+.browse-table-wrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 10px; // not over the scrollbar
+  height: 0.9rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+.browse-table-wrap::after {
+  bottom: 0;
+  background: linear-gradient(rgba($whoi-dark-blue, 0), rgba($whoi-dark-blue, 0.14));
+}
+.browse-table-wrap.more-below::after {
+  opacity: 1;
+}
+.browse-table-foot {
+  min-height: 1.5rem;
+  padding-top: 0.25rem;
+  font-size: 0.85rem;
+  color: $whoi-gray-11;
+  font-variant-numeric: tabular-nums;
+}
+// Filters pane header: stays at the top while the filters pane scrolls
+// (wide screens; see the media query below).
+.browse-facets-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.35rem;
+  background: #ffffff;
+  border-bottom: 2px solid $whoi-dark-blue;
+}
+.browse-facets-title {
+  margin: 0 auto 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: $whoi-dark-blue;
 }
 @media (min-width: 992px) {
   .browse-main {
-    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-columns: clamp(16rem, 20vw, 22rem) minmax(0, 1fr);
+  }
+  .browse-facets-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
   .browse-facets {
+    @include browse-scrollbar;
     position: sticky;
-    top: 4.5rem;
+    top: $browse-pane-top;
     max-height: $browse-panel-height;
     overflow-y: auto;
-    padding-right: 0.5rem;
+    scrollbar-gutter: stable;
+    padding: 0 0.6rem;
+    border: 1px solid $whoi-gray-4;
+    border-radius: 0.25rem;
+    // Shadow at the bottom while there is more to scroll: the white cover
+    // scrolls with the content (local) and hides the shadow at the end.
+    background:
+      linear-gradient(rgba(#ffffff, 0), #ffffff 70%) bottom / 100% 2rem no-repeat local,
+      radial-gradient(farthest-side at 50% 100%, rgba($whoi-dark-blue, 0.18), rgba($whoi-dark-blue, 0)) bottom / 100% 0.7rem no-repeat scroll,
+      #ffffff;
   }
   // The table fills what the count row leaves, so it ends with the filters.
   .browse-results {
@@ -317,6 +421,9 @@ $browse-panel-height: calc(100vh - 6rem);
 .browse-facets .facet,
 .browse-facets .facet-more-group {
   border-bottom: 1px solid $whoi-gray-10;
+  &:last-child {
+    border-bottom: 0;
+  }
   padding: 0.45rem 0;
 }
 .browse-facets summary {
@@ -401,4 +508,14 @@ $browse-panel-height: calc(100vh - 6rem);
 }
 .browse-bar-text {
   margin-right: auto;
+}
+.browse-bar .btn[aria-disabled="true"] {
+  opacity: 0.75;
+}
+.gd-empty {
+  display: block;
+  padding: 0.75rem 1rem;
+  background: $whoi-gray-10;
+  border-left: 4px solid $whoi-blue;
+  border-radius: 0.25rem;
 }

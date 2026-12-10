@@ -3,13 +3,15 @@ title: "Access"
 ---
 
 There are four ways to reach the data. Use the first one that works for you.
+The cluster, the network drive and Globus give the best performance; HTTPS
+download is for downloads up to about {{< var https_large_gb >}} GB.
 
 | You are... | Use | Account needed |
 |---|---|---|
 | Working on the WHOI HPC cluster | Direct path under `{{< var vast_prefix >}}` | WHOI HPC account |
-| On a WHOI computer (on site or VPN) | SMB share | WHOI login |
-| On the WHOI network or VPN, without HPC or SMB | HTTPS download | None |
-| Off site, or moving many files | Globus | Globus login |
+| On a WHOI computer (on site or VPN) | [Network drive (SMB share)](#smb-share) | WHOI login |
+| Off site, or moving many files | [Globus](#globus) | Globus login |
+| Downloading up to about {{< var https_large_gb >}} GB, on the WHOI network or VPN | [HTTPS download](#https-download) | None |
 
 ## HPC cluster
 
@@ -24,10 +26,20 @@ ds = xr.open_mfdataset(
 )
 ```
 
-## SMB share
+## Network drive (SMB share) {#smb-share}
 
-From a WHOI laptop or desktop, connect to the share `{{< var smb_path >}}`.
-The directory layout is the same as on the cluster.
+The store is also a network drive that you can connect to from a WHOI laptop
+or desktop, on site or on the VPN, with your WHOI login. (SMB, Server Message
+Block, is the protocol Windows and macOS use for shared network drives.) The
+directory layout is the same as on the cluster, and files open in place:
+nothing needs to be downloaded first.
+
+- **macOS:** in Finder, choose **Go → Connect to Server** (⌘K) and enter
+  `{{< var smb_path >}}`.
+- **Windows:** in File Explorer, right-click **This PC → Map network drive**
+  and enter `\\vast.whoi.edu\proj\cmip6`.
+  <!-- smb_path (_variables.yml) as Windows writes it; written out because
+  the var shortcode drops backslashes. Not yet checked on a Windows PC. -->
 
 ::: {.callout-tip}
 Many people reading the same files over SMB at once has caused errors in the
@@ -44,17 +56,6 @@ os.environ["HDF5_USE_FILE_LOCKING"] = "FALSE"
 or set `export HDF5_USE_FILE_LOCKING=FALSE` in your shell.
 :::
 
-## HTTPS download
-
-Files can be downloaded over HTTPS, with no account, from
-`{{< var https_prefix >}}`. This works only from the WHOI network or VPN.
-URLs follow the same layout as the store. There is no directory listing: use
-the [browser](browse.qmd) to generate a list of file URLs, then follow the
-[download guide](download-guide.qmd).
-
-Downloads are rate limited to keep the service available to everyone. For
-large transfers, use the cluster or [Globus](#globus).
-
 ## Globus {#globus}
 
 [Open the WHOI CMIP collection in Globus]({{< var globus_url >}}) and log in
@@ -65,6 +66,22 @@ Globus collection; on a laptop, install
 [Globus Connect Personal](https://www.globus.org/globus-connect-personal).
 Globus is the best choice for moving many files or terabytes off site.
 
+## HTTPS download {#https-download}
+
+Files can be downloaded over HTTPS, with no account, from
+`{{< var https_prefix >}}`. This works only from the WHOI network or VPN.
+URLs follow the same layout as the store. There is no directory listing: use
+the [browser](browse.qmd) to generate a list of file URLs, then follow the
+[download guide](download-guide.qmd).
+
+::: {.callout-note}
+HTTPS download is meant for requests **up to about
+{{< var https_large_gb >}} GB**. Downloads are rate limited to keep the
+service available to everyone, so anything larger is slow. For larger
+requests, and for the best performance, use the [cluster](#hpc-cluster), the
+[network drive](#smb-share) or [Globus](#globus).
+:::
+
 ## Public cloud copies
 
 Much of CMIP6 is also available in public cloud storage, which may be faster
@@ -74,10 +91,22 @@ than downloading from WHOI if you compute in the cloud:
   Zarr stores with an intake-esm catalog.
 - [AWS Open Data CMIP6](https://registry.opendata.aws/cmip6/): the same
   collection on Amazon S3.
-- [ERA5 on AWS](https://registry.opendata.aws/ecmwf-era5/) and other public
-  ERA5 mirrors.
 
 Use the WHOI server when you work on the WHOI cluster, need a dataset that is
 not in the cloud collections, or need the exact files used in an earlier WHOI
 analysis. The cloud copies can differ from ESGF and from each other in version
 and format; check `version` and the dataset attributes before mixing sources.
+
+### ERA5 {#era5}
+
+Use the WHOI copy of ERA5 first: it is in the
+[browser](browse.html?product=era5) and the [catalog](catalog.qmd), and it
+opens in place on the cluster or the network drive, with no account or
+download. See [Holdings](holdings.qmd) for the variables and years held.
+
+For ERA5 data that WHOI does not hold, use the source:
+[ERA5 in the Copernicus Climate Data Store](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels)
+(also [pressure levels](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels)).
+It needs a free Copernicus account; downloads go through the web form or the
+`cdsapi` Python package. If you need a product regularly, ask for it to be
+added to the WHOI store (see [Help](report.qmd)).

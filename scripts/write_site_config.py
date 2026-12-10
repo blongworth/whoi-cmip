@@ -38,6 +38,7 @@ KEYS = (
     "globus_url",
     "audience",
     "wget_max_files",
+    "https_large_gb",
 )
 
 

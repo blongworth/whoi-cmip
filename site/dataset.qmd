@@ -157,6 +157,15 @@ row === null
     <ol class="dataset-files small">
       ${urls.map((u, i) => html`<li><a href="${u}" download>${files[i]}</a></li>`)}
     </ol>
+    ${row.size_gb > (config.https_large_gb ?? 10)
+      ? html`<div class="alert alert-warning py-2 small">This dataset is
+        ${row.size_gb.toLocaleString(undefined, {maximumFractionDigits: 1})} GB;
+        HTTPS download is meant for up to about ${config.https_large_gb ?? 10} GB
+        and is rate limited. For the best performance use the
+        <a href="access.html#hpc-cluster">cluster</a>, the
+        <a href="access.html#smb-share">network drive (SMB share)</a> or
+        <a href="${config.globus_url || "access.html#globus"}">Globus</a>.</div>`
+      : ""}
     <p>To fetch them all, save <code>urls.txt</code> and run the command below
     (see the <a href="download-guide.html">download guide</a>).</p>
     <p>${DOM.download(new Blob([urls.join("\n") + "\n"], {type: "text/plain"}), "urls.txt", "Download urls.txt")}</p>
@@ -164,7 +173,8 @@ row === null
     ${internal
       ? html`<h3>On VAST</h3>
         ${copyBlock(`${config.vast_prefix}/${row.relative_path}/`)}
-        <p>On HPC this path works as shown. Over the SMB share, see the
-        <a href="access.html">access page</a> for the share name.</p>`
+        <p>On HPC this path works as shown. On the
+        <a href="access.html#smb-share">network drive (SMB share)</a>, the same
+        layout is under the share's address.</p>`
       : ""}`
 ```

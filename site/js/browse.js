@@ -694,8 +694,9 @@ ${one ? "dsets = {k: cat[k].to_dask() for k in keys}" : "dsets.update({k: cat[k]
       isPlaceholder(config.catalog_path) ? el("p", {}, el("em", {}, "The catalog path is not final yet (placeholder).")) : "");
     put($("gd-paths"), ...(internal
       ? [capNote ?? "", copyBlock(list.slice(0, MAX_SNIPPET).map((d) => `${config.vast_prefix}/${d.relative_path}/`).join("\n")),
-         el("p", {}, "On HPC these paths work as shown. Over the SMB share, see the ",
-           el("a", {href: "access.html"}, "access page"), " for the share name.")]
+         el("p", {}, "On HPC these paths work as shown. On the ",
+           el("a", {href: "access.html#smb-share"}, "network drive (SMB share)"),
+           ", the same layout is under the share's address.")]
       : [el("p", {}, "Storage paths are shown only on the internal site.")]));
     if (!httpsShown) return;
     if (!$("gd-urls-download")) {
@@ -705,13 +706,21 @@ ${one ? "dsets = {k: cat[k].to_dask() for k in keys}" : "dsets.update({k: cat[k]
     const {urls, total} = await urlList(list);
     if (token !== gdToken) return; // a newer render started
     const blob = URL.createObjectURL(new Blob([urls.join("\n") + "\n"], {type: "text/plain"}));
+    // HTTPS is for small requests; point larger ones to faster ways in.
+    const largeGb = config.https_large_gb ?? 10;
+    const gb = list.reduce((a, d) => a + d.size_gb, 0);
+    const capped = total > config.wget_max_files;
+    const large = capped || gb > largeGb;
     put($("gd-https"), 
       isPlaceholder(config.https_prefix)
         ? el("p", {}, el("em", {}, "HTTPS downloads are not available yet; the URL prefix below is a placeholder.")) : "",
-      total > config.wget_max_files
-        ? el("p", {}, el("em", {}, `List capped at ${config.wget_max_files} of ${fmt(total)} files. For large requests use the cluster or SMB share`,
-            config.globus_url ? [", or ", el("a", {href: config.globus_url}, "Globus")] : "",
-            " (see the ", el("a", {href: "download-guide.html"}, "download guide"), ")."))
+      large
+        ? el("div", {class: "alert alert-warning py-2 small", id: "gd-https-large"},
+            capped ? `List capped at ${config.wget_max_files} of ${fmt(total)} files. ` : "",
+            `This request is ${size(gb)}; HTTPS download is meant for up to about ${fmt(largeGb)} GB and is rate limited. `,
+            "For the best performance use the ", el("a", {href: "access.html#hpc-cluster"}, "cluster"), ", the ",
+            el("a", {href: "access.html#smb-share"}, "network drive (SMB share)"), " or ",
+            el("a", {href: config.globus_url || "access.html#globus"}, "Globus"), ".")
         : "",
       el("p", {}, "Save as ", el("code", {}, "urls.txt"), ", then run:"),
       copyBlock("wget --continue --force-directories --no-host-directories -i urls.txt", "bash"),

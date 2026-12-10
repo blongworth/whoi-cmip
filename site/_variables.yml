@@ -24,6 +24,7 @@ catalog_version: "2026-11-12"
 vast_prefix: /proj/cmip6/data
 # SMB share for Windows and macOS users (confirmed 2026-11-18).
 smb_path: smb://vast.whoi.edu/proj/cmip6
+# Windows form, written out in access.qmd: \\vast.whoi.edu\proj\cmip6
 # HTTPS download prefix that maps to vast_prefix, e.g. <site_url>/data if the VM
 # aliases /data to /vast/cmip6/data (IT-8..IT-10, C-17).
 https_prefix: https://cmip.whoi.edu/download
@@ -35,6 +36,9 @@ globus_url: "https://app.globus.org/file-manager?origin_id=6bd93eaf-8acb-430f-91
 audience: internal
 # Maximum files in a generated download list.
 wget_max_files: 500
+# Largest download (GB) the site suggests over HTTPS. Above it, pages point
+# to the network drive (SMB), the HPC cluster or Globus, which are faster.
+https_large_gb: 10
 
 # Old site, shown as a temporary link. Remove this key at retirement (task 6.3)
 # and the navbar/footer/about links disappear with it.

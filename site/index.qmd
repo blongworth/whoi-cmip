@@ -51,7 +51,7 @@ Python snippet. [Holdings](holdings.qmd) lists everything on the server.
 ::: {.home-card}
 ### [Data access](access.qmd)
 
-On HPC, over the SMB share, by HTTPS download
+On HPC, on the network drive (SMB share), by HTTPS download
 ([download guide](download-guide.qmd)), through Globus, or from public cloud
 mirrors. Use the [catalog](catalog.qmd) from Python.
 :::

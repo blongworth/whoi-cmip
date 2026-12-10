@@ -398,14 +398,9 @@ Set aside after a checksum pass (quarantine, never delete):
   moves); `HYCOMvGOFS30/1999/1992/` removed. The rest of the store is left.
 
 Decide what to do with:
-- [ ] `ORAS5` yearly `.tar.gz` archives: all extracted to NetCDF4 and
-  installed (2026-12-08; `docs/oras5-plan.md`); the archives are in
-  `/proj/cmip6/tmp/quarantine/ocean_reanalysis/ORAS5/` (3 truncated copies
-  re-downloaded from ICDC; their broken and good copies both quarantined, the
-  good ones as `*.tar.gz.2`). **Brett deletes them** once the installed
-  checksums (jobs 458651, 458652), the ORCA025 rescan/check_nc and the
-  `oras5` catalog check pass (plan step 7: optionally after a retention
-  period), and records it in `manifests/repairs/<date>-oras5.md`.
+- [x] `ORAS5` yearly `.tar.gz` archives: extracted to NetCDF4, installed and
+  verified (2026-12-08/09), catalogued (`oras5` enabled); archives deleted
+  2026-12-10 (2.5 TB). Record: `manifests/repairs/2026-12-10-oras5.md`.
 - [ ] `cfsr932` (which files are the product; `.gz` and wget scripts).
 - [ ] `emu` (leave under `ocean_reanalysis`, or move out of the data tree).
 

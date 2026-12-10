@@ -142,6 +142,11 @@ def plan_repair_moves(
 
     Report statuses: planned / not_staged / staged_checksum_mismatch /
     dst_occupied / original_outside_store / missing_src.
+
+    A quarantine path that is already taken (an earlier copy of the same
+    file was quarantined, e.g. a truncated archive replaced by a re-download
+    that is itself quarantined after extraction) gets a ``.2``, ``.3``, ...
+    suffix, noted in the move.
     """
     staging, quarantine = Path(staging_root), Path(quarantine_root)
     store, drs = Path(store_root), Path(drs_root)
@@ -151,6 +156,17 @@ def plan_repair_moves(
 
     def report(status, src, dst):
         rows.append({"src": src, "dst": dst, "status": status})
+
+    taken: set[str] = set()
+
+    def quarantine_dst(orig: str, reason: str) -> tuple[str, str]:
+        base = str(quarantine / Path(orig).relative_to(store))
+        q, n = base, 1
+        while q in taken or os.path.lexists(q):
+            n += 1
+            q = f"{base}.{n}"
+        taken.add(q)
+        return q, reason if q == base else f"{reason}; quarantine path taken, as .{n}"
 
     paired = {a.local_path for a in repairs.actions if a.action == "redownload"}
     for a in repairs.actions:
@@ -162,9 +178,9 @@ def plan_repair_moves(
             elif not Path(a.local_path).is_relative_to(store):
                 report("original_outside_store", a.local_path, None)
             else:
-                q = str(quarantine / Path(a.local_path).relative_to(store))
+                q, note = quarantine_dst(a.local_path, a.reason)
                 moves.append(
-                    Move(src=a.local_path, dst=q, kind="quarantine", note=a.reason)
+                    Move(src=a.local_path, dst=q, kind="quarantine", note=note)
                 )
                 report("planned", a.local_path, q)
             continue
@@ -181,17 +197,16 @@ def plan_repair_moves(
             report(problem, str(staged), str(final))
             continue
         orig = a.local_path if a.local_path and os.path.lexists(a.local_path) else None
-        if orig is not None and Path(orig).is_relative_to(store):
-            q = quarantine / Path(orig).relative_to(store)
-        elif orig is not None:
+        if orig is not None and not Path(orig).is_relative_to(store):
             report("original_outside_store", orig, None)
             continue
         if os.path.lexists(final) and str(final) != orig:
             report("dst_occupied", str(staged), str(final))
             continue
         if orig is not None:
-            moves.append(Move(src=orig, dst=str(q), kind="quarantine", note=a.reason))
-            report("planned", orig, str(q))
+            q, note = quarantine_dst(orig, a.reason)
+            moves.append(Move(src=orig, dst=q, kind="quarantine", note=note))
+            report("planned", orig, q)
         moves.append(
             Move(src=str(staged), dst=str(final), kind="install", note=a.reason)
         )

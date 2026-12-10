@@ -320,6 +320,16 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   dir (L4, CAS, SAM0, EC-Earth3-CC, gaps): the 2026-12-03 and 2026-12-07
   builds had left out CAS and SAM0, so their 77 repaired files showed as
   `excluded` in live.
+- [ ] Overlaps: `check_esgf.py --issues --issue-class duplicated` 2026-12-08
+  (Slurm 458563, `runs/2026-12-08_esgf_overlaps/`, `overlap_outcomes.parquet`):
+  379 dirs: 191 single version + files in no ESGF version, 95 `mixed`, 39
+  overlap as published, 36 NorESM2-MM not on ESGF, 17 not mapped (E3SM-1-1-ECA
+  16), 1 `none`. Of the 191 extra files (`extra_files.parquet`): 115 fully
+  covered by the ESGF version's files; quarantine moves for 113 (KACE 2 left
+  out) `manifests/moves/2026-12-08-overlaps.yaml` (10 GB, dry run clean),
+  awaiting approval. 68 extend beyond the ESGF version (FGOALS-f3-L 46,
+  FGOALS-g3 21, E3SM-1-0 1) and 8 E3SM-1-0 sit in ESGF holes: keep. Then:
+  the 95 `mixed`, the 17 unmapped.
 - [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
   table), and look at the 5 `mixed` and 6 `none` gap dirs.
 - [ ] **Move native CESM out of `cmip6/`** (decision 2026-11-30; runbook
@@ -388,7 +398,14 @@ Set aside after a checksum pass (quarantine, never delete):
   moves); `HYCOMvGOFS30/1999/1992/` removed. The rest of the store is left.
 
 Decide what to do with:
-- [ ] `ORAS5` yearly `.tar.gz` archives (extract, and where, or leave listed).
+- [ ] `ORAS5` yearly `.tar.gz` archives: all extracted to NetCDF4 and
+  installed (2026-12-08; `docs/oras5-plan.md`); the archives are in
+  `/proj/cmip6/tmp/quarantine/ocean_reanalysis/ORAS5/` (3 truncated copies
+  re-downloaded from ICDC; their broken and good copies both quarantined, the
+  good ones as `*.tar.gz.2`). **Brett deletes them** once the installed
+  checksums (jobs 458651, 458652), the ORCA025 rescan/check_nc and the
+  `oras5` catalog check pass (plan step 7: optionally after a retention
+  period), and records it in `manifests/repairs/<date>-oras5.md`.
 - [ ] `cfsr932` (which files are the product; `.gz` and wget scripts).
 - [ ] `emu` (leave under `ocean_reanalysis`, or move out of the data tree).
 

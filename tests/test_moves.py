@@ -555,3 +555,41 @@ def test_repair_moves_verify_without_checksum(tmp_path):
     st = dict(zip(report["src"], report["status"]))
     assert st[str(staging / "h" / "b.nc")] == "staged_size_mismatch"
     assert st[str(staging / "h" / "c.nc")] == "staged_content_bad"
+
+
+def test_repair_moves_quarantine_path_taken(tmp_path):
+    """A file whose earlier copy is already in quarantine (or planned there
+    twice) gets a numbered quarantine path instead of a refused move."""
+    from whoi_cmip.manifest import RepairAction, RepairManifest
+    from whoi_cmip.moves import plan_repair_moves
+
+    store, quar = tmp_path / "store", tmp_path / "quarantine"
+    (store / "h").mkdir(parents=True)
+    (quar / "h").mkdir(parents=True)
+    (store / "h" / "a.tar.gz").write_bytes(b"good")
+    (quar / "h" / "a.tar.gz").write_bytes(b"truncated")  # earlier copy
+    (store / "h" / "b.nc").write_bytes(b"b")
+    acts = [
+        RepairAction(
+            action="quarantine",
+            reason="archive_extracted",
+            local_path=str(store / "h" / "a.tar.gz"),
+        ),
+        RepairAction(
+            action="quarantine", reason="x", local_path=str(store / "h" / "b.nc")
+        ),
+    ]
+    rep = RepairManifest(
+        created=datetime.now(UTC), created_by="t", inputs={}, actions=acts
+    )
+    moves, report = plan_repair_moves(
+        rep, str(tmp_path / "staging"), str(quar), str(store), str(store)
+    )
+    assert [(m.dst, m.note) for m in moves] == [
+        (
+            str(quar / "h" / "a.tar.gz.2"),
+            "archive_extracted; quarantine path taken, as .2",
+        ),
+        (str(quar / "h" / "b.nc"), "x"),
+    ]
+    assert set(report["status"]) == {"planned"}

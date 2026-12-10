@@ -37,7 +37,7 @@ Maintainer: Brett Longworth.
   Enabled catalogs (`manifests/catalogs.yaml`): `cmip6`, `20crv3`, `era5`,
   `glorys12v1` (daily), `glorys12v1_monthly`, `glorys12v1_statics`,
   `grep_daily`, `grep_monthly`, `bran2020`, `soda3122`, `hycom_gofs30`,
-  `hycom_gofs31`, `eccov5`; the rest of the
+  `hycom_gofs31`, `eccov5`, `oras5`; the rest of the
   non-CMIP6 holdings are listed on `site/holdings.qmd`, not catalogued. How
   often non-CMIP6 products are checked and rebuilt is undecided (regular or
   on demand, per product).

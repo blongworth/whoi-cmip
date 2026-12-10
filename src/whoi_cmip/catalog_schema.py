@@ -140,7 +140,8 @@ VOCAB_SCHEMA = {
     "dimensions": pl.String,
     "realm": pl.String,
     "cf_description": pl.String,
-    # cmip6-cmor-tables | ecmwf-param-db | netcdf
+    # cmip6-cmor-tables | ecmwf-param-db | netcdf | local (vocab/local.yaml;
+    # source_version is then the definition's reference)
     "source": pl.String,
     "source_version": pl.String,
     # official definition vs the sampled file: match | units_differ |

@@ -459,6 +459,13 @@ Review `runs/<date>_vocab/whoi_cmip_vocabulary_report.json`. Its lists:
 - `attr_conflicts`: a variable's attributes differ between its sampled files.
 - `scan_errors`: sampled files that did not open.
 
+- `local_unused`: hand-written definitions that match no catalogued variable.
+
+A variable whose files define nothing (`undefined`) can get a hand-written
+definition in `vocab/local.yaml` (product, nc_name, optional level; give the
+evidence in `reference`). It only fills attributes the file and the
+official vocabulary leave empty; such rows have `source` `local`.
+
 Nothing is fixed; record real problems in `docs/audit-findings.md`. Then
 promote by hand like a catalog (copy to a hidden temp name in `live`, then
 rename). `slurm/build_site.sbatch` picks it up from `live`. Rebuild it after

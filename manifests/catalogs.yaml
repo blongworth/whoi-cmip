@@ -6,374 +6,395 @@
 # on the mounted store 2026-11-10).
 schema_version: 1
 products:
-  - name: cmip6
-    root: /proj/cmip6/data/cmip6
-    builder: cmip6
-    output: whoi_cmip6
-    enabled: true
-    description: WHOI CMIP6 holdings on VAST
-  # Enable after the first install (docs/audit-runbook.md, "Adding a product").
-  # spec is relative to this file's directory.
-  - name: 20crv3
-    root: /proj/cmip6/data/reanalysis/20crv3
-    builder: reanalysis
-    spec: products/20crv3.yaml
-    output: whoi_20crv3
-    enabled: true
-    description: NOAA/CIRES/DOE 20th Century Reanalysis V3 (WHOI mirror)
+    - name: cmip6
+      root: /proj/cmip6/data/cmip6
+      builder: cmip6
+      output: whoi_cmip6
+      enabled: true
+      description: WHOI CMIP6 holdings on VAST
+    # Enable after the first install (docs/audit-runbook.md, "Adding a product").
+    # spec is relative to this file's directory.
+    - name: 20crv3
+      root: /proj/cmip6/data/reanalysis/20crv3
+      builder: reanalysis
+      spec: products/20crv3.yaml
+      output: whoi_20crv3
+      enabled: true
+      description: NOAA/CIRES/DOE 20th Century Reanalysis V3 (WHOI mirror)
 
-  # --- Non-CMIP6 holdings, catalogued in place (docs/audit-findings.md,
-  # "Non-CMIP6 holdings"). Catalogued (enabled): era5, glorys12v1, soda3122
-  # (2026-11-15), glorys12v1_monthly, glorys12v1_statics, grep_daily,
-  # grep_monthly, bran2020, hycom_gofs30, hycom_gofs31, eccov5 (2026-11-20); each built
-  # and passed check_catalog.py on HPC.
-  # Every entry below with enabled: false is LISTED ONLY: it appears on the
-  # site's Other holdings page (site/holdings.qmd) and has no catalog. Enable
-  # one only after a build and check_catalog.py pass: generic products need
-  # the check_nc output for their tree (build_catalog.py --ncinfo). How often
-  # catalogs are rebuilt is undecided (docs/deploy-plan.md). A curated product
-  # replaces its generic entry (enabled roots must not overlap).
-  # Generic fields: rules (frequency/level; a match with start/end groups
-  # dates files with no decoded header time), exclude (files listed as
-  # invalid with a reason), time_dim (dimension files are joined along).
-  # The build fails if one dataset id spans two dirs: add a level rule.
-  # Try a disabled one with build_catalog.py --product <name> --include-disabled.
-  # Citations and licences are drafts: CONFIRM (Brett) before enabling.
+    # --- Non-CMIP6 holdings, catalogued in place (docs/audit-findings.md,
+    # "Non-CMIP6 holdings"). Catalogued (enabled): era5, glorys12v1, soda3122
+    # (2026-11-15), glorys12v1_monthly, glorys12v1_statics, grep_daily,
+    # grep_monthly, bran2020, hycom_gofs30, hycom_gofs31, eccov5 (2026-11-20); each built
+    # and passed check_catalog.py on HPC.
+    # Every entry below with enabled: false is LISTED ONLY: it appears on the
+    # site's Other holdings page (site/holdings.qmd) and has no catalog. Enable
+    # one only after a build and check_catalog.py pass: generic products need
+    # the check_nc output for their tree (build_catalog.py --ncinfo). How often
+    # catalogs are rebuilt is undecided (docs/deploy-plan.md). A curated product
+    # replaces its generic entry (enabled roots must not overlap).
+    # Generic fields: rules (frequency/level; a match with start/end groups
+    # dates files with no decoded header time), exclude (files listed as
+    # invalid with a reason), time_dim (dimension files are joined along).
+    # The build fails if one dataset id spans two dirs: add a level rule.
+    # Try a disabled one with build_catalog.py --product <name> --include-disabled.
+    # Citations and licences are drafts: CONFIRM (Brett) before enabling.
 
-  # Tier 2, curated: paths matched against the product manifest.
-  - name: era5
-    root: /proj/cmip6/data/era5/reanalysis
-    builder: reanalysis
-    spec: products/era5.yaml
-    output: whoi_era5
-    enabled: true   # built and checked on HPC 2026-11-15 (docs/audit-findings.md)
-    description: ECMWF ERA5 reanalysis (WHOI holdings; single and pressure levels)
-    years: 1979-2025 (end varies by variable)
-    caveats: >-
-      Files from 2022-2023 on use valid_time (and pressure_level) instead of
-      time (and level); open with the preprocess on the Catalog page. Short-name dirs (3hr/T2m, sp, olr, mfd, uvq; 6hr/Z) are 1 deg.
-      1hr 2023-2025 exists as both daily and yearly files for 7 variables
-      (the catalog uses the daily files).
-      Pressure-level monthly means for 2022 stop in September (geopotential,
-      specific_humidity, temperature); 6hr soil water layer 4 lacks
-      1998-11.
+    # Tier 2, curated: paths matched against the product manifest.
+    - name: era5
+      root: /proj/cmip6/data/era5/reanalysis
+      builder: reanalysis
+      spec: products/era5.yaml
+      output: whoi_era5
+      enabled: true # built and checked on HPC 2026-11-15 (docs/audit-findings.md)
+      description: ECMWF ERA5 reanalysis (WHOI holdings; single and pressure levels)
+      years: 1979-2025 (end varies by variable)
+      caveats: >-
+          Files from 2022-2023 on use valid_time (and pressure_level) instead of
+          time (and level); open with the preprocess on the Catalog page. Short-name dirs (3hr/T2m, sp, olr, mfd, uvq; 6hr/Z) are 1 deg.
+          1hr 2023-2025 exists as both daily and yearly files for 7 variables
+          (the catalog uses the daily files).
+          Pressure-level monthly means for 2022 stop in September (geopotential,
+          specific_humidity, temperature); 6hr soil water layer 4 lacks
+          1998-11.
 
-  # Tier 1, generic: facets from file headers.
-  - name: glorys12v1
-    root: /proj/cmip6/data/ocean_reanalysis/glorys12v1
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_glorys12v1
-    enabled: true   # built and checked on HPC 2026-11-15
-    version: 12v1
-    rules:
-      - {match: "", frequency: day}
-    description: Mercator GLORYS12V1 global ocean reanalysis, daily means, 1/12 deg (CMEMS GLOBAL_MULTIYEAR_PHY_001_030)
-    years: 1993-2024
-    caveats: >-
-      File names change in 2020 (cmems_mod_glo_phy_my_*); from mid-2021 the
-      files are the interim product (myint). 2024 has 359 days.
-    citation: >-
-      E.U. Copernicus Marine Service Information (CMEMS). Global Ocean Physics
-      Reanalysis, doi:10.48670/moi-00021. Lellouche, J.-M. et al. (2021)
-      Front. Earth Sci. 9:698876, doi:10.3389/feart.2021.698876.
-    license: Copernicus Marine Service licence (service commitments and licence)
-  - name: glorys12v1_monthly
-    root: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_glorys12v1_monthly
-    enabled: true   # built and checked on HPC 2026-11-20
-    version: 12v1
-    rules:
-      - {match: "", frequency: mon}
-    exclude:
-      # byte-identical older copies (docs/audit-findings.md, GLORYS12V1)
-      - {match: '_\(1\)\.nc$', reason: duplicate copy}
-    description: Mercator GLORYS12V1 global ocean reanalysis, monthly means, 1/12 deg (CMEMS GLOBAL_REANALYSIS_PHY_001_030)
-    years: 1993-2024 (2024 January only)
-    caveats: 2019-2021 also hold duplicate copies named *_(1).nc.
-    citation: >-
-      E.U. Copernicus Marine Service Information (CMEMS). Global Ocean Physics
-      Reanalysis, doi:10.48670/moi-00021.
-    license: Copernicus Marine Service licence (service commitments and licence)
-  - name: glorys12v1_statics
-    root: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-statics
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_glorys12v1_statics
-    enabled: true   # built and checked on HPC 2026-11-20
-    version: 12v1
-    description: GLORYS12V1 static fields (coordinates, mask and bathymetry, mean dynamic topography)
-    citation: >-
-      E.U. Copernicus Marine Service Information (CMEMS), doi:10.48670/moi-00021.
-    license: Copernicus Marine Service licence (service commitments and licence)
-  - name: grep_daily
-    root: /proj/cmip6/data/ocean_reanalysis/CMEMS_ENSAMBLE/daily
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_grep_daily
-    enabled: true   # built and checked on HPC 2026-11-20
-    version: v2
-    rules:
-      - {match: "", frequency: day}
-    description: CMEMS Global Reanalysis Ensemble Product (GREP v2), daily, 1/4 deg; four members (CGLORS, FOAM, GLORYS2V4, ORAS5) in each file (GLOBAL_REANALYSIS_PHY_001_031)
-    years: 1993-2011 (to 2011-06-01)
-    caveats: >-
-      Each file holds all four members as separate variables (*_cglo, *_foam,
-      *_glor, *_oras). Incomplete: 12 daily files are truncated (including
-      the last, 2011-06-01) and several runs of days are missing, the
-      longest 1999-06-26 to 2001-06-30.
-    citation: >-
-      E.U. Copernicus Marine Service Information (CMEMS). Global Ocean
-      Ensemble Physics Reanalysis, doi:10.48670/moi-00024.
-    license: Copernicus Marine Service licence (service commitments and licence)
-  - name: grep_monthly
-    root: /proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/global-reanalysis-phy-001-031
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_grep_monthly
-    enabled: true   # built and checked on HPC 2026-11-20
-    version: v2
-    rules:
-      - {match: "", frequency: mon}
-    description: CMEMS Global Reanalysis Ensemble Product (GREP v2), monthly, 1/4 deg (GLOBAL_REANALYSIS_PHY_001_031; stored under ORAS5/)
-    years: 1993-2019
-    caveats: Stored under ORAS5/ but is GREP, not ORAS5.
-    citation: >-
-      E.U. Copernicus Marine Service Information (CMEMS). Global Ocean
-      Ensemble Physics Reanalysis, doi:10.48670/moi-00024.
-    license: Copernicus Marine Service licence (service commitments and licence)
-  - name: bran2020
-    root: /proj/cmip6/data/ocean_reanalysis/bran2020
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_bran2020
-    enabled: true   # built and checked on HPC 2026-11-20 (all 14 datasets opened)
-    version: "2020"
-    rules:
-      - {match: "^daily/", frequency: day}
-      - {match: "^monthly/", frequency: mon}
-      # daily files come in north and south halves of the domain
-      - {match: "_north_", level: north}
-      - {match: "_south_", level: south}
-    exclude:
-      # wrong time in the file (docs/audit-findings.md, BRAN2020)
-      - {match: '/bran2020_daily_south_salt_1999_330\.nc$', reason: wrong time}
-      - {match: '/bran2020_daily_north_temp_2000_085\.nc$', reason: wrong time}
-      - {match: '/bran2020_daily_north_temp_2003_229\.nc$', reason: wrong time}
-    description: Bluelink ReANalysis BRAN2020 (CSIRO / Bureau of Meteorology), 1/10 deg, daily (north and south halves) and monthly
-    caveats: >-
-      Daily 1998 and 2000 are incomplete. Time is ocean_time; the files are
-      not fully CF. 3 daily files have wrong time values (south salt
-      1999 day 330, north temp 2000 day 085 and 2003 day 229).
-    citation: >-
-      Chamberlain, M. A. et al. (2021) Next generation of Bluelink ocean
-      reanalysis with multiscale data assimilation: BRAN2020. Earth Syst. Sci.
-      Data 13, 5663-5688, doi:10.5194/essd-13-5663-2021.
-    # CSIRO names no licence; it asks for this acknowledgment
-    # (https://research.csiro.au/bluelink/outputs/data-access, 2026-11-18).
-    license: null
-    acknowledgment: >-
-      BRAN data has been used in this study. BRAN is made freely available by
-      CSIRO Bluelink and is supported by the Bluelink Partnership: a
-      collaboration between the Australian Department of Defence, Bureau of
-      Meteorology and CSIRO.
-  - name: soda3122
-    root: /proj/cmip6/data/ocean_reanalysis/sodav3122
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_soda3122
-    enabled: true   # built and checked on HPC 2026-11-15
-    version: "3_12_2"
-    rules:
-      - {match: "_5dy_", frequency: 5day}
-      - {match: "_mn_", frequency: mon}
-      - {match: "^gridded/", level: reg}
-      - {match: "^original/", level: native}
-    description: Simple Ocean Data Assimilation SODA3.12.2, 5-day and monthly, regridded (reg) and native (or) grids
-    caveats: >-
-      Monthly time steps are 30 days from mid-January (2017 runs 2017-01-16
-      to 2017-12-12), not calendar-month centres.
-    citation: >-
-      Carton, J. A., Chepurin, G. A. and Chen, L. (2018) SODA3: A new ocean
-      climate reanalysis. J. Climate 31, 6967-6983, doi:10.1175/JCLI-D-18-0149.1.
-    license: null   # FILL IN (Brett)
-  - name: hycom_gofs30
-    root: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_hycom_gofs30
-    enabled: true   # built and checked on HPC 2026-11-20 (with open_kwargs)
-    version: GOFS3_0
-    rules:
-      # analysis/ (GLBu0.08, 2013) is its own dataset, apart from the year dirs
-      - {match: "^analysis/", level: analysis}
-    exclude:
-      # 61 MB file named like the 2.9 GB 1992/ file (found by the HPC build,
-      # 2026-11-20; docs/audit-findings.md, HYCOM)
-      - {match: '^1999/1992/', reason: stray partial copy of a 1992 file}
-    # tau has units "hours since analysis", which xarray cannot decode
-    # (HPC check 2026-11-20)
-    open_kwargs: {drop_variables: [tau]}
-    description: HYCOM + NCODA GOFS 3.0 reanalysis (GLBu0.08 expts 19.0/19.1), daily snapshots (spatial extent not yet checked)
-    years: 1992-2012
-    caveats: >-
-      Daily snapshots, not means. analysis/ 2013-08-01 to 08-15 are empty
-      (0-byte) files. Open with xarray_open_kwargs={"drop_variables": ["tau"]}.
-    # HYCOM gives no citation or licence, only this acknowledgment, which it
-    # says applies to GLBu0.08 expt_19.0 and 19.1 (this product)
-    # (https://hycom.org/publications/acknowledgements/ocean-reanalysis-data,
-    # 2026-11-18).
-    citation: null
-    license: null
-    acknowledgment: >-
-      The 1/12 deg global HYCOM+NCODA Ocean Reanalysis was funded by the U.S.
-      Navy and the Modeling and Simulation Coordination Office. Computer time
-      was made available by the DoD High Performance Computing Modernization
-      Program. The output is publicly available at http://hycom.org.
-  - name: hycom_gofs31
-    root: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_hycom_gofs31
-    enabled: true   # built and checked on HPC 2026-11-20 (with open_kwargs)
-    version: GOFS3_1
-    rules:
-      # year dirs: NW Atlantic subset (and bottom T/S/SSH files, which differ
-      # by variables); global/: expts 530-533; analysis/: GLBu0.08 expt 90.9
-      # (checked on the mount 2026-11-18)
-      - {match: '^\d{4}/', level: nwatl}
-      - {match: "^global/", level: global}
-      - {match: "^analysis/", level: analysis}
-    exclude:
-      # GOFS 3.0 1993 files copied here (docs/audit-findings.md, HYCOM)
-      - {match: '^global/1994/hycom_GLBu0\.08_190_', reason: copy of GOFS 3.0 1993}
-    open_kwargs: {drop_variables: [tau]}   # as hycom_gofs30
-    description: HYCOM + NCODA GOFS 3.1 reanalysis (GLBv0.08 expt 53.X), daily snapshots, NW Atlantic subset (30-60N, 85-40W) and bottom T/S/SSH
-    years: 1994-2015
-    caveats: >-
-      Daily snapshots, not means. The year dirs (level nwatl) are a NW
-      Atlantic subset; global/ (expts 53.0-53.3) is global. 4 daily files
-      are truncated (2001-10-08, 2007-05-11, 2007-10-15, 2008-01-20) and 4
-      in global/2003 are empty. Open with
-      xarray_open_kwargs={"drop_variables": ["tau"]}.
-    # HYCOM publishes no citation, licence, or acknowledgment for GLBv0.08
-    # expt 53.X (hycom.org GOFS 3.1 reanalysis page, 2026-11-18).
-    citation: null
-    license: null
-  - name: eccov5
-    root: /proj/cmip6/data/ocean_reanalysis/ECCOv5/Version5/Alpha
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_eccov5
-    # Catalog the alpha as is (decided 2026-11-18; no final V5 exists,
-    # docs/audit-findings.md ECCOv5).
-    enabled: true   # built and checked on HPC 2026-11-20 (with open_kwargs)
-    version: v5alpha
-    rules:
-      # latlon_*/<VAR>.nc/ are directories of one-step files whose time has
-      # no units: date them from the file name (YYYYMMDD daily, YYYYMM
-      # monthly). nctiles_monthly: 13 tiles of 270 x 270 (LLC270), yearly.
-      - {match: '^latlon_daily/', frequency: day, level: latlon}
-      - {match: '^latlon_monthly/', frequency: mon, level: latlon}
-      - {match: '^latlon_\w+/\w+\.nc/\w+_(?P<start>(?P<end>\d{6,8}))\.nc$'}
-      - {match: '^nctiles_', level: llc270}
-    # latlon TIME is "months since 1992-01-01" with a standard calendar, which
-    # xarray refuses to decode (HPC check 2026-11-20; daily SSH counts days
-    # under the same units). The files still join on the raw values.
-    open_kwargs: {decode_times: false}
-    description: ECCO Version 5 Alpha state estimate (unreleased alpha), lat-lon daily SSH and monthly T/S/U/V, plus LLC270 nctiles monthly T/S
-    caveats: >-
-      Unreleased alpha version. Open with
-      xarray_open_kwargs={"decode_times": False}: the lat-lon files label time
-      "months since 1992-01-01" (monthly values 1 to 312 count months; daily
-      SSH values 0.5 to 9496.5 count days), so times stay numbers. The
-      nctiles THETA dataset lacks 1992 (the file is truncated; a repair is
-      pending).
-    # Citation suggested for V5 Alpha by ECCO support (ecco-support list,
-    # 2022-08-15). The DSpace record shows CC BY-SA 3.0 US, but it is not
-    # clear that covers the data files, so no licence is given here.
-    citation: >-
-      Zhang, H., Menemenlis, D. and Fenty, I. (2018) ECCO LLC270 Ocean-Ice
-      State Estimate. http://hdl.handle.net/1721.1/119821.
-    license: null
-  - name: prism
-    root: /proj/cmip6/data/prism/netcdf
-    builder: generic
-    collection: observations
-    output: whoi_prism
-    # Listed, not catalogued (decided 2026-11-18): no dimension has a
-    # coordinate, so intake-esm cannot order the files (combine_by_coords)
-    # and check_catalog.py fails to_dataset_dict. A catalog would need a
-    # preprocess that builds t from year/month; not worth it for 13 files.
-    # time_dim and the rule below are kept in case that changes.
-    enabled: false
-    time_dim: t
-    rules:
-      # no time coordinate in the files (t dim with year/month variables):
-      # the decade comes from the file name (ppt_monthly_1895-1899.nc)
-      - {match: '^monthly/.*_(?P<start>\d{4})-(?P<end>\d{4})\.nc$', frequency: mon}
-    description: PRISM monthly precipitation for the contiguous US, 4 km, decadal NetCDF (converted at WHOI from PRISM .bil)
-    years: 1895-2019
-    caveats: >-
-      No time coordinate (year and month variables), so it is not in the
-      catalog; open the 13 decadal files with xarray.open_mfdataset(files,
-      combine="nested", concat_dim="t"). Mixes PRISM stable (M2) and
-      provisional (M3) data.
-    citation: >-
-      PRISM Climate Group, Oregon State University, https://prism.oregonstate.edu.
-    license: >-
-      Free to reproduce and distribute with attribution (name, URL, and date
-      of access); see https://prism.oregonstate.edu/terms/.
-  - name: oras5
-    root: /proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5
-    builder: generic
-    collection: ocean_reanalysis
-    output: whoi_oras5
-    # Being extracted from the yearly .tar.gz archives into NetCDF4
-    # (docs/oras5-plan.md; pilot r1x1/sosaline/opa0 installed 2026-12-08).
-    # Enable once every shard is extracted and the build and check pass.
-    enabled: false
-    version: ORAS5
-    rules:
-      # land-sea masks: fixed fields, one file each; tmask_r1x1.nc (75 depths)
-      # and tmask2D_r1x1.nc (1) share the variable name, so keep them apart
-      - {match: '^r1x1/LSM_r1x1/\w+2D_r1x1\.nc$', frequency: fx, level: r1x1_2d}
-      - {match: '^r1x1/LSM_r1x1/', frequency: fx, level: r1x1}
-      - {match: '^ORCA025/', level: ORCA025}
-      - {match: '^r1x1/', level: r1x1}
-      # <grid>/<var>/<member>/: one dataset per member, with a member facet
-      - {match: '^[^/]+/[^/]+/(?P<member>opa\d)/', frequency: mon}
-    exclude_patterns: ['*/._*']
-    description: ECMWF ORAS5 ocean reanalysis, monthly, ORCA025 and 1x1 grids, members opa0-opa4
-    years: 1979-2018
-    caveats: >-
-      Being extracted from yearly .tar.gz archives into NetCDF4 (deflate,
-      lossless); until that is finished most of it is still archives. Members
-      missing or incomplete: ORCA025 vomecrtn (no opa0; one member 14 of 40
-      years), votemper (no opa4; one member 38 years), vozocrte (no opa3; one
-      member 3 years); r1x1 vomecrtn (one member 10 years).
-    citation: >-
-      Zuo, H. et al. (2019) The ECMWF operational ensemble reanalysis-analysis
-      system for ocean and sea ice: a description of the system and
-      assessment. Ocean Sci. 15, 779-808, doi:10.5194/os-15-779-2019.
-      Dataset: Copernicus Climate Change Service, ORAS5 global ocean
-      reanalysis monthly data from 1958 to present, doi:10.24381/cds.67e8eeb7.
-    license: CC-BY licence (Copernicus Climate Data Store)
+    # Tier 1, generic: facets from file headers.
+    - name: glorys12v1
+      root: /proj/cmip6/data/ocean_reanalysis/glorys12v1
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_glorys12v1
+      enabled: true # built and checked on HPC 2026-11-15
+      version: 12v1
+      rules:
+          - { match: "", frequency: day }
+      description: Mercator GLORYS12V1 global ocean reanalysis, daily means, 1/12 deg (CMEMS GLOBAL_MULTIYEAR_PHY_001_030)
+      years: 1993-2024
+      caveats: >-
+          File names change in 2020 (cmems_mod_glo_phy_my_*); from mid-2021 the
+          files are the interim product (myint). 2024 has 359 days.
+      citation: >-
+          E.U. Copernicus Marine Service Information (CMEMS). Global Ocean Physics
+          Reanalysis, doi:10.48670/moi-00021. Lellouche, J.-M. et al. (2021)
+          Front. Earth Sci. 9:698876, doi:10.3389/feart.2021.698876.
+      license: Copernicus Marine Service licence (service commitments and licence)
+    - name: glorys12v1_monthly
+      root: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_glorys12v1_monthly
+      enabled: true # built and checked on HPC 2026-11-20
+      version: 12v1
+      rules:
+          - { match: "", frequency: mon }
+      exclude:
+          # byte-identical older copies (docs/audit-findings.md, GLORYS12V1)
+          - { match: '_\(1\)\.nc$', reason: duplicate copy }
+      description: Mercator GLORYS12V1 global ocean reanalysis, monthly means, 1/12 deg (CMEMS GLOBAL_REANALYSIS_PHY_001_030)
+      years: 1993-2024 (2024 January only)
+      caveats: 2019-2021 also hold duplicate copies named *_(1).nc.
+      citation: >-
+          E.U. Copernicus Marine Service Information (CMEMS). Global Ocean Physics
+          Reanalysis, doi:10.48670/moi-00021.
+      license: Copernicus Marine Service licence (service commitments and licence)
+    - name: glorys12v1_statics
+      root: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-statics
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_glorys12v1_statics
+      enabled: true # built and checked on HPC 2026-11-20
+      version: 12v1
+      description: GLORYS12V1 static fields (coordinates, mask and bathymetry, mean dynamic topography)
+      citation: >-
+          E.U. Copernicus Marine Service Information (CMEMS), doi:10.48670/moi-00021.
+      license: Copernicus Marine Service licence (service commitments and licence)
+    - name: grep_daily
+      root: /proj/cmip6/data/ocean_reanalysis/CMEMS_ENSAMBLE/daily
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_grep_daily
+      enabled: true # built and checked on HPC 2026-11-20
+      version: v2
+      rules:
+          - { match: "", frequency: day }
+      description: CMEMS Global Reanalysis Ensemble Product (GREP v2), daily, 1/4 deg; four members (CGLORS, FOAM, GLORYS2V4, ORAS5) in each file (GLOBAL_REANALYSIS_PHY_001_031)
+      years: 1993-2011 (to 2011-06-01)
+      caveats: >-
+          Each file holds all four members as separate variables (*_cglo, *_foam,
+          *_glor, *_oras). Incomplete: 12 daily files are truncated (including
+          the last, 2011-06-01) and several runs of days are missing, the
+          longest 1999-06-26 to 2001-06-30.
+      citation: >-
+          E.U. Copernicus Marine Service Information (CMEMS). Global Ocean
+          Ensemble Physics Reanalysis, doi:10.48670/moi-00024.
+      license: Copernicus Marine Service licence (service commitments and licence)
+    - name: grep_monthly
+      root: /proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/global-reanalysis-phy-001-031
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_grep_monthly
+      enabled: true # built and checked on HPC 2026-11-20
+      version: v2
+      rules:
+          - { match: "", frequency: mon }
+      description: CMEMS Global Reanalysis Ensemble Product (GREP v2), monthly, 1/4 deg (GLOBAL_REANALYSIS_PHY_001_031; stored under ORAS5/)
+      years: 1993-2019
+      caveats: Stored under ORAS5/ but is GREP, not ORAS5.
+      citation: >-
+          E.U. Copernicus Marine Service Information (CMEMS). Global Ocean
+          Ensemble Physics Reanalysis, doi:10.48670/moi-00024.
+      license: Copernicus Marine Service licence (service commitments and licence)
+    - name: bran2020
+      root: /proj/cmip6/data/ocean_reanalysis/bran2020
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_bran2020
+      enabled: true # built and checked on HPC 2026-11-20 (all 14 datasets opened)
+      version: "2020"
+      rules:
+          - { match: "^daily/", frequency: day }
+          - { match: "^monthly/", frequency: mon }
+          # daily files come in north and south halves of the domain
+          - { match: "_north_", level: north }
+          - { match: "_south_", level: south }
+      exclude:
+          # wrong time in the file (docs/audit-findings.md, BRAN2020)
+          - {
+                match: '/bran2020_daily_south_salt_1999_330\.nc$',
+                reason: wrong time,
+            }
+          - {
+                match: '/bran2020_daily_north_temp_2000_085\.nc$',
+                reason: wrong time,
+            }
+          - {
+                match: '/bran2020_daily_north_temp_2003_229\.nc$',
+                reason: wrong time,
+            }
+      description: Bluelink ReANalysis BRAN2020 (CSIRO / Bureau of Meteorology), 1/10 deg, daily (north and south halves) and monthly
+      caveats: >-
+          Daily 1998 and 2000 are incomplete. Time is ocean_time; the files are
+          not fully CF. 3 daily files have wrong time values (south salt
+          1999 day 330, north temp 2000 day 085 and 2003 day 229).
+      citation: >-
+          Chamberlain, M. A. et al. (2021) Next generation of Bluelink ocean
+          reanalysis with multiscale data assimilation: BRAN2020. Earth Syst. Sci.
+          Data 13, 5663-5688, doi:10.5194/essd-13-5663-2021.
+      # CSIRO names no licence; it asks for this acknowledgment
+      # (https://research.csiro.au/bluelink/outputs/data-access, 2026-11-18).
+      license: null
+      acknowledgment: >-
+          BRAN data has been used in this study. BRAN is made freely available by
+          CSIRO Bluelink and is supported by the Bluelink Partnership: a
+          collaboration between the Australian Department of Defence, Bureau of
+          Meteorology and CSIRO.
+    - name: soda3122
+      root: /proj/cmip6/data/ocean_reanalysis/sodav3122
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_soda3122
+      enabled: true # built and checked on HPC 2026-11-15
+      version: "3_12_2"
+      rules:
+          - { match: "_5dy_", frequency: 5day }
+          - { match: "_mn_", frequency: mon }
+          - { match: "^gridded/", level: reg }
+          - { match: "^original/", level: native }
+      description: Simple Ocean Data Assimilation SODA3.12.2, 5-day and monthly, regridded (reg) and native (or) grids
+      caveats: >-
+          Monthly time steps are 30 days from mid-January (2017 runs 2017-01-16
+          to 2017-12-12), not calendar-month centres.
+      citation: >-
+          Carton, J. A., Chepurin, G. A. and Chen, L. (2018) SODA3: A new ocean
+          climate reanalysis. J. Climate 31, 6967-6983, doi:10.1175/JCLI-D-18-0149.1.
+      license: null # FILL IN (Brett)
+    - name: hycom_gofs30
+      root: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_hycom_gofs30
+      enabled: true # built and checked on HPC 2026-11-20 (with open_kwargs)
+      version: GOFS3_0
+      rules:
+          # analysis/ (GLBu0.08, 2013) is its own dataset, apart from the year dirs
+          - { match: "^analysis/", level: analysis }
+      exclude:
+          # 61 MB file named like the 2.9 GB 1992/ file (found by the HPC build,
+          # 2026-11-20; docs/audit-findings.md, HYCOM)
+          - { match: "^1999/1992/", reason: stray partial copy of a 1992 file }
+      # tau has units "hours since analysis", which xarray cannot decode
+      # (HPC check 2026-11-20)
+      open_kwargs: { drop_variables: [tau] }
+      description: HYCOM + NCODA GOFS 3.0 reanalysis (GLBu0.08 expts 19.0/19.1), daily snapshots (spatial extent not yet checked)
+      years: 1992-2012
+      caveats: >-
+          Daily snapshots, not means. analysis/ 2013-08-01 to 08-15 are empty
+          (0-byte) files. Open with xarray_open_kwargs={"drop_variables": ["tau"]}.
+      # HYCOM gives no citation or licence, only this acknowledgment, which it
+      # says applies to GLBu0.08 expt_19.0 and 19.1 (this product)
+      # (https://hycom.org/publications/acknowledgements/ocean-reanalysis-data,
+      # 2026-11-18).
+      citation: null
+      license: null
+      acknowledgment: >-
+          The 1/12 deg global HYCOM+NCODA Ocean Reanalysis was funded by the U.S.
+          Navy and the Modeling and Simulation Coordination Office. Computer time
+          was made available by the DoD High Performance Computing Modernization
+          Program. The output is publicly available at http://hycom.org.
+    - name: hycom_gofs31
+      root: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS31
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_hycom_gofs31
+      enabled: true # built and checked on HPC 2026-11-20 (with open_kwargs)
+      version: GOFS3_1
+      rules:
+          # year dirs: NW Atlantic subset (and bottom T/S/SSH files, which differ
+          # by variables); global/: expts 530-533; analysis/: GLBu0.08 expt 90.9
+          # (checked on the mount 2026-11-18)
+          - { match: '^\d{4}/', level: nwatl }
+          - { match: "^global/", level: global }
+          - { match: "^analysis/", level: analysis }
+      exclude:
+          # GOFS 3.0 1993 files copied here (docs/audit-findings.md, HYCOM)
+          - {
+                match: '^global/1994/hycom_GLBu0\.08_190_',
+                reason: copy of GOFS 3.0 1993,
+            }
+      open_kwargs: { drop_variables: [tau] } # as hycom_gofs30
+      description: HYCOM + NCODA GOFS 3.1 reanalysis (GLBv0.08 expt 53.X), daily snapshots, NW Atlantic subset (30-60N, 85-40W) and bottom T/S/SSH
+      years: 1994-2015
+      caveats: >-
+          Daily snapshots, not means. The year dirs (level nwatl) are a NW
+          Atlantic subset; global/ (expts 53.0-53.3) is global. 4 daily files
+          are truncated (2001-10-08, 2007-05-11, 2007-10-15, 2008-01-20) and 4
+          in global/2003 are empty. Open with
+          xarray_open_kwargs={"drop_variables": ["tau"]}.
+      # HYCOM publishes no citation, licence, or acknowledgment for GLBv0.08
+      # expt 53.X (hycom.org GOFS 3.1 reanalysis page, 2026-11-18).
+      citation: null
+      license: null
+    - name: eccov5
+      root: /proj/cmip6/data/ocean_reanalysis/ECCOv5/Version5/Alpha
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_eccov5
+      # Catalog the alpha as is (decided 2026-11-18; no final V5 exists,
+      # docs/audit-findings.md ECCOv5).
+      enabled: true # built and checked on HPC 2026-11-20 (with open_kwargs)
+      version: v5alpha
+      rules:
+          # latlon_*/<VAR>.nc/ are directories of one-step files whose time has
+          # no units: date them from the file name (YYYYMMDD daily, YYYYMM
+          # monthly). nctiles_monthly: 13 tiles of 270 x 270 (LLC270), yearly.
+          - { match: "^latlon_daily/", frequency: day, level: latlon }
+          - { match: "^latlon_monthly/", frequency: mon, level: latlon }
+          - {
+                match: '^latlon_\w+/\w+\.nc/\w+_(?P<start>(?P<end>\d{6,8}))\.nc$',
+            }
+          - { match: "^nctiles_", level: llc270 }
+      # latlon TIME is "months since 1992-01-01" with a standard calendar, which
+      # xarray refuses to decode (HPC check 2026-11-20; daily SSH counts days
+      # under the same units). The files still join on the raw values.
+      open_kwargs: { decode_times: false }
+      description: ECCO Version 5 Alpha state estimate (unreleased alpha), lat-lon daily SSH and monthly T/S/U/V, plus LLC270 nctiles monthly T/S
+      caveats: >-
+          Unreleased alpha version. Open with
+          xarray_open_kwargs={"decode_times": False}: the lat-lon files label time
+          "months since 1992-01-01" (monthly values 1 to 312 count months; daily
+          SSH values 0.5 to 9496.5 count days), so times stay numbers. The
+          nctiles THETA dataset lacks 1992 (the file is truncated; a repair is
+          pending).
+      # Citation suggested for V5 Alpha by ECCO support (ecco-support list,
+      # 2022-08-15). The DSpace record shows CC BY-SA 3.0 US, but it is not
+      # clear that covers the data files, so no licence is given here.
+      citation: >-
+          Zhang, H., Menemenlis, D. and Fenty, I. (2018) ECCO LLC270 Ocean-Ice
+          State Estimate. http://hdl.handle.net/1721.1/119821.
+      license: null
+    - name: prism
+      root: /proj/cmip6/data/prism/netcdf
+      builder: generic
+      collection: observations
+      output: whoi_prism
+      # Listed, not catalogued (decided 2026-11-18): no dimension has a
+      # coordinate, so intake-esm cannot order the files (combine_by_coords)
+      # and check_catalog.py fails to_dataset_dict. A catalog would need a
+      # preprocess that builds t from year/month; not worth it for 13 files.
+      # time_dim and the rule below are kept in case that changes.
+      enabled: false
+      time_dim: t
+      rules:
+          # no time coordinate in the files (t dim with year/month variables):
+          # the decade comes from the file name (ppt_monthly_1895-1899.nc)
+          - {
+                match: '^monthly/.*_(?P<start>\d{4})-(?P<end>\d{4})\.nc$',
+                frequency: mon,
+            }
+      description: PRISM monthly precipitation for the contiguous US, 4 km, decadal NetCDF (converted at WHOI from PRISM .bil)
+      years: 1895-2019
+      caveats: >-
+          No time coordinate (year and month variables), so it is not in the
+          catalog; open the 13 decadal files with xarray.open_mfdataset(files,
+          combine="nested", concat_dim="t"). Mixes PRISM stable (M2) and
+          provisional (M3) data.
+      citation: >-
+          PRISM Climate Group, Oregon State University, https://prism.oregonstate.edu.
+      license: >-
+          Free to reproduce and distribute with attribution (name, URL, and date
+          of access); see https://prism.oregonstate.edu/terms/.
+    - name: oras5
+      root: /proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5
+      builder: generic
+      collection: ocean_reanalysis
+      output: whoi_oras5
+      # Being extracted from the yearly .tar.gz archives into NetCDF4
+      # (docs/oras5-plan.md; pilot r1x1/sosaline/opa0 installed 2026-12-08).
+      # Enable once every shard is extracted and the build and check pass.
+      enabled: true
+      version: ORAS5
+      rules:
+          # land-sea masks: fixed fields, one file each; tmask_r1x1.nc (75 depths)
+          # and tmask2D_r1x1.nc (1) share the variable name, so keep them apart
+          - {
+                match: '^r1x1/LSM_r1x1/\w+2D_r1x1\.nc$',
+                frequency: fx,
+                level: r1x1_2d,
+            }
+          - { match: "^r1x1/LSM_r1x1/", frequency: fx, level: r1x1 }
+          - { match: "^ORCA025/", level: ORCA025 }
+          - { match: "^r1x1/", level: r1x1 }
+          # <grid>/<var>/<member>/: one dataset per member, with a member facet
+          - { match: '^[^/]+/[^/]+/(?P<member>opa\d)/', frequency: mon }
+      exclude_patterns: ["*/._*"]
+      description: ECMWF ORAS5 ocean reanalysis, monthly, ORCA025 and 1x1 grids, members opa0-opa4
+      years: 1979-2018
+      caveats: >-
+          Extracted from the provider's yearly .tar.gz archives (NetCDF3) and
+          rewritten as NetCDF4 (deflate 1, shuffle; values checked identical).
+          Members missing or incomplete: ORCA025 vomecrtn (no opa0; one member 14 of 40
+          years), votemper (no opa4; one member 38 years), vozocrte (no opa3; one
+          member 3 years); r1x1 vomecrtn (one member 10 years).
+      citation: >-
+          Zuo, H. et al. (2019) The ECMWF operational ensemble reanalysis-analysis
+          system for ocean and sea ice: a description of the system and
+          assessment. Ocean Sci. 15, 779-808, doi:10.5194/os-15-779-2019.
+          Dataset: Copernicus Climate Change Service, ORAS5 global ocean
+          reanalysis monthly data from 1958 to present, doi:10.24381/cds.67e8eeb7.
+      license: CC-BY licence (Copernicus Climate Data Store)
 
 # --- Listed only: shown on the site's "Other holdings" page
 # (site/holdings.qmd), never catalogued. path is relative to /proj/cmip6/data.
 # Disabled products above are listed there too, with their years and caveats.
 # Citations are drafts: CONFIRM (Brett).
 listed:
-  - name: cfsr932
-    path: ocean_reanalysis/cfsr932
-    description: NCEP Climate Forecast System Reanalysis (CFSR, NCAR RDA ds093.2), converted from GRIB to NetCDF
-    caveats: >-
-      Contents being sorted out (good/new/old dirs, some files still
-      compressed). Ask before relying on it.
-    citation: >-
-      Saha, S. et al. (2010) The NCEP Climate Forecast System Reanalysis.
-      Bull. Amer. Meteor. Soc. 91, 1015-1057, doi:10.1175/2010BAMS3001.1.
-    license: null   # FILL IN (Brett)
+    - name: cfsr932
+      path: ocean_reanalysis/cfsr932
+      description: NCEP Climate Forecast System Reanalysis (CFSR, NCAR RDA ds093.2), converted from GRIB to NetCDF
+      caveats: >-
+          Contents being sorted out (good/new/old dirs, some files still
+          compressed). Ask before relying on it.
+      citation: >-
+          Saha, S. et al. (2010) The NCEP Climate Forecast System Reanalysis.
+          Bull. Amer. Meteor. Soc. 91, 1015-1057, doi:10.1175/2010BAMS3001.1.
+      license: null # FILL IN (Brett)

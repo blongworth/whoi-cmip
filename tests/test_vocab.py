@@ -439,3 +439,38 @@ def test_scripts_end_to_end(store, sources, capsys):
         ("air", "Monthly Air Temperature at 2 m")
     ]
     assert set(sv[0]) == set(summarize_catalog.SITE_VOCAB_COLS)
+
+
+def test_local_definitions_fill_gaps_only(store, sources, tmp_path):
+    keys = pl.concat(vocab.catalog_keys(n, df) for n, df in store["cats"].items())
+    attrs = pl.DataFrame(schema=vocab.VAR_ATTRS_SCHEMA)  # files say nothing
+    gl = keys.filter(pl.col("catalog") == "whoi_glorys12v1").row(0, named=True)
+    p = tmp_path / "local.yaml"
+    p.write_text(
+        "definitions:\n"
+        f"  - {{product: {gl['product']}, nc_name: so, long_name: salinity,"
+        " units: '1e-3', reference: test}\n"
+        f"  - {{product: {gl['product']}, nc_name: thetao, level: nope,"
+        " long_name: never}\n"
+        "  - {product: cmip6, nc_name: tas, long_name: not used for official rows}\n"
+    )
+    local = vocab.read_local(p)
+    voc, rep = vocab.build_vocabulary(keys, attrs, sources, META, ROOT, local=local)
+    by = {(r["catalog"], r["nc_name"]): r for r in voc.to_dicts()}
+    so = by["whoi_glorys12v1", "so"]
+    assert (so["long_name"], so["units"], so["source"], so["source_version"]) == (
+        "salinity",
+        "1e-3",
+        "local",
+        "test",
+    )
+    assert by["whoi_glorys12v1", "thetao"]["long_name"] is None  # level differs
+    assert by["whoi_cmip6", "tas"]["long_name"] == "Near-Surface Air Temperature"
+    assert {"whoi_glorys12v1", "so"} not in [
+        {u["catalog"], u["nc_name"]} for u in rep["undefined"]
+    ]
+    assert [u["nc_name"] for u in rep["local_unused"]] == ["thetao", "tas"]
+    assert vocab.read_local(tmp_path / "absent.yaml") == []
+    p.write_text("definitions:\n  - {product: x, nc_name: y, typo: z}\n")
+    with pytest.raises(ValueError, match="unknown keys"):
+        vocab.read_local(p)

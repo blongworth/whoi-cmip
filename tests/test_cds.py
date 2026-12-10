@@ -17,7 +17,7 @@ import yaml
 from pydantic import ValidationError
 
 from whoi_cmip import cds
-from whoi_cmip.download import FetchError, run
+from whoi_cmip.download import NC_LOCK, FetchError, run
 from whoi_cmip.manifest import (
     FetchItem,
     FetchManifest,
@@ -95,8 +95,10 @@ def write_cds_nc(
     var="t2m",
     units="K",
     value: float | list[float] = 280.0,
+    zlib: bool = False,
 ) -> Path:
-    """A small file in the new-CDS layout: valid_time, number, expver."""
+    """A small file in the new-CDS layout: valid_time, number, expver
+    (``zlib``: the data variable chunked and compressed, as CDS writes it)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     ev = [expver] * len(times) if isinstance(expver, str) else expver
     vals = [value] * len(times) if isinstance(value, float) else value
@@ -114,7 +116,23 @@ def write_cds_nc(
         e = ds.createVariable("expver", str, ("valid_time",))
         for i, x in enumerate(ev):
             e[i] = x
-        v = ds.createVariable(var, "f4", ("valid_time", "latitude", "longitude"))
+        enc = (
+            {
+                "zlib": True,
+                "complevel": 1,
+                "shuffle": True,
+                "chunksizes": (min(12, len(times)), *shape),
+            }
+            if zlib
+            else {}
+        )
+        v = ds.createVariable(
+            var,
+            "f4",
+            ("valid_time", "latitude", "longitude"),
+            fill_value=np.float32("nan") if zlib else None,
+            **enc,
+        )
         v.units = units
         v[:] = np.array(vals, dtype="f4")[:, None, None] * np.ones((1, *shape))
     return path
@@ -598,6 +616,139 @@ def test_recheck_bad(tmp_path, m, store):
     # without the flag a .bad file is ignored and the file fetched again
     res = run(fm, stage, None, execute=True, check=check_fetched, fetcher=never)
     assert [r.status for r in res] == ["error"] and len(never.calls) == 1
+
+
+# --- month requests ------------------------------------------------------------
+
+
+def _month_file(item, target):
+    """What CDS returns for a month request: every requested day, in order."""
+    y, mo = int(item.request["year"][0]), int(item.request["month"][0])
+    times = [
+        t for d in sorted(item.request["day"]) for t in day_times(date(y, mo, int(d)))
+    ]
+    vals = [280.0 + i for i in range(len(times))]
+    with NC_LOCK:  # the real fetcher only downloads; HDF5 isn't thread-safe
+        write_cds_nc(target, times, value=vals, zlib=True)
+
+
+def _window_items(m, store, start, end):
+    exp = cds.expected(m, start, end).filter(group="single-levels/6hr")
+    return cds.fetch_items(cds.status(exp, m, store, True), m)
+
+
+def test_month_key(m, store):
+    items = _window_items(m, store, date(2026, 7, 30), date(2026, 8, 2))
+    keys = [cds.month_key(i) for i in items]
+    assert len(items) == 4 and len(set(keys)) == 2  # July 30-31, Aug 1-2
+    year = FetchItem(
+        rel_path=YEAR.format(2026),
+        cds_dataset="d",
+        request={"month": ["01"]},
+        n_steps=8,
+        time_first="2026-01-01T00:00:00",
+        time_last="2026-08-01T00:00:00",
+    )
+    assert cds.month_key(year) is None
+    big = cds.month_item(items[:2])
+    assert big.request["day"] == ["30", "31"] and big.n_steps == 8
+    assert big.time_first[:10] == "2026-07-30" and big.time_last[:10] == "2026-07-31"
+
+
+def test_download_month_requests(tmp_path, m, store):
+    from whoi_cmip.products import check_fetched
+
+    items = _window_items(m, store, date(2026, 7, 30), date(2026, 8, 31))
+    fm = _fetch_manifest(items)
+    stage = tmp_path / "staging"
+    fake = FakeCds(_month_file)
+    kw = {
+        "check": check_fetched,
+        "fetcher": fake,
+        "group_fetcher": cds.month_fetcher(fake),
+        "group_key": cds.month_key,
+        "workers": 2,
+    }
+    res = run(fm, stage, None, execute=True, **kw)
+    assert {r.status for r in res} == {"downloaded"}
+    # Jul 30-31, Aug 1-31 but the 29th (on the store); the ERA5T 30th is
+    # a replacement, fetched in the same request
+    assert len(res) == len(items) == 32
+    assert len(fake.calls) == 2  # one request per month
+    assert not list(stage.rglob("*.month")) and not list(stage.rglob("*.part"))
+    # each day holds its own steps, values and the CDS encoding
+    d = stage / DAY.format("2026-08-02")
+    with netCDF4.Dataset(d) as ds:
+        v = ds.variables["t2m"]
+        assert v.shape == (4, 3, 4) and v.filters()["zlib"]
+        assert v.filters()["shuffle"] and v.filters()["complevel"] == 1
+        assert [str(x) for x in ds.variables["expver"][:]] == ["0001"] * 4
+        assert np.isnan(v._FillValue) and v.units == "K"
+        assert float(v[0, 0, 0]) == 280.0 + 4  # Aug 1 = steps 0-3, Aug 2 = 4-7
+    # a re-run fetches nothing; a missing day is fetched alone in its month
+    d.unlink()
+    fake.calls.clear()
+    res = run(fm, stage, None, execute=True, **kw)
+    assert len(fake.calls) == 1
+    by = {r.drs_rel_path: r.status for r in res}
+    assert by[DAY.format("2026-08-02")] == "downloaded"
+    assert set(by.values()) == {"present_ok", "downloaded"}
+
+
+def test_month_request_failures(tmp_path, m, store):
+    from whoi_cmip.products import check_fetched
+
+    items = _window_items(m, store, date(2026, 8, 1), date(2026, 8, 3))
+    fm = _fetch_manifest(items)
+
+    def short(item, target):  # CDS left out the last day
+        days = sorted(item.request["day"])[:-1]
+        _month_file(
+            item.model_copy(update={"request": {**item.request, "day": days}}), target
+        )
+
+    fake = FakeCds(short)
+    kw = {
+        "check": check_fetched,
+        "fetcher": fake,
+        "group_fetcher": cds.month_fetcher(fake),
+        "group_key": cds.month_key,
+    }
+    res = run(fm, tmp_path / "s1", None, execute=True, **kw)
+    by = {r.drs_rel_path: r for r in res}
+    assert by[DAY.format("2026-08-01")].status == "downloaded"
+    assert "not in the group" in by[DAY.format("2026-08-03")].error
+    fail = FakeCds(_month_file, fail={items[0].rel_path + ".month"})
+    kw |= {"fetcher": fail, "group_fetcher": cds.month_fetcher(fail)}
+    res = run(fm, tmp_path / "s2", None, execute=True, **kw)
+    assert {r.status for r in res} == {"error"}
+    assert all("request failed" in r.error for r in res)
+    assert not list((tmp_path / "s2").rglob("*.month"))
+
+
+def test_download_product_month_requests_cli(tmp_path, spec, store):
+    items = _window_items(
+        load(spec, ProductManifest), store, date(2026, 8, 1), date(2026, 8, 3)
+    )
+    f = tmp_path / "fetch.yaml"
+    f.write_text(yaml.safe_dump(_fetch_manifest(items).model_dump(mode="json")))
+    fake = FakeCds(_month_file)
+    rc = download_product.main(
+        [
+            "--fetch",
+            str(f),
+            "--staging-root",
+            str(tmp_path / "st"),
+            "--execute",
+            "--month-requests",
+            "--log",
+            str(tmp_path / "log.parquet"),
+        ],
+        fetcher=fake,
+    )
+    assert rc == 0 and len(fake.calls) == 1
+    log = pl.read_parquet(tmp_path / "log.parquet")
+    assert log["status"].to_list() == ["downloaded"] * 3
 
 
 def test_download_cds_needs_check_and_fetcher(tmp_path):

@@ -17,6 +17,9 @@ levels (cds.check_fetched). Use a new staging root per run
 --workers runs that many CDS requests at once. --recheck-bad checks a
 staged .bad file again (after a fix to the check) instead of fetching it
 again: it becomes the staged file if it passes now, stays .bad if not.
+--month-requests asks CDS for a month of daily files per request (one
+variable) and splits it into the daily files, each checked as usual: about
+30x fewer requests, which mostly wait in the CDS queue.
 
 Example:
     uv run scripts/download_product.py --fetch manifests/fetch/2026-11-20-20crv3.yaml \\
@@ -92,6 +95,11 @@ def main(
         action="store_true",
         help="check staged .bad files again instead of re-fetching them",
     )
+    ap.add_argument(
+        "--month-requests",
+        action="store_true",
+        help="CDS daily files: one request per variable and month, split locally",
+    )
     args = ap.parse_args(argv)
 
     m = load(args.fetch, FetchManifest)
@@ -102,6 +110,12 @@ def main(
         from whoi_cmip.cds import cdsapi_fetcher
 
         fetcher = cdsapi_fetcher()
+    group_fetcher = group_key = None
+    if args.month_requests and is_cds:
+        from whoi_cmip.cds import month_fetcher, month_key
+
+        group_key = month_key
+        group_fetcher = month_fetcher(fetcher) if fetcher is not None else None
     total_gb = sum(i.size_bytes or 0 for i in m.items) / 1e9
     if total_gb > SLURM_GB and "SLURM_JOB_ID" not in os.environ:
         print(
@@ -127,6 +141,8 @@ def main(
             fetcher=fetcher,
             workers=args.workers,
             recheck_bad=args.recheck_bad,
+            group_fetcher=group_fetcher,
+            group_key=group_key,
         )
     except ValueError as exc:
         ap.error(str(exc))

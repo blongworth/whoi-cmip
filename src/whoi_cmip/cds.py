@@ -31,10 +31,11 @@ import os
 from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
+from typing import cast
 
 import polars as pl
 
-from whoi_cmip.download import FetchError
+from whoi_cmip.download import NC_LOCK, FetchError, GroupFetcher
 from whoi_cmip.manifest import FetchItem, ProductGroup, ProductManifest
 
 STATUSES = (
@@ -353,6 +354,147 @@ def cdsapi_fetcher() -> Fetcher:
             raise FetchError(f"{type(exc).__name__}: {exc}") from exc
 
     return fetch
+
+
+# --- month requests ------------------------------------------------------------
+# One CDS request per variable and month instead of one per day: requests
+# spend most of their time in the CDS queue, so ~30x fewer requests is much
+# faster (ECMWF's own advice: loop over months). The month file is split
+# into the usual daily files, which are then checked one by one.
+
+
+def month_key(item: FetchItem) -> tuple | None:
+    """Items with the same key go in one request: daily items (``day`` in
+    the request) of the same dataset, variable, year and month. None (not
+    grouped) for other items, e.g. monthly-means year files."""
+    req = item.request or {}
+    if "day" not in req or item.cds_dataset is None:
+        return None
+    rest = {k: v for k, v in req.items() if k != "day"}
+    return (item.cds_dataset, json.dumps(rest, sort_keys=True))
+
+
+def month_item(items: list[FetchItem]) -> FetchItem:
+    """The request for a group: the first item's, with every day wanted."""
+    days: set[str] = set()
+    for i in items:
+        d = (i.request or {})["day"]
+        days.update([d] if isinstance(d, str) else d)
+    req = dict(items[0].request or {})
+    req["day"] = sorted(days)
+    first = min(i.time_first for i in items if i.time_first)
+    last = max(i.time_last for i in items if i.time_last)
+    n = sum(i.n_steps or 0 for i in items)
+    return items[0].model_copy(
+        update={
+            "request": req,
+            "rel_path": items[0].rel_path + ".month",
+            "n_steps": n,
+            "time_first": first,
+            "time_last": last,
+            "reference_path": None,
+            "replaces": False,
+        }
+    )
+
+
+def split_steps(src: str | os.PathLike, items: list[FetchItem], parts: list[Path]):
+    """Write, for each item, the time steps of ``src`` from its
+    ``time_first`` to ``time_last`` to its part file. Dimensions, types,
+    attributes, fill values and compression are kept, chunks are the
+    netCDF default (as in CDS's daily files), and values are copied raw (no
+    unpacking). An item with no steps gets no file."""
+    import netCDF4
+
+    from whoi_cmip.ncinfo import time_var
+
+    with netCDF4.Dataset(src, "r") as ds:
+        ds.set_auto_maskandscale(False)
+        tn = time_var(ds)
+        if tn is None:
+            raise FetchError(f"no time variable in the month file {src}")
+        steps = [_iso(t) for t in _steps_iso(ds, tn)]
+        for it, part in zip(items, parts):
+            lo, hi = _iso(it.time_first), _iso(it.time_last)
+            if lo is None or hi is None:
+                continue
+            idx = [k for k, t in enumerate(steps) if t is not None and lo <= t <= hi]
+            if not idx:
+                continue
+            if idx != list(range(idx[0], idx[-1] + 1)):
+                raise FetchError(f"steps for {it.rel_path} not contiguous in {src}")
+            _write_subset(ds, part, tn, idx[0], idx[-1] + 1)
+
+
+def _steps_iso(ds, name: str) -> list[str]:
+    import netCDF4
+
+    t = ds.variables[name]
+    cal = getattr(t, "calendar", "standard")
+    import numpy as np
+
+    vals = np.atleast_1d(netCDF4.num2date(t[:], t.units, cal))
+    return [d.isoformat() for d in vals]
+
+
+def _write_subset(src, path: Path, tdim: str, i0: int, i1: int) -> None:
+    import netCDF4
+
+    with netCDF4.Dataset(path, "w", format=src.data_model) as out:
+        out.setncatts({k: src.getncattr(k) for k in src.ncattrs()})
+        for name, dim in src.dimensions.items():
+            out.createDimension(name, (i1 - i0) if name == tdim else len(dim))
+        for name, v in src.variables.items():
+            f = v.filters() or {}
+            kw: dict = {}
+            if f.get("zlib"):
+                kw.update(zlib=True, complevel=f.get("complevel", 4))
+            if f.get("shuffle"):
+                kw["shuffle"] = True
+            # chunked: the library's default chunks for the day's shape,
+            # which is what CDS's own daily files have (2026-12-07 pilot)
+            if v.chunking() == "contiguous" and v.dimensions:
+                kw["contiguous"] = True
+            attrs = {k: v.getncattr(k) for k in v.ncattrs()}
+            fill = attrs.pop("_FillValue", None)
+            dtype = str if v.dtype is str else v.dtype
+            nv = out.createVariable(name, dtype, v.dimensions, fill_value=fill, **kw)
+            nv.set_auto_maskandscale(False)
+            nv.setncatts(attrs)
+            if tdim in v.dimensions:
+                sl = tuple(
+                    slice(i0, i1) if d == tdim else slice(None) for d in v.dimensions
+                )
+                nv[...] = v[sl]
+            elif v.dimensions:
+                nv[...] = v[...]
+            else:
+                nv.assignValue(v.getValue())
+
+
+def month_fetcher(fetch: Fetcher) -> GroupFetcher:
+    """A group fetcher from a single-request ``fetch``: request the month
+    (``month_item``) into a temporary file next to the first part, split it
+    into the parts, remove it."""
+
+    def fetch_group(items: list[FetchItem], parts: list[Path]) -> None:
+        if len(items) == 1:
+            fetch(items[0], parts[0])
+            return
+        big = month_item(items)
+        tmp = parts[0].with_name(parts[0].name + ".month")
+        try:
+            fetch(big, tmp)
+            with NC_LOCK:  # netCDF/HDF5 is not thread-safe
+                split_steps(tmp, items, parts)
+        except FetchError:
+            raise
+        except (OSError, RuntimeError, ValueError, KeyError) as exc:
+            raise FetchError(f"month split: {type(exc).__name__}: {exc}") from exc
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    return cast(GroupFetcher, fetch_group)  # items are FetchItems
 
 
 # --- check -------------------------------------------------------------------

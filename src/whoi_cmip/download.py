@@ -25,7 +25,9 @@ the URL that worked.
 CDS items (``request`` set, ERA5) have no URL, size or checksum: a
 ``fetcher`` writes ``<dst>.part`` from the API (no resume; a failed request
 is simply made again), and the content ``check`` is the verification, so it
-is required for them.
+is required for them. A ``group_fetcher`` fetches several items with one
+request (a month of daily ERA5 files) and writes each ``.part``; each is then
+checked on its own.
 """
 
 from __future__ import annotations
@@ -71,11 +73,17 @@ Check = Callable[[Path, Item], str | None]
 # Content checks read NetCDF, and the netCDF/HDF5 C libraries are not
 # thread-safe: with --workers > 1, overlapping reads raised "NetCDF: HDF
 # error" on good files (ERA5 L2, 2026-12-04). Downloads stay parallel; checks
-# run one at a time.
-_CHECK_LOCK = threading.Lock()
+# (and anything else that opens NetCDF, e.g. splitting a month file) run one
+# at a time.
+NC_LOCK = threading.Lock()
+_CHECK_LOCK = NC_LOCK
 # fetcher(item, target): CDS items (``cds.cdsapi_fetcher``); raises
 # FetchError (or OSError) on failure.
 Fetcher = Callable[[Item, Path], None]
+# group_fetcher(items, parts): one upstream request for several items (CDS:
+# a month of daily files, ``cds.month_fetcher``); writes each item's ``.part``.
+# A part it can't fill is left missing. Raises FetchError (or OSError).
+GroupFetcher = Callable[[list[Item], list[Path]], None]
 
 
 class FetchError(RuntimeError):
@@ -187,19 +195,13 @@ def _digest(path: Path, algo: str) -> str:
     return h.hexdigest()
 
 
-def download_one(
-    a: Item,
-    dst: Path,
-    opener: Opener | None,
-    execute: bool,
-    check: Check | None = None,
-    dead_hosts: set[str] | None = None,
-    fetcher: Fetcher | None = None,
-    recheck_bad: bool = False,
-) -> Result:
+def _existing(
+    a: Item, dst: Path, execute: bool, check: Check | None, recheck_bad: bool
+) -> Result | None:
+    """The result for an item that needs no fetch (``dst`` exists, or a
+    ``.bad`` to re-check), else None."""
     part = dst.with_name(dst.name + ".part")
     res = Result(a.rel_path, str(dst), "error", a.size_bytes)
-    is_cds = getattr(a, "request", None) is not None
     if dst.exists():
         ok, _, digest, err = _verify(dst, a, check)
         res.status, res.digest = ("present_ok" if ok else "present_bad"), digest
@@ -213,6 +215,66 @@ def download_one(
             return res
         bad.replace(part)
         return finish_part(part, dst, a, check, res)
+    return None
+
+
+def download_group(
+    group: list[Item],
+    dsts: list[Path],
+    execute: bool,
+    check: Check | None,
+    group_fetcher: GroupFetcher,
+    recheck_bad: bool = False,
+) -> list[Result]:
+    """Fetch the items of ``group`` that aren't staged yet with one
+    ``group_fetcher`` call, then verify each like ``download_one``."""
+    out: list[Result | None] = []
+    need: list[int] = []
+    for a, dst in zip(group, dsts):
+        r = _existing(a, dst, execute, check, recheck_bad)
+        if r is None and not execute:
+            r = Result(a.rel_path, str(dst), "would_download", a.size_bytes)
+        if r is None:
+            need.append(len(out))
+        out.append(r)
+    if need:
+        items = [group[i] for i in need]
+        parts = [dsts[i].with_name(dsts[i].name + ".part") for i in need]
+        for p in parts:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.unlink(missing_ok=True)
+        try:
+            group_fetcher(items, parts)
+            err = None
+        except (FetchError, OSError) as exc:
+            err = f"{type(exc).__name__}: {exc}"
+        for i, a, p in zip(need, items, parts):
+            res = Result(a.rel_path, str(dsts[i]), "error", a.size_bytes)
+            if err is not None or not p.exists():
+                p.unlink(missing_ok=True)
+                res.error = err or "not in the group request's result"
+                out[i] = res
+                continue
+            res.size_bytes = p.stat().st_size
+            out[i] = finish_part(p, dsts[i], a, check, res)
+    return [r for r in out if r is not None]
+
+
+def download_one(
+    a: Item,
+    dst: Path,
+    opener: Opener | None,
+    execute: bool,
+    check: Check | None = None,
+    dead_hosts: set[str] | None = None,
+    fetcher: Fetcher | None = None,
+    recheck_bad: bool = False,
+) -> Result:
+    part = dst.with_name(dst.name + ".part")
+    res = Result(a.rel_path, str(dst), "error", a.size_bytes)
+    is_cds = getattr(a, "request", None) is not None
+    if (done := _existing(a, dst, execute, check, recheck_bad)) is not None:
+        return done
     start = part.stat().st_size if part.exists() and not is_cds else 0
     if not execute:
         res.status = "would_resume" if start else "would_download"
@@ -306,9 +368,13 @@ def run(
     fetcher: Fetcher | None = None,
     workers: int = 1,
     recheck_bad: bool = False,
+    group_fetcher: GroupFetcher | None = None,
+    group_key: Callable[[Item], object] | None = None,
 ) -> list[Result]:
     """Download every item (in order; ``workers`` > 1 runs that many at
-    once, for CDS requests that mostly wait in the CDS queue)."""
+    once, for CDS requests that mostly wait in the CDS queue). With
+    ``group_fetcher`` and ``group_key``, items with the same key (not None)
+    are fetched by one request (``download_group``); a worker takes a group."""
     root = Path(staging_root)
     _check_staging_root(root, [Path(p) for p in protected])
     todo = []
@@ -326,17 +392,34 @@ def run(
             a, dst, opener, execute, check, dead_hosts, fetcher, recheck_bad
         )
 
+    if group_fetcher is not None and group_key is not None:
+        gf, gk = group_fetcher, group_key
+
+        def batch(group: list[Item]) -> list[Result]:
+            if len(group) == 1 and gk(group[0]) is None:
+                return [one(group[0])]
+            dsts = [_safe_join(root, a.rel_path) for a in group]
+            return download_group(group, dsts, execute, check, gf, recheck_bad)
+
+        groups: dict[object, list[Item]] = {}
+        for a in todo:
+            k = gk(a)
+            groups.setdefault(("one", a.rel_path) if k is None else k, []).append(a)
+        units, fn = list(groups.values()), batch
+    else:
+        units, fn = [[a] for a in todo], (lambda g: [one(g[0])])
     out = []
     if workers <= 1:
-        results = map(one, todo)
+        results = map(fn, units)
     else:
         ex = ThreadPoolExecutor(workers)
-        results = ex.map(one, todo)
+        results = ex.map(fn, units)
     try:
-        for i, r in enumerate(results):
-            out.append(r)
-            if progress:
-                progress(i, len(todo), r)
+        for rs in results:
+            for r in rs:
+                if progress:
+                    progress(len(out), len(todo), r)
+                out.append(r)
     finally:
         if workers > 1:
             ex.shutdown()

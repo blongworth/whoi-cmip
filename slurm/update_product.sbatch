@@ -22,6 +22,7 @@
 # are re-verified, not fetched again):
 #   sbatch --export=ALL,PRODUCT=era5,STAMP=2026-12-08 slurm/update_product.sbatch
 # Backfill or audit: PLAN_ARGS="--window 2022-11-01 2023-10-31 --group single-levels/1hr"
+# One CDS request per variable and month: DOWNLOAD_ARGS=--month-requests
 #
 #SBATCH --job-name=update_product
 #SBATCH --cpus-per-task=4
@@ -67,7 +68,8 @@ echo "== $n_items files planned ($F)"
 dl_rc=0
 if (( n_items > 0 )); then
     py scripts/download_product.py --fetch "$F" --staging-root "$S" \
-        --log "$R/download.parquet" --workers "$WORKERS" --execute || dl_rc=$?
+        --log "$R/download.parquet" --workers "$WORKERS" --execute \
+        ${DOWNLOAD_ARGS:-} || dl_rc=$?  # e.g. DOWNLOAD_ARGS=--month-requests
 fi
 
 # 3. additions: auto-approved only if the product allows it and all passed

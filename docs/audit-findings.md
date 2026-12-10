@@ -829,6 +829,22 @@ OK except `data_vars`.
 monthly means 2026-01..09, both groups, 43 files (2.6 GB), all passed;
 installed (approved BL). Catalog built in the run dir (476,605 files).
 
+**Backfill batch 3, L3 (from 2026-12-07)**: 1hr 2022-11..2025, about 29,200
+files (~650 GB) in four runs (`updates/era5/2026-12-07_L3-b3-1hr-<year>/`).
+Day requests were slow: about 130 files/h for one run, even for the 7 MB
+wave files, so CDS queue time, not transfer, sets the pace. Four runs at once
+(16 requests) gave only about 75 files/h in total: CDS seems to limit the
+requests it runs per user. Month requests (`download_product.py
+--month-requests`: one request per variable and month, split into the daily
+files on hydra, each checked as before): pilot `2026-12-07_month-pilot`,
+2m_temperature 2026-03, one request, 22 min (while 16 day requests of ours
+were queued), 31 files. Against the batch 2 daily downloads of the same days:
+data bit-identical, variable and global attributes equal (but `history`),
+compression equal; chunking differed (`[24,121,240]` from the month file vs
+`[12,361,720]`), so the split now uses the netCDF default chunks, which equal
+CDS's daily files (also `[12,181,360]` on the wave grid). Runs resubmitted
+with month requests the same day, 2 workers each.
+
 **Backfill batch 2, L3 (2026-12-04 to 12-07)**, run dir
 `updates/era5/2026-12-04_L3-b2-1hr/`: 1hr 2026-01..09, 32 variables
 (geopotential frozen), 8,735 files, 210 GB. Jobs 456338, 456339 (1-day

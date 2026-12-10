@@ -48,4 +48,4 @@ for gv in "$ROOT"/*/*/; do
     "$(awk -v a="$t2" -v b="$t3" 'BEGIN {print b - a}')" | tee -a "$OUT"
   rm -rf "$d"
 done
-echo done
+echo "done"

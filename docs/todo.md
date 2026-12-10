@@ -103,17 +103,18 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   CSV. Keep CSV as the published default until users can be told a minimum
   intake-esm version; `summarize_catalog.py`, `check_catalog.py`,
   `build_vocab.py` and the docs read `.csv` today.
-- [ ] **ERA5 loads its data as coordinates** (found 2026-12-04, L2 catalog
-  check). `variable_id` in `whoi_era5` is the CDS name (`geopotential`,
-  `total_column_water_vapour`) but the file's variable is the short name
-  (`z`, `tcwv`), so intake-esm keeps no data variables: `z` etc. come back as
-  coordinates. Every ERA5 dataset is affected, and was when live was built
-  (2026-11-15, before the `data_vars` check existed). The `reset_coords`
-  snippet on the dataset page uses `variable_id`, so it doesn't help for
-  ERA5. Until fixed, ERA5 promotes need `--accept-failed data_vars`. Fix options: a
-  short-name column used as intake-esm's `variable_column_name`, or a
-  documented per-product workaround (`ds.reset_coords(<short names>)`).
-- [ ] **`variable_id` as a list column for multi-variable products** (found
+- [x] **ERA5 variables load as coordinates** (2026-12-10). intake-esm keeps
+  as data only the names in the catalog's variable column, which was
+  `variable_id` (the CDS name, `2m_temperature`); the files hold `t2m`, so
+  every multi-file ERA5 dataset loaded its variable as a coordinate and
+  failed `data_vars`. New catalog column `nc_name` (the name inside the
+  files; `variable_id` elsewhere, the `nc_names` table in `era5.yaml` for
+  ERA5) is now `variable_column_name`; `normalize_cds` also renames the
+  old-CDS GRIB codes (`p71.162` -> `viwve`). Every catalog needs one
+  rebuild and promote to get the column; `read_catalog` fills it from
+  `variable_id` for catalogs built before. Multi-variable files still fail
+  `data_vars` (next item); `--accept-failed data_vars` stays for them.
+- [ ] **`nc_name` (was `variable_id`) as a list column for multi-variable products** (found
   2026-11-24; GLORYS, GREP, HYCOM, SODA). The generic builder joins a file's
   variables with `,` (`so,thetao,zos`). intake-esm takes that as one variable
   name, so `search(variable_id="thetao")` finds nothing, a search on the
@@ -124,7 +125,9 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   --accept-failed data_vars`; the Catalog page ("Several variables per
   file"), the browse Python snippet and the dataset page give the
   `reset_coords` workaround. Fix: write `variable_id` as a list and open with
-  `columns_with_iterables=["variable_id"]`. Tested on a synthetic catalog:
+  `columns_with_iterables=["variable_id"]`. Since 2026-12-10 the variable
+  column is `nc_name`; the list is needed there (and in `variable_id` for
+  search). Tested on a synthetic catalog:
   plain search and loading work with intake-esm 2025.7.9 or 2025.12.12 and
   `polars<1.33` and `pandas<3`, not with polars 2 (`json_decode` needs a
   dtype) or pandas 3 (`.str` accessor on list values). Wait for the release

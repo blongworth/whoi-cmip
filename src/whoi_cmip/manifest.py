@@ -473,6 +473,10 @@ class ProductManifest(_Strict):
     # era5/reanalysis.
     store_dir: str | None = None
     groups: list[ProductGroup]
+    # Catalog variable_id -> the variable's name inside the files, where they
+    # differ (ERA5: 2m_temperature: t2m). Catalog column nc_name; files of
+    # several variables list them joined with "," (uvq: q,u,v).
+    nc_names: dict[str, str] = Field(default_factory=dict)
 
     @field_validator("store_dir")
     @classmethod
@@ -516,6 +520,9 @@ class ProductManifest(_Strict):
         dup = [d for d, n in cds_dirs.items() if n > 1]
         if dup:
             raise ValueError(f"cds groups need distinct remote_dirs: {dup}")
+        ids = {g.variable_id(v) for g in self.groups for v in g.variables}
+        if bad := sorted(set(self.nc_names) - ids):
+            raise ValueError(f"nc_names for unknown variables {bad}")
         rows = self.expand()
         dup = [p for p, n in Counter(r["rel_path"] for r in rows).items() if n > 1]
         if dup:
@@ -539,6 +546,9 @@ class ProductManifest(_Strict):
         if yrs is None:
             return None
         return yrs[0], yrs[1] if yrs[1] is not None else date.today().year
+
+    def nc_name(self, variable_id: str) -> str:
+        return self.nc_names.get(variable_id, variable_id)
 
     def group_years(self, g: ProductGroup) -> list[int | None]:
         if not g.yearly:

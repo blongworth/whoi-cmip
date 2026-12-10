@@ -15,6 +15,15 @@ Generic (non-CMIP) products use the same reanalysis facets under their own
 hold several variables, so ``variable_id`` is the names joined with ``,``
 (``thetao,so,zos``) and the id joins them with ``-``. ``level`` may be null
 there.
+
+``nc_name`` is the variable's name inside the files, and is the column
+intake-esm keeps as data (``variable_column_name``): when it joins a
+dataset's files, every other variable becomes a coordinate. It equals
+``variable_id`` except where the catalog names a variable differently from
+its files: ERA5 ``variable_id`` is the CDS name (``2m_temperature``) and
+``nc_name`` the ECMWF short name (``t2m``; the product manifest's
+``nc_names``). Multi-variable files list several names (``so,thetao,zos``),
+which intake-esm cannot use until list columns work (docs/todo.md).
 """
 
 from __future__ import annotations
@@ -39,10 +48,25 @@ CATALOG_SCHEMA = {
     "version": pl.String,
     "time_range": pl.String,
     "size_bytes": pl.Int64,
+    "nc_name": pl.String,
 }
 
 # Columns that identify one dataset (down to version).
 DATASET_KEYS = ["collection", *FACETS, "version"]
+
+
+def nc_name_expr() -> pl.Expr:
+    """``nc_name``, defaulting to ``variable_id`` where null or absent."""
+    return pl.coalesce(pl.col("nc_name"), pl.col("variable_id")).alias("nc_name")
+
+
+def read_catalog(source, **kwargs) -> pl.DataFrame:
+    """A catalog CSV as ``CATALOG_SCHEMA`` columns, in order. Catalogs built
+    before ``nc_name`` existed get it from ``variable_id``."""
+    df = pl.read_csv(source, schema_overrides=CATALOG_SCHEMA, **kwargs)
+    if "nc_name" not in df.columns:
+        df = df.with_columns(nc_name=pl.lit(None, pl.String))
+    return df.with_columns(nc_name_expr()).select(list(CATALOG_SCHEMA))
 
 
 def variable_token_expr() -> pl.Expr:

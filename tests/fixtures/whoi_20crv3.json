@@ -59,6 +59,10 @@
     {
       "column_name": "time_range",
       "vocabulary": ""
+    },
+    {
+      "column_name": "nc_name",
+      "vocabulary": ""
     }
   ],
   "assets": {
@@ -66,7 +70,7 @@
     "format": "netcdf"
   },
   "aggregation_control": {
-    "variable_column_name": "variable_id",
+    "variable_column_name": "nc_name",
     "groupby_attrs": [
       "master_id",
       "version"
@@ -74,7 +78,7 @@
     "aggregations": [
       {
         "type": "union",
-        "attribute_name": "variable_id"
+        "attribute_name": "nc_name"
       },
       {
         "type": "join_existing",

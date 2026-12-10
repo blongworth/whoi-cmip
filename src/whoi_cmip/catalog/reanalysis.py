@@ -7,7 +7,8 @@ so the same file decides what is downloaded and how it is catalogued. Facets
 from the manifest, ``time_range`` from ``{year}`` or the digits of
 ``{date:...}`` (``1979-01-01`` -> ``19790101``; null for single-file groups),
 size from ``stat``. ``variable_id`` is the group's alias for the on-disk name,
-if it has one. Files no group matches are invalid assets.
+if it has one; ``nc_name`` the manifest's ``nc_names`` entry for it (the
+name inside the files), else ``variable_id``. Files no group matches are invalid assets.
 
 The product root comes from ``catalogs.yaml`` (ERA5 lives at
 ``era5/reanalysis``, not ``reanalysis/era5``).
@@ -102,13 +103,15 @@ def parse_reanalysis(
             size = os.stat(path).st_size
         except OSError as exc:
             return {INVALID_ASSET: path, TRACEBACK: f"stat: {exc}"}
+        vid = g.variable_id(m["variable"])
         return {
             "collection": collection,
             "path": path,
             "product": spec.product,
             "frequency": g.frequency,
             "level": g.level,
-            "variable_id": g.variable_id(m["variable"]),
+            "variable_id": vid,
+            "nc_name": spec.nc_name(vid),
             "version": spec.version,
             "time_range": year or (date and re.sub(r"\D", "", date)),
             "size_bytes": size,

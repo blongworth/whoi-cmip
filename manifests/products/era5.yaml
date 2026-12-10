@@ -18,7 +18,12 @@
 # Layout (checked on the mounted store, 2026-11-13):
 #   <single-levels|pressure-levels>/<1hr|3hr|6hr|daily|monthly-means>/<variable>/<file>
 # Variable dirs use CDS request names (2m_temperature); the NetCDF variable is
-# the ECMWF short name (t2m). variable_id in the catalog is the CDS name.
+# the ECMWF short name (t2m). variable_id in the catalog is the CDS name;
+# nc_names (below) gives the short name for the catalog's nc_name column,
+# which intake-esm keeps as data. Old-CDS files name the vertical integrals
+# by GRIB code (p71.162 = viwve, p84.162 = vimd); the ERA5 preprocess
+# (check_catalog.normalize_cds, site/catalog.qmd) renames them. Short names
+# checked against the file headers (ncinfo, 2026-11-14).
 #
 # Two grids:
 # - long-name dirs: 0.25 deg (1440 x 721), 37 pressure levels;
@@ -67,6 +72,57 @@ source:
   expver: "0001"
   # "additions" once two manual monthly runs were clean (ladder L4)
   auto_install: none
+
+# ECMWF short name in the files, per catalog variable_id (see the header).
+# Multi-variable 1 deg files list theirs, sorted.
+nc_names:
+  10m_u_component_of_wind: u10
+  10m_v_component_of_wind: v10
+  2m_dewpoint_temperature: d2m
+  2m_temperature: t2m
+  evaporation: e
+  geopotential: z
+  instantaneous_surface_sensible_heat_flux: ishf
+  land_sea_mask: lsm
+  mean_direction_of_total_swell: mdts
+  mean_direction_of_wind_waves: mdww
+  mean_period_of_total_swell: mpts
+  mean_period_of_wind_waves: mpww
+  mean_sea_level_pressure: msl
+  mean_wave_direction: mwd
+  mean_wave_period: mwp
+  mean_zero_crossing_wave_period: mp2
+  peak_wave_period: pp1d
+  sea_surface_temperature: sst
+  significant_height_of_combined_wind_waves_and_swell: swh
+  significant_height_of_total_swell: shts
+  significant_height_of_wind_waves: shww
+  specific_humidity: q
+  surface_latent_heat_flux: slhf
+  surface_pressure: sp
+  surface_sensible_heat_flux: sshf
+  temperature: t
+  top_net_thermal_radiation: ttr
+  total_column_rain_water: tcrw
+  total_column_water_vapour: tcwv
+  total_precipitation: tp
+  u_component_of_wind: u
+  v_component_of_wind: v
+  vertical_integral_of_eastward_cloud_frozen_water_flux: viiwe
+  vertical_integral_of_eastward_cloud_liquid_water_flux: vilwe
+  vertical_integral_of_eastward_water_vapour_flux: viwve
+  vertical_integral_of_northward_cloud_frozen_water_flux: viiwn
+  vertical_integral_of_northward_cloud_liquid_water_flux: vilwn
+  vertical_integral_of_northward_water_vapour_flux: viwvn
+  vertically_integrated_moisture_divergence: vimd
+  volumetric_soil_water_layer_1: swvl1
+  volumetric_soil_water_layer_2: swvl2
+  volumetric_soil_water_layer_3: swvl3
+  volumetric_soil_water_layer_4: swvl4
+  tcw: tcw,tcwv
+  uv10m: u10,v10
+  uvq: q,u,v
+  vert-int: viiwe,viiwn,vilwe,vilwn,viwve,viwvn
 groups:
   # hourly, one file per day (1979-2025; geopotential 2023-2025 only). Updated,
   # except geopotential (a constant field; maintainer, 2026-12-04).

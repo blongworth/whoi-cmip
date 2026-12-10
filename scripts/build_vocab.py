@@ -9,7 +9,9 @@ The report lists, for review: keys never scanned, scan errors, variables
 with no long_name or standard_name, official definitions the sampled file
 differs from (nc_check), ERA5 variables not found in the ECMWF database,
 standard names not in the CF table, and attributes that differ between a
-key's sampled files. Nothing is fixed.
+key's sampled files. Nothing is fixed. Hand-written definitions
+(--local, default vocab/local.yaml) fill what the files leave empty; the
+report lists any that match no catalogued variable (local_unused).
 
 Build from the same catalogs as the site (the live ones), so the vocabulary
 covers exactly them. Exit 1 if any key has no vocabulary row.
@@ -47,6 +49,11 @@ def main(argv: list[str] | None = None) -> int:
         "it only official definitions apply",
     )
     ap.add_argument("--sources", default="vocab/sources")
+    ap.add_argument(
+        "--local",
+        default="vocab/local.yaml",
+        help="hand-written definitions (skipped if the file does not exist)",
+    )
     ap.add_argument("--root", default=DEFAULT_DATA_ROOT, help="data root prefix")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
@@ -70,7 +77,14 @@ def main(argv: list[str] | None = None) -> int:
         all_keys, on=vocab.KEY_COLS, how="semi", nulls_equal=True
     )
     sources, meta = read_sources(args.sources)
-    voc, report = vocab.build_vocabulary(all_keys, var_attrs, sources, meta, args.root)
+    voc, report = vocab.build_vocabulary(
+        all_keys,
+        var_attrs,
+        sources,
+        meta,
+        args.root,
+        local=vocab.read_local(args.local),
+    )
     report["sources"] = meta
     report["catalogs"] = [Path(p).stem for p in args.catalog]
 

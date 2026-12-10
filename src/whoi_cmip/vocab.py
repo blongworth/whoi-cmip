@@ -12,6 +12,9 @@ come from the official vocabulary where there is one, else from the files:
   lowest parameter id wins a tie (ERA5 uses the original ECMWF ids).
 - Everything else: the NetCDF attributes of one sampled file per key and
   frequency (``sample_files`` and ``scan_samples``; ``scripts/scan_var_attrs.py``).
+- Hand-written definitions (``vocab/local.yaml``, ``read_local``) fill only
+  what the file and the official vocabulary leave empty, for variables
+  whose files carry no definition (e.g. the ORAS5 land-sea masks).
 
 ``cf_description`` comes from the CF standard name table. Nothing is fixed:
 differences and gaps go to the build report.
@@ -25,6 +28,7 @@ from collections import Counter
 from pathlib import Path
 
 import polars as pl
+import yaml
 
 from whoi_cmip import ncinfo
 from whoi_cmip.catalog_schema import (
@@ -230,18 +234,40 @@ def merge_samples(var_attrs: pl.DataFrame) -> tuple[dict, dict, list]:
     return merged, status, conflicts
 
 
+LOCAL_FIELDS = ("long_name", "standard_name", "units", "description")
+LOCAL_SOURCE = "local"
+
+
+def read_local(path: str | os.PathLike | None) -> list[dict]:
+    """Hand-written definitions (``vocab/local.yaml``): a list under
+    ``definitions``, each with ``product`` and ``nc_name`` (required),
+    ``level`` (optional: any level if absent), ``LOCAL_FIELDS`` and a
+    ``reference``. A missing file is no definitions."""
+    if path is None or not Path(path).exists():
+        return []
+    defs = (yaml.safe_load(Path(path).read_text()) or {}).get("definitions") or []
+    allowed = {"product", "level", "nc_name", "reference", *LOCAL_FIELDS}
+    for i, d in enumerate(defs):
+        if not d.get("product") or not d.get("nc_name"):
+            raise ValueError(f"{path}: definition {i} needs product and nc_name")
+        if extra := set(d) - allowed:
+            raise ValueError(f"{path}: definition {i} has unknown keys {sorted(extra)}")
+    return defs
+
+
 def build_vocabulary(
     keys: pl.DataFrame,
     var_attrs: pl.DataFrame,
     sources: dict[str, pl.DataFrame],
     meta: dict | None = None,
     data_root: str = DEFAULT_DATA_ROOT,
+    local: list[dict] | None = None,
 ) -> tuple[pl.DataFrame, dict]:
     """(vocabulary, report) for ``keys`` (``catalog_keys`` of every catalog).
 
     ``var_attrs``: ``scan_samples`` output (may be empty: official
     definitions still apply, others are reported undefined). ``sources``,
-    ``meta``: ``vocab_sources.read_sources``."""
+    ``meta``: ``vocab_sources.read_sources``. ``local``: ``read_local``."""
     meta = meta or {}
 
     def version(src: str) -> str | None:
@@ -264,7 +290,10 @@ def build_vocabulary(
         "unknown_standard_names": [],
         "cmor_ambiguous": [],
         "attr_conflicts": conflicts,
+        "local_unused": [],
     }
+    local = local or []
+    local_used: set[int] = set()
     used_amb = set()
     matched_by: Counter = Counter()  # ERA5: how each parameter was found
 
@@ -377,6 +406,25 @@ def build_vocabulary(
                 # official wins; the file fills what it leaves out
                 row.update({a: v for a, v in official.items() if v is not None})
                 row["nc_check"] = check
+            for i, d in enumerate(local):
+                if (
+                    d["product"] == k["product"]
+                    and d["nc_name"] == n
+                    and d.get("level") in (None, k["level"])
+                ):
+                    local_used.add(i)
+                    fill = {
+                        a: d[a]
+                        for a in LOCAL_FIELDS
+                        if d.get(a) is not None and row[a] is None
+                    }
+                    if fill:
+                        defined = row["long_name"] or row["standard_name"]
+                        row.update(fill)
+                        if not defined:
+                            row["source"] = LOCAL_SOURCE
+                            row["source_version"] = d.get("reference")
+                    break
             row["cf_description"], known = cf(row["standard_name"])
             if not known:
                 report["unknown_standard_names"].append(
@@ -391,6 +439,11 @@ def build_vocabulary(
         .unique(list(VOCAB_KEYS), keep="first", maintain_order=True)
         .sort(list(VOCAB_KEYS), nulls_last=True)
     )
+    report["local_unused"] = [
+        {k: d.get(k) for k in ("product", "level", "nc_name")}
+        for i, d in enumerate(local)
+        if i not in local_used
+    ]
     report["ecmwf_matched_by"] = dict(matched_by)
     report["counts"] = {
         "keys": keys.height,

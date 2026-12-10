@@ -609,7 +609,9 @@ class PathRule(_Strict):
     root) matches the regex ``match`` (``re.search``). Each facet comes from
     the first matching rule that sets it. A ``match`` with named groups
     ``start`` and ``end`` gives ``time_range`` (``start-end``) to files whose
-    header has no time (PRISM ``ppt_monthly_1895-1899.nc``)."""
+    header has no time (PRISM ``ppt_monthly_1895-1899.nc``). A named group
+    ``member`` gives ``member_id`` (ORAS5 ``<grid>/<var>/(?P<member>opa\\d)/``),
+    so ensemble members are separate datasets with a member facet."""
 
     match: str
     frequency: str | None = None
@@ -631,6 +633,10 @@ class PathRule(_Strict):
     @property
     def sets_time_range(self) -> bool:
         return "start" in re.compile(self.match).groupindex
+
+    @property
+    def sets_member(self) -> bool:
+        return "member" in re.compile(self.match).groupindex
 
 
 class PathExclude(_Strict):

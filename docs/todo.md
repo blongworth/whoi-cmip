@@ -301,9 +301,37 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   KACE-1-0-G 4 (after its label decision). CESM2-WACCM 3 (no copy)
   quarantined 2026-12-07.
 - [ ] Apply the gap batch (written approval per manifest, `--limit 2`
-  first): missing files into `single` dirs (incl. GISS lig127k 3000-3099
-  if on ESGF). `check_nc` on touched dirs, rebuild, check and promote
-  `whoi_cmip6`.
+  first): missing files into `single` dirs. `check_nc` on touched dirs,
+  rebuild, check and promote `whoi_cmip6`. 2026-12-08: `check_esgf.py
+  --issues --issue-class missing` (Slurm 458190, `runs/2026-12-08_esgf_gaps/`,
+  new `slurm/check_esgf.sbatch`): of 108 gap dirs, 13 fillable, 83 missing
+  upstream too (incl. GISS lig127k 3000-3099, TaiESM1, CNRM-CM6-1-HR,
+  NorESM2-LM), 5 `mixed` (CIESM, IPSL), 6 `none` (CESM2 ssp585 day
+  tasmax/tasmin, GISS-E2-1-G-CC), 1 not on ESGF (IITM-ESM); per dir in
+  `gap_outcomes.parquet`. Manifest `manifests/repairs/2026-12-08-gaps.yaml`
+  (hand-edited: EC-Earth3-CC and KACE removed): 104 redownloads (49 GB;
+  FGOALS-g3 59 incl. 3 truncated, E3SM-1-0 45), 3 quarantines. Download
+  to staging done (Slurm 458194, all checksums ok). Moves
+  `manifests/moves/2026-12-08-gaps.yaml` (107: 3 quarantine, 104 install;
+  `--verify` passed, dry run clean) applied 2026-12-08; ncinfo of the 104
+  installed files all ok. `whoi_cmip6` rebuilt in `catalog/next` (Slurm
+  458352): 730,079 files (+178), 31,148 datasets (+25), invalid 2,301 ->
+  2,224; promoted 2026-12-08. The build's NCINFO now lists every post-repair
+  dir (L4, CAS, SAM0, EC-Earth3-CC, gaps): the 2026-12-03 and 2026-12-07
+  builds had left out CAS and SAM0, so their 77 repaired files showed as
+  `excluded` in live.
+- [ ] Overlaps: `check_esgf.py --issues --issue-class duplicated` 2026-12-08
+  (Slurm 458563, `runs/2026-12-08_esgf_overlaps/`, `overlap_outcomes.parquet`):
+  379 dirs: 191 single version + files in no ESGF version, 95 `mixed`, 39
+  overlap as published, 36 NorESM2-MM not on ESGF, 17 not mapped (E3SM-1-1-ECA
+  16), 1 `none`. Of the 191 extra files (`extra_files.parquet`): 115 fully
+  covered by the ESGF version's files; quarantine moves for 113 (KACE 2 left
+  out) `manifests/moves/2026-12-08-overlaps.yaml` (10 GB, dry run clean),
+  awaiting approval. 68 extend beyond the ESGF version (FGOALS-f3-L 46,
+  FGOALS-g3 21, E3SM-1-0 1) and 8 E3SM-1-0 sit in ESGF holes: keep. Then:
+  the 95 `mixed`, the 17 unmapped.
+- [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
+  table), and look at the 5 `mixed` and 6 `none` gap dirs.
 - [ ] **Move native CESM out of `cmip6/`** (decision 2026-11-30; runbook
   7c): confirm the destination name (proposed `/proj/cmip6/data/cesm`),
   check the prefixes against the scan, plan with `plan_moves.py relocate`,
@@ -370,7 +398,9 @@ Set aside after a checksum pass (quarantine, never delete):
   moves); `HYCOMvGOFS30/1999/1992/` removed. The rest of the store is left.
 
 Decide what to do with:
-- [ ] `ORAS5` yearly `.tar.gz` archives (extract, and where, or leave listed).
+- [x] `ORAS5` yearly `.tar.gz` archives: extracted to NetCDF4, installed and
+  verified (2026-12-08/09), catalogued (`oras5` enabled); archives deleted
+  2026-12-10 (2.5 TB). Record: `manifests/repairs/2026-12-10-oras5.md`.
 - [ ] `cfsr932` (which files are the product; `.gz` and wget scripts).
 - [ ] `emu` (leave under `ocean_reanalysis`, or move out of the data tree).
 

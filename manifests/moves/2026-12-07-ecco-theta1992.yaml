@@ -1,0 +1,19 @@
+# Written by hand (see note). UNAPPROVED.
+# To approve after review, set approved_by and approved_on (YYYY-MM-DD).
+schema_version: 1
+created: "2026-12-08T02:25:40.422749Z"
+created_by: "hand (blongworth/Claude): ECCOv5 THETA_1992 repair"
+description:
+    "ECCOv5 THETA_1992.nc: quarantine the truncated file, move the complete nested copy into
+    its place"
+approved_by: BL
+approved_on: 2026-12-07
+moves:
+    - src: /proj/cmip6/data/ocean_reanalysis/ECCOv5/Version5/Alpha/nctiles_monthly/THETA/THETA_1992.nc
+      dst: /proj/cmip6/tmp/quarantine/ocean_reanalysis/ECCOv5/Version5/Alpha/nctiles_monthly/THETA/THETA_1992.nc
+      kind: quarantine
+      note: "truncated: 366788608 of 2274498300 B; sha256 281052e2b16527ea9a70e6071532172838d2b54e0c1eaa144b2e4adc1f3f80f3"
+    - src: /proj/cmip6/data/ocean_reanalysis/ECCOv5/Version5/Alpha/nctiles_monthly/THETA/Version5/Alpha/nctiles_monthly/THETA/THETA_1992.nc
+      dst: /proj/cmip6/data/ocean_reanalysis/ECCOv5/Version5/Alpha/nctiles_monthly/THETA/THETA_1992.nc
+      kind: reorg
+      note: complete nested copy, deep read ok (1992-01..12, job 457346); sha256 516e60772fddc8e3cdfb583db33039588937df5fa4594fe1746f1611450ee8ac

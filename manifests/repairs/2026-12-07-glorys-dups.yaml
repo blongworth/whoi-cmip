@@ -1,0 +1,655 @@
+schema_version: 1
+created: '2026-12-08T02:25:40.422749Z'
+created_by: 'hand (blongworth/Claude): GLORYS12V1 monthly _(1).nc copies, 2026-12-07'
+inputs:
+  pairs: runs/2026-12-07_glorys_ecco/pairs.parquet
+  checksums: runs/2026-12-07_glorys_ecco/checksums
+actions:
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201901_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1293348411
+    sha256: 303980f057a8830ce725f96d0875f457ed8eb7a38c2e66b190c5d89d08e06e48
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201901.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201902_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1278414815
+    sha256: 705066ee161b23c90bbb67b18ac4305560c95fa36540a0dfde716c5a02c1f3f9
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201902.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201903_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1290471718
+    sha256: 2faeacefdc4efcd02e46778c325639b1f727ee63a9f8e6a018d7106a173292e9
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201903.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201904_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1290227185
+    sha256: 633fd6b72f620ff3555a9864b9b23b717b65fd59dbfc18f709e9b3d13fb09660
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201904.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201905_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1290995140
+    sha256: 552d71d395517217e6ab194ed2f8557818d88c8460977f3d13b41155258a4427
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201905.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201906_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1287097845
+    sha256: 3069b81f092ffba9290323e79e5bf8db39ad6c1c239e014622fdb4cc60bc1975
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201906.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201907_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1274344444
+    sha256: 2b0c91fc772f34a6bbc28edee0e3cf6848ae6b7a6769b7129920d2534359e6dc
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201907.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201908_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1274520413
+    sha256: c39a76722d2d2372f6eb7aaafe2de49a97b24306269024de7b1e8c51b6cdf8a6
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201908.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201909_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1280855990
+    sha256: ecdec8d6e9394d946461b0a87202b3a03218e18dfa2a8b2e7cbf17ddbafd3ec6
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201909.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201910_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1277827087
+    sha256: acf790d35852a8f111ce84fb122682fce44db5e8d918fc47c4df9b242fc4b01e
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201910.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201911_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1279813524
+    sha256: 65c3e6c896bd7d92593ffd10b5e8d5214ebedc1d906fc12fcfcbb7010dc3503e
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201911.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201912_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1293471925
+    sha256: c778ac2b70a90422b38bbc7584e62c0df073c85a50d503a887652887ebf48d3f
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2019/mercatorglorys12v1_gl12_mean_201912.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202001_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1278527399
+    sha256: e8544796a2c0592924ef1069db07fae995e9595c011ec94d820984186d4db089
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202001.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202002_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1279237250
+    sha256: ab2bcd2dd76014186698ba7a0e0fd0be09e0cac1df7214d88a2e27545d0cd5cb
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202002.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202003_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1274608584
+    sha256: 85f88987cd44cf806c831eee7637e395c5121d960c8c88c11b0b004aba6d2c78
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202003.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202004_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1273312559
+    sha256: fa2a0c7bec3cb37895d0738b5703bdf9c1cee3b1d186bb0a05ae2f55813a0d7e
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202004.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202005_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1268679670
+    sha256: a9c40863b37119d294aa1da43c0f4989c0295503884333bc9de350e4bc460273
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202005.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202006_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1270988755
+    sha256: 4f8af2ea2140e245489c66976ae5c58e41bac073c9ebcd38ca37660f88406498
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202006.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202007_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1270968517
+    sha256: 06bfe5e7117a897cc11832080ddabeab44e7877acdcee7f08fedce1c97ac2750
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202007.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202008_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1279363080
+    sha256: 9161985d0eaaf5a5d98f76865bc19cc12fc4f17f3089943b143ff19a9f8c3791
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202008.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202009_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1340581807
+    sha256: fb2f3e9c3b5cfd521d6ac9249cd309f2945f8f3d3d5bc17b06cccab494c3f4a7
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202009.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202010_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1335314685
+    sha256: a727103edcc3fc19955e0c9bf72450febacddeb0d01110a3f5381d5ac7ed8882
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202010.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202011_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1317339855
+    sha256: bbc50a29218ba61e7b03236544d0565653146864a6e072d33b7b29d8b6e71b58
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202011.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202012_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1328991296
+    sha256: 87148f8c110b81730e7d57d2127c2a756dbb1584a3c488137e6fb05d16b64b9b
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2020/mercatorglorys12v1_gl12_mean_202012.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202101_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1282724281
+    sha256: 7a2330a01ebf762f295ce88195ca0a64334bbd8876048cdfe83a9bd7489f5e38
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202101.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202102_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1286127723
+    sha256: f5ff3377237a0610cd954bb8c8597257b275e6f4b23d92d09489fc8121fab192
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202102.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202103_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1281404546
+    sha256: a4cd52b03a49e28de8719b98144ee797393882c081b052f0fee47db352c0254c
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202103.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202104_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1279438362
+    sha256: d147b5810736be884394af0315aacca93b6a7088681bc831031a5b2cb7e65a27
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202104.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202105_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1276423434
+    sha256: 61e934ef9435c5138c5e224b25425f157ecdc78753de76a994c72531f8d315f6
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202105.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202106_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1276911438
+    sha256: 4dcfe6538e3cf2f4869790dca312393f4e5071d7fe6a1a838f12642013613d5f
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202106.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202107_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1272155736
+    sha256: ece72048c2edbecef8620bf94780939ea60ab479f3d039fc1c0f02adde8ebc9a
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202107.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202108_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1273270527
+    sha256: c0a2947bb6848f807276ede947086e0fb5b1838d538ca4b5cc137056f6f87ab1
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202108.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202109_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1275496695
+    sha256: ab899891d14581aeb29658d14fcce79c5077f3a5eace346a0f4d59e2fa623e3e
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202109.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202110_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1274380787
+    sha256: c92e11a12b43dab22786195d12a867d0f1d0bc43108a649eb9bfdf3da2100252
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202110.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202111_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1276513513
+    sha256: 65ee81b5dd06d25cf9ac0e15e6bd7cb6985b08c49c5d0acad8580b4b9e3410ce
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202111.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)
+- action: quarantine
+  reason: duplicate_copy
+  dataset_id: glorys12v1_monthly
+  local_path: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202112_(1).nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1278395478
+    sha256: 6110e62130289a6451b41783a20fa927c8a9d223074ec42aada1dce2ab24a6d8
+    identical_to: /proj/cmip6/data/cmems/GLOBAL_REANALYSIS_PHY_001_030/global-reanalysis-phy-001-030-monthly/2021/mercatorglorys12v1_gl12_mean_202112.nc
+    note: _(1).nc copy, byte-identical to the original (sha256 2026-12-07)

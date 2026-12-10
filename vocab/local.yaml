@@ -1,0 +1,67 @@
+# Hand-written definitions for catalogued variables whose files carry no
+# long_name or standard_name and have no official vocabulary
+# (scripts/build_vocab.py --local; src/whoi_cmip/vocab.py apply_local).
+# They only fill attributes the file leaves empty: file and official values
+# always win. Match on product and nc_name, and on level when given.
+# Give the evidence for each definition in `reference`.
+definitions:
+  # ORAS5 land-sea masks (r1x1/LSM_r1x1/). Files have only _FillValue; their
+  # history attribute shows `ncks -v <mask> mesh_mask.nc`, `cdo setctomiss,0`
+  # (land -> missing), `cdo remap,r360x180` and, for *2D, `ncks -d z,0`.
+  - &tmask
+    product: oras5
+    level: r1x1
+    nc_name: tmask
+    long_name: land-sea mask at T-points
+    units: '1'
+    description: >-
+      NEMO land-sea mask at T-points (tracers: temperature, salinity, sea
+      surface height) for each model depth level, from the ORAS5 NEMO
+      mesh_mask.nc, regridded to 1x1 degree. 1 = ocean; land is missing.
+    reference: file history attribute (ncks -v tmask mesh_mask.nc; cdo setctomiss,0; cdo remap,r360x180)
+  - &umask
+    product: oras5
+    level: r1x1
+    nc_name: umask
+    long_name: land-sea mask at U-points
+    units: '1'
+    description: >-
+      NEMO land-sea mask at U-points (zonal velocity) for each model depth
+      level, from the ORAS5 NEMO mesh_mask.nc, regridded to 1x1 degree.
+      1 = ocean; land is missing.
+    reference: file history attribute (ncks -v umask mesh_mask.nc; cdo setctomiss,0; cdo remap,r360x180)
+  - &vmask
+    product: oras5
+    level: r1x1
+    nc_name: vmask
+    long_name: land-sea mask at V-points
+    units: '1'
+    description: >-
+      NEMO land-sea mask at V-points (meridional velocity) for each model
+      depth level, from the ORAS5 NEMO mesh_mask.nc, regridded to 1x1
+      degree. 1 = ocean; land is missing.
+    reference: file history attribute (ncks -v vmask mesh_mask.nc; cdo setctomiss,0; cdo remap,r360x180)
+  - <<: *tmask
+    level: r1x1_2d
+    long_name: surface land-sea mask at T-points
+    description: >-
+      Top level (z = 0) of the NEMO T-point land-sea mask (tracers:
+      temperature, salinity, sea surface height), from the ORAS5 NEMO
+      mesh_mask.nc, regridded to 1x1 degree. 1 = ocean; land is missing.
+    reference: file history attribute (ncks -d z,0 -v tmask; cdo setctomiss,0; cdo remap,r360x180)
+  - <<: *umask
+    level: r1x1_2d
+    long_name: surface land-sea mask at U-points
+    description: >-
+      Top level (z = 0) of the NEMO U-point land-sea mask (zonal velocity),
+      from the ORAS5 NEMO mesh_mask.nc, regridded to 1x1 degree. 1 = ocean;
+      land is missing.
+    reference: file history attribute (ncks -d z,0 -v umask; cdo setctomiss,0; cdo remap,r360x180)
+  - <<: *vmask
+    level: r1x1_2d
+    long_name: surface land-sea mask at V-points
+    description: >-
+      Top level (z = 0) of the NEMO V-point land-sea mask (meridional
+      velocity), from the ORAS5 NEMO mesh_mask.nc, regridded to 1x1 degree.
+      1 = ocean; land is missing.
+    reference: file history attribute (ncks -d z,0 -v vmask; cdo setctomiss,0; cdo remap,r360x180)

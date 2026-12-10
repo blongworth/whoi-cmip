@@ -688,6 +688,39 @@ def test_generic_collision_guard(tmp_path):
     ]
 
 
+def test_generic_member_rule(tmp_path):
+    """A rule's ``member`` group sets member_id (ORAS5 opa0-opa4): members are
+    separate datasets with the member in the id, instead of colliding."""
+    root = tmp_path / "data/or"
+    for g in ("ORCA025", "r1x1"):
+        for mem in ("opa0", "opa1"):
+            for i in range(2):
+                write(
+                    root / g / "votemper" / mem / f"t_{i}.nc",
+                    {"votemper": 4},
+                    [i * 30.0],
+                )
+    nci = generic.load_ncinfo(_tree_ncinfo(root, tmp_path / "nci"))
+    m = CatalogsManifest.model_validate({"products": [_generic(root)]})
+    with pytest.raises(ValueError, match=r"span more than one directory"):
+        generic.build(m.products[0], nci, jobs=1)
+    rules = [
+        {"match": "^ORCA025/", "level": "ORCA025"},
+        {"match": "^r1x1/", "level": "r1x1"},
+        {"match": r"^[^/]+/[^/]+/(?P<member>opa\d)/", "frequency": "mon"},
+    ]
+    m = CatalogsManifest.model_validate({"products": [_generic(root, rules=rules)]})
+    assert [r.sets_member for r in m.products[0].rules] == [False, False, True]
+    df, invalid = generic.build(m.products[0], nci, jobs=1)
+    assert invalid.is_empty() and df.height == 8
+    assert sorted(df["member_id"].unique()) == ["opa0", "opa1"]
+    assert sorted(df["master_id"].unique()) == [
+        f"ocean_reanalysis.{m.products[0].name}.mon.{g}.{mem}.votemper"
+        for g in ("ORCA025", "r1x1")
+        for mem in ("opa0", "opa1")
+    ]
+
+
 def test_generic_manifest_exclude(tmp_path):
     """exclude entries go to invalid with their reason, so catalog + invalid
     rows still equal the .nc files (crawl-time exclude_patterns do not)."""

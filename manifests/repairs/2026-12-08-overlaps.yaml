@@ -1,0 +1,2156 @@
+# Quarantine-only. Built by hand from check_esgf (Slurm 458563); see .md. Review before use.
+schema_version: 1
+created: '2026-12-09T02:58:07.335542Z'
+created_by: 'hand (blongworth/Claude): CMIP6 overlap extras, 2026-12-08'
+inputs:
+  esgf: runs/2026-12-08_esgf_overlaps
+  extra_files: runs/2026-12-08_esgf_overlaps/extra_files.parquet
+  issues: runs/2026-11-30_repair0/issues.parquet
+actions:
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Amon/prc/gn/1/prc_Amon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 59182419
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Amon/tauu/gn/1/tauu_Amon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 75331310
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Amon/tauv/gn/1/tauv_Amon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 76335766
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Emon/mrsll/gn/1/mrsll_Emon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 254234918
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Emon/mrsol/gn/1/mrsol_Emon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 254016185
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/LImon/snc/gn/1/snc_LImon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 9795877
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/LImon/snd/gn/1/snd_LImon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 19719719
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Lmon/evspsblsoi/gn/1/evspsblsoi_Lmon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 33328771
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Lmon/evspsblveg/gn/1/evspsblveg_Lmon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 23636094
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Lmon/lai/gn/1/lai_Lmon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 23008775
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Lmon/mrro/gn/1/mrro_Lmon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 33770378
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Lmon/mrros/gn/1/mrros_Lmon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 21516221
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Lmon/mrso/gn/1/mrso_Lmon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 23224108
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Lmon/npp/gn/1/npp_Lmon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 23400692
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/Lmon/tran/gn/1/tran_Lmon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 22336603
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/SImon/siconc/gn/1/siconc_SImon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 13793234
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/SImon/sitimefrac/gn/1/sitimefrac_SImon_TaiESM1_amip_r1i1p1f1_gn_197901-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5430895
+    dir_esgf_version: v20200817
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/day/pr/gn/1/pr_day_TaiESM1_amip_r1i1p1f1_gn_20100101-20141231.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 326922954
+    dir_esgf_version: v20210318
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/amip/r1i1p1f1/day/prc/gn/1/prc_day_TaiESM1_amip_r1i1p1f1_gn_20100101-20141231.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 191870046
+    dir_esgf_version: v20210318
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/historical/r1i1p1f1/Emon/mrsll/gn/1/mrsll_Emon_TaiESM1_historical_r1i1p1f1_gn_185002-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1174048180
+    dir_esgf_version: v20200624
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/historical/r1i1p1f1/Emon/mrsol/gn/1/mrsol_Emon_TaiESM1_historical_r1i1p1f1_gn_185002-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1178488531
+    dir_esgf_version: v20200624
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/historical/r1i1p1f1/Lmon/evspsblsoi/gn/1/evspsblsoi_Lmon_TaiESM1_historical_r1i1p1f1_gn_185002-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 152339074
+    dir_esgf_version: v20200624
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/historical/r1i1p1f1/Lmon/evspsblveg/gn/1/evspsblveg_Lmon_TaiESM1_historical_r1i1p1f1_gn_185002-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 106862654
+    dir_esgf_version: v20200624
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/historical/r1i1p1f1/Lmon/lai/gn/1/lai_Lmon_TaiESM1_historical_r1i1p1f1_gn_185002-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 101784214
+    dir_esgf_version: v20200624
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/historical/r1i1p1f1/Lmon/npp/gn/1/npp_Lmon_TaiESM1_historical_r1i1p1f1_gn_185002-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 104592923
+    dir_esgf_version: v20200624
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/AS-RCEC/TaiESM1/historical/r1i1p1f1/Lmon/tran/gn/1/tran_Lmon_TaiESM1_historical_r1i1p1f1_gn_185002-201412.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 99755264
+    dir_esgf_version: v20200624
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/CSIRO-ARCCSS/ACCESS-CM2/piControl/r1i1p1f1/Amon/rldscs/gn/1/rldscs_Amon_ACCESS-CM2_piControl_r1i1p1f1_gn_095001-144912.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 503886761
+    dir_esgf_version: v20200409
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/CSIRO/ACCESS-ESM1-5/piControl/r1i1p1f1/Omon/thetaoga/gn/1/thetaoga_Omon_ACCESS-ESM1-5_piControl_r1i1p1f1_gn_060101-100012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 602325
+    dir_esgf_version: v20210316
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Amon/pr/gr/1/pr_Amon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 717490218
+    dir_esgf_version: v20190719
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Amon/rsds/gr/1/rsds_Amon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 646894102
+    dir_esgf_version: v20190719
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Amon/rsus/gr/1/rsus_Amon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 628168844
+    dir_esgf_version: v20190719
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Lmon/evspsblsoi/gr/1/evspsblsoi_Lmon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 336893535
+    dir_esgf_version: v20190807
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Lmon/evspsblveg/gr/1/evspsblveg_Lmon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 247774416
+    dir_esgf_version: v20190807
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Lmon/lai/gr/1/lai_Lmon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 240389540
+    dir_esgf_version: v20190807
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Lmon/mrro/gr/1/mrro_Lmon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 342974817
+    dir_esgf_version: v20190807
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Lmon/mrros/gr/1/mrros_Lmon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 261233287
+    dir_esgf_version: v20190807
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Lmon/mrso/gr/1/mrso_Lmon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 4676210
+    dir_esgf_version: v20190807
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/Lmon/tran/gr/1/tran_Lmon_E3SM-1-0_piControl_r1i1p1f1_gr_000101-050012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 336580981
+    dir_esgf_version: v20190807
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/SImon/siconc/gr/1/siconc_SImon_E3SM-1-0_piControl_r1i1p1f1_gr_019601-022012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 14455571
+    dir_esgf_version: v20191210
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/E3SM-Project/E3SM-1-0/piControl/r1i1p1f1/SImon/simass/gr/1/simass_SImon_E3SM-1-0_piControl_r1i1p1f1_gr_019601-022012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 11034876
+    dir_esgf_version: v20191210
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/MOHC/UKESM1-0-LL/piControl/r1i1p1f2/Lmon/evspsblsoi/gn/1/evspsblsoi_Lmon_UKESM1-0-LL_piControl_r1i1p1f2_gn_265001-270912.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 26057944
+    dir_esgf_version: v20200828
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/MOHC/UKESM1-0-LL/piControl/r1i1p1f2/SImon/simass/gn/1/simass_SImon_UKESM1-0-LL_piControl_r1i1p1f2_gn_265001-270912.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 61245450
+    dir_esgf_version: v20200828
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/MOHC/UKESM1-0-LL/piControl/r1i1p1f2/SImon/sitimefrac/gn/1/sitimefrac_SImon_UKESM1-0-LL_piControl_r1i1p1f2_gn_265001-270912.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 26993278
+    dir_esgf_version: v20200828
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/clt/gn/1/clt_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1968116
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/evspsbl/gn/1/evspsbl_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 2111602
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/hfls/gn/1/hfls_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 2113515
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/hfss/gn/1/hfss_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 2132860
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/hus/gn/1/hus_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 30166680
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/pr/gn/1/pr_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 2117000
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/prc/gn/1/prc_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1639451
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/prsn/gn/1/prsn_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 2132642
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/prw/gn/1/prw_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1919739
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/ps/gn/1/ps_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1541201
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/psl/gn/1/psl_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1397800
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rlds/gn/1/rlds_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1767512
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rlus/gn/1/rlus_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1727728
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rlut/gn/1/rlut_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1728085
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rlutcs/gn/1/rlutcs_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1634278
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rsds/gn/1/rsds_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1852570
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rsdscs/gn/1/rsdscs_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1548109
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rsdt/gn/1/rsdt_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1261476
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rsus/gn/1/rsus_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1773398
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rsuscs/gn/1/rsuscs_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1596833
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rsut/gn/1/rsut_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1868494
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rsutcs/gn/1/rsutcs_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1627323
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/rtmt/gn/1/rtmt_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1923768
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/ta/gn/1/ta_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 25272579
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/tas/gn/1/tas_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1523043
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/tauu/gn/1/tauu_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 2142691
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/tauv/gn/1/tauv_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 2169540
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/ts/gn/1/ts_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1539079
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/ua/gn/1/ua_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 34878974
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/va/gn/1/va_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 38349008
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/wap/gn/1/wap_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 39814631
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Amon/zg/gn/1/zg_Amon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 24166225
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Eday/ta850/gn/1/ta850_Eday_NorESM2-MM_piControl_r1i1p1f1_gn_14500101-14501231.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 44523541
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/LImon/snc/gn/1/snc_LImon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 353858
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/LImon/snd/gn/1/snd_LImon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 582617
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Lmon/mrro/gn/1/mrro_Lmon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 989067
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Lmon/mrros/gn/1/mrros_Lmon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 683830
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Lmon/mrso/gn/1/mrso_Lmon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 777446
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Omon/hfds/gn/1/hfds_Omon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5520177
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Omon/masscello/gn/1/masscello_Omon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 113150088
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Omon/masso/gm/1/masso_Omon_NorESM2-MM_piControl_r1i1p1f1_gm_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 40146
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Omon/msftbarot/gn/1/msftbarot_Omon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5421811
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Omon/o2/gr/1/o2_Omon_NorESM2-MM_piControl_r1i1p1f1_gr_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 140112589
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Omon/ph/gr/1/ph_Omon_NorESM2-MM_piControl_r1i1p1f1_gr_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 115023934
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Omon/so/gn/1/so_Omon_NorESM2-MM_piControl_r1i1p1f1_gn_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 70731412
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/Omon/so/gr/1/so_Omon_NorESM2-MM_piControl_r1i1p1f1_gr_145001-145012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 107852814
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/day/pr/gn/1/pr_day_NorESM2-MM_piControl_r1i1p1f1_gn_14500101-14501231.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 65844436
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/day/prc/gn/1/prc_day_NorESM2-MM_piControl_r1i1p1f1_gn_14500101-14501231.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 26738369
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/day/tasmax/gn/1/tasmax_day_NorESM2-MM_piControl_r1i1p1f1_gn_14500101-14501231.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 45568159
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/CMIP/NCC/NorESM2-MM/piControl/r1i1p1f1/day/tasmin/gn/1/tasmin_day_NorESM2-MM_piControl_r1i1p1f1_gn_14500101-14501231.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 45797365
+    dir_esgf_version: v20191108
+    in_overlap: false
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Amon/clt/gn/1/clt_Amon_NorESM2-LM_ssp585_r1i1p1f1_gn_204001-205012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5504645
+    dir_esgf_version: v20191108
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Amon/evspsbl/gn/1/evspsbl_Amon_NorESM2-LM_ssp585_r1i1p1f1_gn_204001-205012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5869176
+    dir_esgf_version: v20191108
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Amon/hfls/gn/1/hfls_Amon_NorESM2-LM_ssp585_r1i1p1f1_gn_204001-205012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5887818
+    dir_esgf_version: v20191108
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Amon/hfss/gn/1/hfss_Amon_NorESM2-LM_ssp585_r1i1p1f1_gn_204001-205012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 5969630
+    dir_esgf_version: v20191108
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Amon/hus/gn/1/hus_Amon_NorESM2-LM_ssp585_r1i1p1f1_gn_204001-205012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 87825755
+    dir_esgf_version: v20191108
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Amon/psl/gn/1/psl_Amon_NorESM2-LM_ssp585_r1i1p1f1_gn_204001-205012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 3939918
+    dir_esgf_version: v20191108
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Emon/mrlso/gn/1/mrlso_Emon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1356099
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Emon/mrsll/gn/1/mrsll_Emon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 23275004
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Emon/mrsol/gn/1/mrsol_Emon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 23042953
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/LImon/snc/gn/1/snc_LImon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 577978
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/LImon/snd/gn/1/snd_LImon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 930017
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/evspsblsoi/gn/1/evspsblsoi_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1627886
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/evspsblveg/gn/1/evspsblveg_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1176077
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/gpp/gn/1/gpp_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1115205
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/lai/gn/1/lai_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1125009
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/mrro/gn/1/mrro_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1654632
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/mrros/gn/1/mrros_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1202756
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/mrso/gn/1/mrso_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1356076
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/npp/gn/1/npp_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1158113
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)
+- action: quarantine
+  reason: not_in_esgf_version_covered
+  dataset_id: null
+  local_path: /proj/cmip6/data/cmip6/ScenarioMIP/NCC/NorESM2-LM/ssp585/r1i1p1f1/Lmon/tran/gn/1/tran_Lmon_NorESM2-LM_ssp585_r1i1p1f1_gn_201502-202012.nc
+  drs_rel_path: null
+  url: null
+  mirrors: []
+  globus: []
+  checksum: null
+  checksum_type: null
+  size_bytes: null
+  content_check: false
+  expect_time: null
+  evidence:
+    local_size: 1187873
+    dir_esgf_version: v20210319
+    in_overlap: true
+    note: name in no ESGF version of the dataset; its time range is fully covered by files of the dir's
+      ESGF version (check 2026-12-08)

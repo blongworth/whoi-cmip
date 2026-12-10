@@ -5,7 +5,7 @@
 # Values ending in _TBD are placeholders for open questions. Do not replace
 # them with guesses; see docs/site-handoff.md.
 
-site_url: "https://cmip.whoi.edu"
+site_url: https://cmip.whoi.edu
 site_title: WHOI CMIP Data Server
 
 # GitHub repository for issue forms (TBD: which org/repo hosts issues).
@@ -14,11 +14,11 @@ github_repo: blongworth/whoi-cmip
 help_email: blongworth@whoi.edu
 
 # Production intake-esm catalog (CMIP6) on VAST (C-4).
-catalog_path: "/proj/cmip6/catalog/live/whoi_cmip6.json"
+catalog_path: /proj/cmip6/catalog/live/whoi_cmip6.json
 # Directory of the live catalogs and the store vocabulary (ends with /).
 catalog_dir: /proj/cmip6/catalog/live/
 # Version shown on the site: build date of the catalog (C-12).
-catalog_version: "2026-12-09"
+catalog_version: "2026-11-12"
 
 # Data root on HPC and the SMB share. Paths in the catalog start with this.
 vast_prefix: /proj/cmip6/data
@@ -26,13 +26,13 @@ vast_prefix: /proj/cmip6/data
 smb_path: smb://vast.whoi.edu/proj/cmip6
 # HTTPS download prefix that maps to vast_prefix, e.g. <site_url>/data if the VM
 # aliases /data to /vast/cmip6/data (IT-8..IT-10, C-17).
-https_prefix: "https://cmip.whoi.edu/download"
+https_prefix: https://cmip.whoi.edu/download
 # Globus collection: file-manager link at the data root. Globus path
 # /cmip6/data/ is vast_prefix (task 6.1, S-4).
 globus_url: "https://app.globus.org/file-manager?origin_id=6bd93eaf-8acb-430f-9127-7a543afb091c&origin_path=/cmip6/data/&two_pane=false"
 
 # "internal" shows VAST paths in the browser; "external" hides them (PI-4, PI-5).
-audience: "internal"
+audience: internal
 # Maximum files in a generated download list.
 wget_max_files: 500
 

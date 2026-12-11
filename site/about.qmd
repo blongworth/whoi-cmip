@@ -25,8 +25,8 @@ output uses the CMIP Data Reference Syntax (DRS) directory layout:
 Non-CMIP6 products keep their provider's own file names and directory layout,
 so files match the product's documentation. The [catalog](catalog.qmd) gives
 every catalogued product the same facets: `product`, `frequency`, `level`,
-`variable_id`, `version`. [Holdings](holdings.qmd) lists every product with
-its path.
+`variable_id`, `version`. [Products](holdings.qmd) describes every product,
+with its path; [Store contents](store.qmd) gives sizes and file counts.
 
 For example:
 

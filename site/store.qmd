@@ -1,0 +1,14 @@
+---
+title: "Store contents"
+toc: true
+---
+
+How much is on the WHOI store (`{{< var vast_prefix >}}`): products, datasets,
+files and size. To choose a product, see [Products](holdings.qmd); to find
+datasets and get files, use [Browse](browse.qmd).
+
+Products in the catalog are counted from the catalog, so their numbers match
+the browser. Products not in the catalog are counted from the last inventory
+of the store.
+
+{{< include _store-stats.md >}}

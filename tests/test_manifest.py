@@ -154,6 +154,32 @@ def test_catalogs_invalid():
         )
 
 
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("kind", "model"),  # not one of the kinds
+        ("realm", ["seaice"]),  # sea-ice
+        ("url", "http://example.org"),  # https only
+        ("family", "Has Space"),
+        ("use_fr", "typo"),  # unknown key
+        ("summary", "quoted text"),  # without summary_source
+        ("summary_source", "http://example.org"),
+    ],
+)
+def test_products_page_fields_checked(field, value):
+    base = {"name": "x", "root": "/a/x", "builder": "cmip6", "output": "o"}
+    CatalogsManifest.model_validate(
+        {"products": [{**base, "kind": "reanalysis", "realm": ["sea-ice"]}]}
+    )
+    with pytest.raises(ValidationError):
+        CatalogsManifest.model_validate({"products": [{**base, field: value}]})
+    listed = {"name": "y", "path": "y", "description": "d"}
+    with pytest.raises(ValidationError):
+        CatalogsManifest.model_validate(
+            {"products": [base], "listed": [{**listed, field: value}]}
+        )
+
+
 def test_enabled_outputs(tmp_path, capsys):
     import enabled_catalogs
 

@@ -830,7 +830,56 @@ class OpenKwargs(_Strict):
         return self.model_dump(exclude_none=True)
 
 
-class Product(_Strict):
+ProductKind = Literal[
+    "model-output", "reanalysis", "state-estimate", "observational-analysis"
+]
+Realm = Literal["atmosphere", "ocean", "sea-ice", "land"]
+
+
+class ProductGuide(_Strict):
+    """Optional fields for the site's Products page (site/holdings.qmd),
+    which helps people choose a product: card title, facets (kind, realm,
+    coverage, provider) and the comparison table. All optional; a missing
+    one leaves the product out of that facet. ``domain`` is "global",
+    "near-global, ..." or a short description of the region. ``summary`` says
+    what the product is, summarized from ``summary_source`` (its canonical
+    source, linked on the card): only what the source says. ``family`` puts variants of one product (daily,
+    monthly, statics) on one card; the first in file order leads."""
+
+    title: str | None = None
+    kind: ProductKind | None = None
+    realm: list[Realm] = Field(default_factory=list)
+    domain: str | None = None
+    resolution: str | None = None
+    provider: str | None = None
+    url: str | None = None
+    summary: str | None = None
+    summary_source: str | None = None
+    family: str | None = None
+
+    @field_validator("url", "summary_source")
+    @classmethod
+    def _https(cls, v: str | None) -> str | None:
+        if v is not None and not v.startswith("https://"):
+            raise ValueError(f"must start with https://: {v!r}")
+        return v
+
+    @model_validator(mode="after")
+    def _sourced(self) -> ProductGuide:
+        if (self.summary is None) != (self.summary_source is None):
+            raise ValueError("summary and summary_source go together")
+        return self
+
+    @field_validator("family")
+    @classmethod
+    def _fam(cls, v: str | None) -> str | None:
+        return v if v is None else _token(v)
+
+    def guide(self) -> dict:
+        return {k: getattr(self, k) for k in ProductGuide.model_fields}
+
+
+class Product(ProductGuide):
     name: str
     root: str
     builder: Literal["cmip6", "reanalysis", "generic"]
@@ -857,7 +906,7 @@ class Product(_Strict):
     license: str | None = None
     # Text the provider asks users to put in their acknowledgments.
     acknowledgment: str | None = None
-    # Shown on the site's "Other holdings" page while the product is disabled.
+    # Shown on the site's Products page (all products; manifest text).
     years: str | None = None
     caveats: str | None = None
 
@@ -894,8 +943,8 @@ class Product(_Strict):
         return self.collection or ("cmip6" if self.builder == "cmip6" else "reanalysis")
 
 
-class Listed(_Strict):
-    """A holding shown on the site's "Other holdings" page but never
+class Listed(ProductGuide):
+    """A holding shown on the site's Products page ("path only") but never
     catalogued (no builder). ``path`` is relative to the data root."""
 
     name: str

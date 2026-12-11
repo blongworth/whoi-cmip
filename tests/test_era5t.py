@@ -691,3 +691,48 @@ def test_reference_from_final_product_and_edge_ignores_window(tspec, fspec, tmp_
     assert refs[TMON.format("2026-11")] == str(s / YEAR.format(2026))
     # a --window ending 12-01 is not at the edge (the edge is 12-03..12-05)
     assert not any(i.edge for i in fm.items if "6hr" in i.rel_path)
+
+
+def test_download_product_builds_the_cds_fetcher(tmp_path, monkeypatch):
+    """--execute without an injected fetcher must use cdsapi_fetcher (the
+    merra2 merge had dropped it: every CDS download failed with no request)."""
+    import download_product
+
+    d = date(2026, 12, 1)
+    fm = FetchManifest(
+        created=datetime(2026, 12, 11, tzinfo=UTC),
+        created_by="t",
+        product="era5t",
+        spec="x",
+        items=[_titem(TDAY.format(d), d, edge=True)],
+    )
+    from whoi_cmip.manifest import dump
+
+    f = dump(fm, tmp_path / "fetch.yaml")
+    made = []
+
+    def fake_fetcher():
+        made.append(1)
+        return lambda item, target: write_cds_nc(target, day_times(d), "0005")
+
+    monkeypatch.setattr(cds, "cdsapi_fetcher", fake_fetcher)
+    log = tmp_path / "log.parquet"
+    rc = download_product.main(
+        ["--fetch", str(f), "--staging-root", str(tmp_path / "s"), "--log",
+         str(log), "--execute"]
+    )  # fmt: skip
+    assert rc == 0 and made == [1]
+    assert pl.read_parquet(log)["status"].to_list() == ["downloaded"]
+
+
+def test_setup_error_is_not_relabelled(tmp_path):
+    d = date(2026, 12, 5)
+    fm = FetchManifest(
+        created=datetime(2026, 12, 11, tzinfo=UTC),
+        created_by="t",
+        product="era5t",
+        spec="x",
+        items=[_titem(TDAY.format(d), d, edge=True)],
+    )
+    res = run(fm, tmp_path / "s", None, execute=True, check=check_fetched)
+    assert [r.status for r in res] == ["error"]

@@ -115,6 +115,10 @@ def main(
     if any((i.url or "").startswith("globus://") for i in m.items):
         ap.error("globus:// items: use scripts/download_globus.py --fetch")
     is_cds = any(i.request is not None for i in m.items)
+    if is_cds and fetcher is None and args.execute:
+        from whoi_cmip.cds import cdsapi_fetcher
+
+        fetcher = cdsapi_fetcher()
     if any(i.subset for i in m.items):
         from whoi_cmip import opendap
 

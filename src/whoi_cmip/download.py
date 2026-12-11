@@ -323,7 +323,7 @@ def download_one(
         res.status = "would_resume" if start else "would_download"
         return res
     if is_cds and (fetcher is None or check is None):
-        res.error = "cds item needs a fetcher and a content check"
+        res.error = NO_FETCHER
         return res
     if not is_cds and a.size_bytes is not None and start == a.size_bytes:
         # finished but not verified (e.g. the job died in the check): a Range
@@ -406,6 +406,8 @@ def items(manifest: RepairManifest | FetchManifest) -> Sequence[Item]:
     return [a for a in manifest.actions if a.action == "redownload"]
 
 
+# A setup error (no CDS request was made): never relabelled for edge items.
+NO_FETCHER = "cds item needs a fetcher and a content check"
 # Download statuses that, for an ``edge`` item (the newest days of a rolling
 # window), mean the CDS does not serve the file yet: not_yet_available.
 EDGE_FAILURES = {"error", "content_bad"}
@@ -414,7 +416,11 @@ EDGE_FAILURES = {"error", "content_bad"}
 def _edge(r: Result, a: Item) -> Result:
     """Re-label a failed edge item as not_yet_available and drop its .bad
     (it is fetched again by the next run)."""
-    if getattr(a, "edge", False) and r.status in EDGE_FAILURES:
+    if (
+        getattr(a, "edge", False)
+        and r.status in EDGE_FAILURES
+        and r.error != NO_FETCHER
+    ):
         Path(r.dst + ".bad").unlink(missing_ok=True)
         r.status = "not_yet_available"
     return r

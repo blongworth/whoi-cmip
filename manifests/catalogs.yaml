@@ -15,8 +15,8 @@
 # source describes it, and the card shows description), family (variants shown on one card; the first entry of a
 # family leads). Years, frequencies, variables and sizes come from the
 # catalog, not from here. Summaries, resolution and coverage were checked
-# against the source pages 2026-12-11; kind, realm and provider are drafts
-# from the descriptions: CONFIRM (Brett).
+# against the source pages and the store, and the labels confirmed
+# (2026-12-11).
 schema_version: 1
 products:
     - name: cmip6
@@ -47,6 +47,10 @@ products:
       kind: reanalysis
       realm: [atmosphere]
       domain: global
+      # grid, levels and years read from all 10 files on the store (2026-12-11;
+      # the catalog has no time ranges for 20CRv3)
+      resolution: "1 deg; 21-28 pressure levels"
+      years: 1806-2015
       provider: NOAA PSL / CIRES / U.S. DOE
       url: "https://psl.noaa.gov/data/20thC_Rean/"
       summary: "Global atmospheric reanalysis made from surface pressure observations only: 8-times-daily weather on a 75 km grid from 1836 to 2015 (experimental back to 1806)."
@@ -308,11 +312,14 @@ products:
       # tau has units "hours since analysis", which xarray cannot decode
       # (HPC check 2026-11-20)
       open_kwargs: { drop_variables: [tau] }
-      description: HYCOM + NCODA GOFS 3.0 reanalysis (GLBu0.08 expts 19.0/19.1), daily snapshots (spatial extent not yet checked)
+      description: HYCOM + NCODA GOFS 3.0 reanalysis (GLBu0.08 expts 19.0/19.1), daily snapshots
       title: HYCOM GOFS 3.0 reanalysis
       kind: reanalysis
       realm: [ocean]
-      resolution: "0.08 deg lat/lon grid (GLBu0.08)"
+      # extent, grid and levels read from 1992, 2008 and 2012 files on the store
+      # (2026-12-11)
+      domain: "global, 80S-80N"
+      resolution: "0.08 deg lat/lon grid (GLBu0.08), 40 depth levels"
       provider: HYCOM consortium / U.S. Navy
       url: "https://www.hycom.org/dataserver/gofs-3pt0/reanalysis"
       summary: "HYCOM + NCODA global 1/12 deg ocean reanalysis, 1992-2012 (experiments 19.0 and 19.1), on a 0.08 deg grid between 80.48S and 80.48N."
@@ -402,7 +409,9 @@ products:
       kind: state-estimate
       realm: [ocean]
       domain: global
-      resolution: "LLC270 and a lat-lon grid"
+      # grids read from latlon_daily, latlon_monthly and nctiles_monthly files on
+      # the store (2026-12-11)
+      resolution: "0.25 deg lat-lon (1440 x 720) and LLC270 tiles, 50 levels"
       provider: ECCO Consortium
       url: "https://www.ecco-group.org/"
       caveats: >-
@@ -519,7 +528,11 @@ listed:
       title: CFSR (NCEP Climate Forecast System Reanalysis)
       kind: reanalysis
       realm: [atmosphere, ocean, land, sea-ice]
-      domain: global
+      # read from one file per directory on the store (2026-12-11): global/ (324
+      # files) is global at 1 deg; air_temp/, daily/ and ocean_var/ (about 8,100
+      # files) are NW Atlantic subsets at 0.5 deg
+      domain: "NW Atlantic subsets (about 20-55N, 80-40W); global in global/"
+      resolution: "0.5 deg (NW Atlantic subsets), 1 deg (global/)"
       provider: "NCEP, via NCAR RDA (ds093.2)"
       url: "https://rda.ucar.edu/datasets/ds093.2/"
       caveats: >-

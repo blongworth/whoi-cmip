@@ -216,11 +216,14 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   (`summary`, `summary_source`);
   resolution and coverage were checked against the same pages 2026-12-11.
   No source found for `eccov5` (V5 alpha is not on ecco-group.org) or
-  `cfsr932` (RDA page down): their cards show the manifest description. **Still to do:** confirm the drafted `title`, `kind`,
-  `realm` and `provider` in `manifests/catalogs.yaml` (marked CONFIRM); the
-  `hycom_gofs30` domain, `20crv3` and `cfsr932` resolution are left empty
-  (not checked on the store); check the page with the full catalog after the
-  next HPC render.
+  `cfsr932` (RDA page down): their cards show the manifest description.
+  Labels (`title`, `kind`, `realm`, `provider`) confirmed 2026-12-11.
+  `hycom_gofs30` extent (global, 80S-80N), `20crv3` grid and years (1 deg,
+  1806-2015) and `cfsr932` grids (NW Atlantic 0.5 deg subsets, global 1 deg
+  in `global/`) and `eccov5` grids (0.25 deg lat-lon and LLC270, 50 levels)
+  read from sample files on the store 2026-12-11 (20CRv3 opens
+  over the SMB mount only with `HDF5_USE_FILE_LOCKING=FALSE`). **Still to
+  do:** check the page with the full catalog after the next HPC render.
 
 ## Data updates (needs a plan)
 

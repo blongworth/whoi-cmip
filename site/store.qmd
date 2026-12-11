@@ -1,6 +1,8 @@
 ---
 title: "Store contents"
 toc: true
+# Re-run every render: the tables come from site/data/, not this file.
+freeze: false
 ---
 
 How much is on the WHOI store (`{{< var vast_prefix >}}`): products, datasets,
@@ -11,4 +13,10 @@ Products in the catalog are counted from the catalog, so their numbers match
 the browser. Products not in the catalog are counted from the last inventory
 of the store.
 
-{{< include _store-stats.md >}}
+```{python}
+#| echo: false
+#| output: asis
+from whoi_cmip.store_stats import page
+
+print(page("."))
+```

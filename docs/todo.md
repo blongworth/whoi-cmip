@@ -209,8 +209,8 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   "Products", a plain-JS product guide (`site/js/holdings.js`): one card per
   product or `family`, search, filters (type, realm, coverage, time step, in
   the catalog, provider), compare up to 4, `#<product>` links, Browse links.
-  Totals and CMIP6 sizes per model moved to the static `store.qmd` (built by
-  the `write_store_stats.py` pre-render step). Per-product stats come from
+  Totals and CMIP6 sizes per model moved to the static `store.qmd` (tables
+  printed by a cell from `whoi_cmip.store_stats`, `freeze: false`). Per-product stats come from
   `summarize_catalog.py --products`. Card summaries say what each product is,
   summarized from its provider's or authors' page, with a link to it
   (`summary`, `summary_source`);

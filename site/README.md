@@ -51,5 +51,10 @@ uv run quarto render site      # or: uv run quarto preview site
   renders with `--no-execute`, so its pages have code but no output.
   Set `WHOI_CMIP_CATALOG` (and optionally `WHOI_CMIP_DATA_ROOT`) to point the
   quickstart at another catalog.
+- `store.qmd` (Store contents) prints its tables from `site/data/` in a Python
+  cell (`whoi_cmip.store_stats`), with `freeze: false` so every render picks up
+  new numbers. Not a generated include: Quarto resolves includes before
+  pre-render scripts run, so a gitignored include fails on a clean checkout.
+  Under CI's `--no-execute` the page renders without the tables.
 - Remove `old_site_url` from `_variables.yml` and the "Old site" navbar entry in
   `_quarto.yml` when the old server is retired (task 6.3).

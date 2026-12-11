@@ -3,10 +3,8 @@
 project:
   type: website
   output-dir: _site
-  # write_store_stats reads data/ (site_config.json from the first step).
   pre-render:
     - ../scripts/write_site_config.py
-    - ../scripts/write_store_stats.py
   # Points CDN scripts (notebook pages) at site/vendor/; fails on any other.
   post-render: ../scripts/localize_site_scripts.py
   # Anchored with "/": unanchored patterns match at any depth and copied a stale

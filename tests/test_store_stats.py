@@ -1,8 +1,8 @@
-"""scripts/write_store_stats.py: the Store contents page tables."""
+"""whoi_cmip.store_stats: the Store contents page tables."""
 
 import json
 
-import write_store_stats as wss
+from whoi_cmip import store_stats as wss
 
 PRODUCTS = {
     "cmip6": {
@@ -59,11 +59,8 @@ def test_no_inventory_no_total():
     assert "| Not in the catalog | 2 | — | — | — |" in md
 
 
-def test_main_writes_include(tmp_path):
+def test_page_reads_site_data(tmp_path):
     (tmp_path / "data").mkdir()
-    assert wss.main(["--site", str(tmp_path)]) == 0
-    assert "not available" in (tmp_path / "_store-stats.md").read_text()
+    assert "not available" in wss.page(tmp_path)
     (tmp_path / "data/products.json").write_text(json.dumps(PRODUCTS))
-    assert wss.main(["--site", str(tmp_path)]) == 0
-    text = (tmp_path / "_store-stats.md").read_text()
-    assert "## CMIP6 by model {#cmip6-by-model}" in text
+    assert "## CMIP6 by model {#cmip6-by-model}" in wss.page(tmp_path)

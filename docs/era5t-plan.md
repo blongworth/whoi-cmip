@@ -1,6 +1,6 @@
 # ERA5T plan: rolling archive of the last 3 months
 
-Working plan for an agent (or person) on hydra. Status: 2026-12-11, T1 done. Read
+Working plan for an agent (or person) on hydra. Status: 2026-12-11, T1 done, T2 downloads checked. Read
 `CLAUDE.md` first; its rules win over anything here. Background:
 `docs/era5-plan.md` (ERA5, final data), `docs/audit-runbook.md` "Updating
 ERA5", `docs/audit-findings.md` ERA5 "ERA5T on the store",
@@ -49,9 +49,7 @@ Record each result (date, job id, counts, problems) in
 - Anything longer than a few seconds runs as a Slurm job. Dry runs first.
 - Never print, copy or log the CDS key.
 - If a result differs from the "Expect" line, stop and report.
-- The `era5t` branch is built on `merra2` (both change `manifest.py`,
-  `plan_product.py`, `download.py`). Merge `merra2` to `main` first, then
-  `era5t`. T2 on needs both merged and pulled on hydra.
+- T2 on runs from `main` (`merra2` and `era5t` merged 2026-12-11).
 
 ## Facts
 
@@ -207,10 +205,12 @@ Plan one day and one monthly mean (no network, seconds):
 ```bash
 uv run scripts/plan_product.py --product $P --store-root $STORE \
     --out $R/plan --fetch-out $R/fetch.yaml \
+    --reference-product manifests/products/era5.yaml \
     --group single-levels/1hr --variable 2m_temperature \
     --window <a day in the window> <same day>
 uv run scripts/plan_product.py --product $P --store-root $STORE \
     --out $R/plan-mon --fetch-out $R/fetch-mon.yaml \
+    --reference-product manifests/products/era5.yaml \
     --group single-levels/monthly-means --variable 2m_temperature \
     --window <first of last month> <last of last month>
 ```

@@ -859,6 +859,27 @@ re-checked files passed, and the 3 came on a request with the hours reversed.
 Install plan regenerated: 8,735 `planned` (the first plan, 7,094 moves, kept as
 `moves-add.first.yaml`).
 
+**ERA5T pilot, T2 (2026-12-11)** (`docs/era5t-plan.md`), run dir
+`updates/era5t/2026-12-11_T2-pilot/`, staging
+`tmp/staging/era5t/2026-12-11_T2-pilot-2/`. `/proj/cmip6/data/era5t`
+created by Brett (`blongworth:sg-cmip6-mgr`, 755).
+- Planning showed two gaps, both fixed (commit `d94f425`). The empty era5t
+  tree had no reference file, so units, grid and levels went unchecked: now
+  `--reference-product manifests/products/era5.yaml`. A `--window` override
+  set the edge: now taken from the rolling window.
+- The first download made no CDS request. The merra2 opendap change
+  (`caa3df1`) had dropped the `cdsapi_fetcher` setup from
+  `download_product.py`, which broke every CDS `--execute` (ERA5 too) on
+  `main`. Restored, with a test (commit `de39c58`).
+- Downloads: 1hr `2m_temperature` 2026-12-01 (36 MB, 7 s) and monthly mean
+  2026-11 (1.4 MB, 4 s), both `downloaded`. Headers against the ERA5
+  neighbors (2026-09-30 day file, 2026 year file): same variable, units,
+  grid (721 x 1440, 90..-90, 0..359.75), dtype, zlib/shuffle level 1, time
+  units, CF-1.7. `expver` `0005` on every step. The monthly file is chunked
+  `[1, 721, 1440]` (CDS's choice for one step).
+- Install plans `moves-add.yaml` (1hr) and `moves-add-mon.yaml` (monthly):
+  1 `planned` each; unapproved; apply dry run clean.
+
 ### GLORYS12V1 (cataloged; open: duplicates)
 - **Monthly: 36 duplicate `_(1).nc` files.** 2019-2021 each have 24 files,
   `mercatorglorys12v1_gl12_mean_YYYYMM.nc` and `..._(1).nc`. Two pairs compared

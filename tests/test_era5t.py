@@ -672,3 +672,22 @@ def test_schedule_refuses_worktree_and_disabled(tmp_path, repo, home):
 def test_strip_block_needs_end_marker():
     with pytest.raises(ValueError, match="end marker"):
         setup_schedule.strip_block(f"{setup_schedule.BEGIN}\n0 1 * * * x\n")
+
+
+def test_reference_from_final_product_and_edge_ignores_window(tspec, fspec, tmp_path):
+    s = tmp_path / "data"
+    write_cds_nc(s / DAY.format("2026-09-29"), day_times(date(2026, 9, 29)))
+    write_cds_nc(s / YEAR.format(2026), month_times(2026, 9))
+    out = tmp_path / "run"
+    rc = plan_product.main(
+        ["--product", str(tspec), "--store-root", str(s), "--out", str(out / "plan"),
+         "--fetch-out", str(out / "fetch.yaml"), "--today", TODAY.isoformat(),
+         "--window", "2026-11-01", "2026-12-01", "--reference-product", str(fspec)]
+    )  # fmt: skip
+    assert rc == 0
+    fm = load(out / "fetch.yaml", FetchManifest)
+    refs = {i.rel_path: i.reference_path for i in fm.items}
+    assert refs[TDAY.format("2026-12-01")] == str(s / DAY.format("2026-09-29"))
+    assert refs[TMON.format("2026-11")] == str(s / YEAR.format(2026))
+    # a --window ending 12-01 is not at the edge (the edge is 12-03..12-05)
+    assert not any(i.edge for i in fm.items if "6hr" in i.rel_path)

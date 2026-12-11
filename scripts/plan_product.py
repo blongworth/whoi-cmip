@@ -54,7 +54,7 @@ compare with the store (compare_refresh.py).
 
     uv run scripts/plan_product.py --product manifests/products/era5t.yaml \
         --store-root /proj/cmip6/data --out $R/plan --fetch-out $R/fetch.yaml \
-        --check-expver [--refresh]
+        --check-expver --reference-product manifests/products/era5.yaml [--refresh]
 
 CMR/OPeNDAP products (MERRA-2, source kind cmr_opendap) are planned from the
 CMR granule list (public; no login): one file per variable and upstream
@@ -195,6 +195,9 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
         ap.error("no expected files in the window after --group/--variable")
     print(f"{m.product}: {exp.height} expected files {start}..{end}", file=sys.stderr)
     status = cds.status(exp, m, args.store_root, check_expver=args.check_expver)
+    if args.reference_product:
+        ref = load(args.reference_product, ProductManifest)
+        status = cds.fill_references(status, ref, args.store_root)
     if args.refresh:
         status = cds.refresh_rows(status, today)
 
@@ -204,7 +207,10 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
     out.with_suffix(".md").write_text(cds_report_md(m, status, start, end, args))
     print(cds.summary(status), file=sys.stderr)
     if args.fetch_out:
-        items = cds.fetch_items(status, m, cds.edge_from(m, end))
+        # the edge is the newest days the CDS may not serve yet: from the
+        # rolling window's end, whatever --window says
+        _, newest = cds.window_for(m, today)
+        items = cds.fetch_items(status, m, cds.edge_from(m, newest))
         fm = FetchManifest(
             created=datetime.now(UTC),
             created_by=f"plan_product.py ({getpass.getuser()})",
@@ -323,6 +329,11 @@ def main(
     )
     ap.add_argument(
         "--today", type=date.fromisoformat, help="cds, cmr_opendap: plan as of"
+    )
+    ap.add_argument(
+        "--reference-product",
+        help="cds: product manifest whose newest file of the same group and "
+        "variable is the reference when this store has none (ERA5T: era5.yaml)",
     )
     ap.add_argument(
         "--refresh",

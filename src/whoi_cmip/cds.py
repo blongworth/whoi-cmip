@@ -391,6 +391,32 @@ def _at_edge(r: dict, edge: date | None) -> bool:
     return False
 
 
+def fill_references(
+    st: pl.DataFrame, ref: ProductManifest, store_root: str | os.PathLike
+) -> pl.DataFrame:
+    """Rows with no reference_path get the newest file of the same group
+    (remote_dir) and variable in product ``ref`` (an empty ERA5T tree checks
+    its first downloads against ERA5)."""
+    store = Path(store_root)
+    groups = {g.remote_dir: g for g in ref.groups if g.cds is not None}
+    cache: dict[tuple[str, str], str | None] = {}
+    refs = []
+    for r in st.iter_rows(named=True):
+        key = (r["group"], r["variable_id"])
+        if r["reference_path"] is None and key[0] in groups:
+            if key not in cache:
+                g = groups[key[0]]
+                cache[key] = (
+                    _newest_in_dir(store, ref, g, key[1])
+                    if key[1] in g.variables
+                    else None
+                )
+            refs.append(cache[key])
+        else:
+            refs.append(r["reference_path"])
+    return st.with_columns(reference_path=pl.Series(refs, dtype=pl.String))
+
+
 def fetch_items(
     st: pl.DataFrame, m: ProductManifest, edge: date | None = None
 ) -> list[FetchItem]:

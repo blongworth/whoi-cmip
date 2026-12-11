@@ -69,7 +69,8 @@ if [[ ! -f "$F" ]]; then
     refresh=()
     [[ $MODE == refresh ]] && refresh=(--refresh)
     py scripts/plan_product.py --product "$SPEC" --store-root "$STORE" \
-        --out "$R/plan" --fetch-out "$F" --check-expver "${refresh[@]}"
+        --out "$R/plan" --fetch-out "$F" --check-expver \
+        --reference-product "$FINAL_SPEC" "${refresh[@]}"
 fi
 n_items=$(grep -c '^- url:' "$F" || true)
 echo "== $n_items files planned ($F)"

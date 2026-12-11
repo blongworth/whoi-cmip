@@ -283,11 +283,13 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
      files (10 variables x 1980-01..2026-10), 47 GB, in
      `/proj/cmip6/data/reanalysis/merra2`; `manifests/moves/2026-12-11-merra2.yaml`,
      log `runs/2026-12-11_merra2/moves.jsonl`; re-plan verdict complete.
-  4. Uncomment `merra2` in `manifests/catalogs.yaml`, build, `check_catalog.py`,
-     promote. Then the site: product lists in `site/index.qmd` and
-     `site/catalog.qmd` (intro and `product` row), a layout line in
-     `site/about.qmd`, a MERRA-2 section in `site/cite.qmd`, a `caveats` note
-     that 2 m RH is not provided, and the enabled list in `CLAUDE.md`.
+  4. ~~Uncomment `merra2` in `manifests/catalogs.yaml`, build, `check_catalog.py`,
+     promote~~ done 2026-12-11 (10 datasets, all checks passed; vocabulary
+     rebuilt, 10 rows added). MERRA-2 files carry no standard_name, so the
+     vocabulary rows have long_name and units only. Site edits done the
+     same day (index, catalog intro, `product` row and changelog, about
+     layout, cite section, Products card and caveats, `CLAUDE.md`); site
+     build and publish pending.
   5. Later: a notebook like `site/notebooks/20crv3.ipynb`; how often to
      re-plan for new months (same open question as the other products).
 - [ ] **20CRv3 and other HTTPS products**: updating works by hand (raise

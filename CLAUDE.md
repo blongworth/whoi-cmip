@@ -38,7 +38,7 @@ Maintainer: Brett Longworth.
 - VAST is canonical storage; NetCDF stays in the DRS layout.
 - Catalog, not a search server: intake-esm CSV + JSON (ecgtools), rebuilt
   nightly on HPC, plus a small dataset-level summary for the site.
-  Enabled catalogs (`manifests/catalogs.yaml`): `cmip6`, `20crv3`, `era5`,
+  Enabled catalogs (`manifests/catalogs.yaml`): `cmip6`, `20crv3`, `merra2`, `era5`,
   `glorys12v1` (daily), `glorys12v1_monthly`, `glorys12v1_statics`,
   `grep_daily`, `grep_monthly`, `bran2020`, `soda3122`, `hycom_gofs30`,
   `hycom_gofs31`, `eccov5`, `oras5`; the rest of the

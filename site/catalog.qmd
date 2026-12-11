@@ -2,7 +2,7 @@
 title: "Catalog"
 ---
 
-Every file in the catalogued products (CMIP6, ERA5, 20CRv3, GLORYS12V1,
+Every file in the catalogued products (CMIP6, ERA5, 20CRv3, MERRA-2, GLORYS12V1,
 SODA3.12.2) is listed in an
 [intake-esm](https://intake-esm.readthedocs.io/) catalog: a CSV with one row
 per NetCDF file, and a JSON descriptor that tells intake-esm how to combine
@@ -69,7 +69,7 @@ end to end.
 | `collection` | `cmip6`, `reanalysis`, or `ocean_reanalysis` |
 | `path` | Full path to the file under `{{< var vast_prefix >}}` |
 | `activity_id` ... `grid_label` | CMIP6 DRS facets (empty for other products) |
-| `product`, `frequency`, `level` | Product (`era5`, `20crv3`, `glorys12v1`, `soda3122`), frequency, and level (`2m`, `sfc`, `plev`, `reg`, ...); empty for CMIP6 |
+| `product`, `frequency`, `level` | Product (`era5`, `20crv3`, `merra2`, `glorys12v1`, `soda3122`), frequency, and level (`2m`, `sfc`, `plev`, `reg`, ...); empty for CMIP6 |
 | `variable_id` | Variable name; for non-CMIP6 products, the variable's name inside the file. Files holding several variables list them all, sorted and joined with `,` (`so,thetao,zos`; the dataset key joins them with `-`); see [Several variables per file](#multi-variable) |
 | `version` | CMIP6: the version directory as stored here (`1`, `2`; not the ESGF `vYYYYMMDD` dates). Other products: the product version (`v3`, `12v1`, `3_12_2`, ...) |
 | `time_range` | Time range from the file name (often the file's year or date for non-CMIP6 products; empty when a single file covers the whole record) |
@@ -201,3 +201,5 @@ often they are made and how long they are kept is still being decided.
 
 - **2026-11-12**: first catalog of the real holdings: CMIP6 (31,031
   datasets) and 20CRv3 reanalysis.
+- **2026-12-11**: MERRA-2 reanalysis added (`whoi_merra2`): monthly means
+  of 10 variables, 1980-01 to 2026-10.

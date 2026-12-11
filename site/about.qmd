@@ -17,6 +17,7 @@ output uses the CMIP Data Reference Syntax (DRS) directory layout:
   cmip6/<activity_id>/<institution_id>/<source_id>/<experiment_id>/<member_id>/<table_id>/<variable_id>/<grid_label>/<version>/
   cmip7/...                      reserved, same scheme
   reanalysis/20crv3/...          e.g. reanalysis/20crv3/Monthlies/2mSI-MO/air.2m.mon.mean.nc
+  reanalysis/merra2/...          e.g. reanalysis/merra2/M2TMNXSLV.5.12.4/T2M/MERRA2.tavgM_2d_slv_Nx.T2M.198001.nc
   era5/reanalysis/...            ERA5
   ocean_reanalysis/<product>/... GLORYS12V1, SODA3.12.2, and others
   cmems/..., prism/...           other products

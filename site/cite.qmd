@@ -41,6 +41,18 @@ acknowledgments:
 > Administration Climate Program Office, and by the NOAA Earth System Research
 > Laboratory Physical Sciences Laboratory.
 
+### NASA GMAO MERRA-2
+
+Cite Gelaro, R. et al. (2017) The Modern-Era Retrospective Analysis for
+Research and Applications, Version 2 (MERRA-2). *J. Climate* 30, 5419-5454,
+<https://doi.org/10.1175/JCLI-D-16-0758.1>.
+Each MERRA-2 file collection also has its own citable DOI (GMAO, 2015,
+published by the Goddard Earth Sciences Data and Information Services Center):
+
+- `tavgM_2d_slv_Nx` (T2M, QV2M, SLP): <https://doi.org/10.5067/AP1B0BA5PD2K>
+- `tavgM_2d_flx_Nx` (EFLUX, HFLUX, PRECTOT, PRECTOTCORR): <https://doi.org/10.5067/0JRLVL8YV2Y4>
+- `instM_3d_asm_Np` (U, V, OMEGA): <https://doi.org/10.5067/2E096JV59PK7>
+
 ## Catalog versions
 
 If your analysis depends on the exact holdings, record the catalog version

@@ -56,17 +56,30 @@ products:
       summary: "Global atmospheric reanalysis made from surface pressure observations only: 8-times-daily weather on a 75 km grid from 1836 to 2015 (experimental back to 1806)."
       summary_source: https://psl.noaa.gov/data/20thC_Rean/
     # MERRA-2 monthly means, same variables as 20crv3 (products/merra2.yaml).
-    # Commented out, not disabled: a disabled entry is listed on the site's
-    # Products page, and nothing is on the store yet. Uncomment with
-    # enabled: true after the first install, a catalog build and a
-    # check_catalog.py pass (docs/audit-runbook.md, "Adding a reanalysis product").
-    # - name: merra2
-    #   root: /proj/cmip6/data/reanalysis/merra2
-    #   builder: reanalysis
-    #   spec: products/merra2.yaml
-    #   output: whoi_merra2
-    #   enabled: true
-    #   description: NASA GMAO MERRA-2 reanalysis, monthly means (subset of variables)
+    # Installed 2026-12-11 (manifests/moves/2026-12-11-merra2.yaml).
+    - name: merra2
+      root: /proj/cmip6/data/reanalysis/merra2
+      builder: reanalysis
+      spec: products/merra2.yaml
+      output: whoi_merra2
+      enabled: true
+      description: NASA GMAO MERRA-2 reanalysis, monthly means (subset of variables)
+      title: "Modern-Era Retrospective analysis for Research and Applications, Version 2 (MERRA-2)"
+      kind: reanalysis
+      realm: [atmosphere]
+      domain: global
+      # grid and levels from the installed files (products/merra2.yaml, L1/L2
+      # checks); years from the store (1980-01 to 2026-10, 2026-12-11)
+      resolution: "0.5 x 0.625 deg; 42 pressure levels (1000-0.1 hPa)"
+      years: 1980-2026
+      provider: NASA GMAO
+      url: "https://gmao.gsfc.nasa.gov/reanalysis/merra-2/"
+      summary: "Global atmospheric reanalysis from 1980 that replaced the original MERRA; the first long-term global reanalysis to assimilate space-based observations of aerosols."
+      summary_source: https://gmao.gsfc.nasa.gov/reanalysis/merra-2/
+      caveats: >-
+        Monthly means of 10 variables only. MERRA-2 publishes no 2 m relative
+        humidity (20CRv3's rhum.2m has no counterpart here); use QV2M. On
+        pressure levels (U, V, OMEGA), points below ground are missing values.
 
     # --- Non-CMIP6 holdings, catalogued in place (docs/audit-findings.md,
     # "Non-CMIP6 holdings"). Catalogued (enabled): era5, glorys12v1, soda3122

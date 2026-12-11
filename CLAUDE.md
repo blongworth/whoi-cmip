@@ -18,6 +18,8 @@ Code for reorganizing and cataloguing the WHOI CMIP6 holdings on VAST
 - Open items: `docs/todo.md`.
 - ERA5 repair, backfill and monthly updates: `docs/era5-plan.md` (step by
   step, with STOP points for the maintainer).
+- ERA5T rolling archive (last 3 months, separate from ERA5):
+  `docs/era5t-plan.md`.
 
 ## Project
 
@@ -57,8 +59,11 @@ Maintainer: Brett Longworth.
 - Never put passwords, tokens, API keys, or WHOI logins in files, commits,
   logs, or chat.
 - Never move, rename, or delete anything on `/proj/cmip6`. Data-touching
-  scripts default to dry run. Do not scan the full store; use the sample
-  catalog (`scripts/make_sample_catalog.py`).
+  scripts default to dry run. One exception (Brett, 2026-12-11): the ERA5T
+  expiry step (`docs/era5t-plan.md`, "Expiry") deletes files under
+  `/proj/cmip6/data/era5t` once they are out of the window and final ERA5
+  for the period is on the store; nothing else. Do not scan the full store;
+  use the sample catalog (`scripts/make_sample_catalog.py`).
 - On HPC, give anything likely to take more than a few seconds (builds,
   checks that open files, scans) as a Slurm job (`sbatch`, arrays for
   independent pieces), not a command for the login node.

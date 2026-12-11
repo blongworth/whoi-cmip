@@ -7,9 +7,15 @@ have a ``cds`` block, one variable per request, one request per store file:
   ``time``;
 - year files of monthly means (``{year}``): the months of that year that
   are final. The current year's file grows each month, so it is re-fetched
-  and replaced (``present_incomplete``).
+  and replaced (``present_incomplete``);
+- month files of monthly means (``{date:%Y-%m}``, ERA5T): one month each.
 
-Only final data is planned: a period is planned once it is
+Rolling products (``source.window: rolling``, ERA5T; docs/era5t-plan.md)
+plan from the day after the newest final month to ``latency_days`` ago,
+accept the expvers in ``accept_expver``, and are expired (``expired``,
+scripts/expire_rolling.py) once the final product holds the period.
+
+Final products (ERA5) plan only final data: a period is planned once it is
 ``final_lag_months`` old (``final_through``), and every downloaded time step
 must carry the source's ``expver`` (``0001``, final ERA5; ERA5T is
 ``0005``). Present files can be audited for ERA5T (``check_expver``):
@@ -46,7 +52,17 @@ STATUSES = (
     "present_unreadable",
 )
 # Statuses that plan a fetch, and whether the fetch replaces a store file.
-PLANNED = {"missing": False, "present_incomplete": True, "present_preliminary": True}
+# "refresh" (rolling products, plan_product.py --refresh): a present file
+# re-fetched to compare (compare_refresh.py); only a differing one is replaced.
+PLANNED = {
+    "missing": False,
+    "present_incomplete": True,
+    "present_preliminary": True,
+    "refresh": True,
+}
+# Monthly means are published around the 6th of the next month: a month file
+# whose month ended less than this before the window end is at the edge.
+MONTHLY_EDGE_DAYS = 10
 
 EXPECTED_SCHEMA = {
     "rel_path": pl.String,
@@ -99,6 +115,31 @@ def default_window(today: date, lag_months: int, months: int = 12) -> tuple[date
     return add_months(end, -(months - 1)), end
 
 
+def rolling_window(
+    today: date, lag_months: int, latency_days: int
+) -> tuple[date, date]:
+    """ERA5T: the day after the newest final month to ``latency_days`` ago
+    (2026-12-11, lag 3, latency 6 -> 2026-10-01..2026-12-05)."""
+    start = final_through(today, lag_months) + timedelta(days=1)
+    return start, today - timedelta(days=latency_days)
+
+
+def window_for(m: ProductManifest, today: date) -> tuple[date, date]:
+    """The default plan window of a cds product."""
+    src = m.source
+    if src.window == "rolling":
+        return rolling_window(today, src.final_lag_months, src.latency_days)
+    return default_window(today, src.final_lag_months)
+
+
+def edge_from(m: ProductManifest, end: date) -> date | None:
+    """First day of the latency edge of a rolling window ending ``end``
+    (None for final products: nothing is at an edge)."""
+    if m.source.window != "rolling":
+        return None
+    return end - timedelta(days=max(m.source.edge_days - 1, 0))
+
+
 # --- expected files ------------------------------------------------------------
 
 
@@ -149,6 +190,29 @@ def expected(m: ProductManifest, start: date, end: date) -> pl.DataFrame:
             "level": g.level,
             "cds_dataset": g.cds.dataset,
         }
+        if g.cds_monthly:
+            d = date(lo.year, lo.month, 1)
+            if d < lo:  # a month starting before the window is not planned
+                d = add_months(d, 1)
+            while month_end(d.year, d.month) <= end:
+                for var in g.cds_variables:
+                    t = f"{d.year:04d}-{d.month:02d}-01T00:00:00"
+                    rows.append(
+                        base
+                        | {
+                            "rel_path": _local(m, g, var, {"date": d}),
+                            "variable_id": var,
+                            "period": f"{d.year:04d}-{d.month:02d}",
+                            "request": json.dumps(
+                                _request(g, var, d.year, [d.month], None)
+                            ),
+                            "n_steps": 1,
+                            "time_first": t,
+                            "time_last": t,
+                        }
+                    )
+                d = add_months(d, 1)
+            continue
         if g.cds_daily:
             times = sorted(g.cds.request["time"])
             d = lo
@@ -200,6 +264,11 @@ def expected(m: ProductManifest, start: date, end: date) -> pl.DataFrame:
 # --- store -------------------------------------------------------------------
 
 
+def expver_ok(ev: list[str], accepted: list[str]) -> bool:
+    """Every step has the same expver, and it is an accepted one."""
+    return len(set(ev)) == 1 and ev[0] in accepted
+
+
 def read_expver(path: str | os.PathLike) -> tuple[int | None, list[str] | None]:
     """(time steps, expver per step) of a file; expver None if the file has
     none (old-CDS files). Raises on unreadable files."""
@@ -249,11 +318,11 @@ def status(
 ) -> pl.DataFrame:
     """Store status of each expected file. ``missing``; ``present_ok``;
     ``present_incomplete`` (a year file with fewer months than now final);
-    ``present_preliminary`` (``check_expver``: some step is not the
-    source's expver, i.e. ERA5T); ``present_unreadable`` (report only: the
-    repair path handles damaged files)."""
+    ``present_preliminary`` (``check_expver``: the steps do not share one
+    accepted expver, e.g. ERA5T in ERA5); ``present_unreadable`` (report
+    only: the repair path handles damaged files)."""
     store = Path(store_root)
-    want = m.source.expver
+    want = m.source.accepted_expvers
     groups = {g.remote_dir: g for g in m.groups if g.cds is not None}
     rows = []
     for r in exp.to_dicts():
@@ -278,9 +347,9 @@ def status(
             r["local_n_time"] = n
             if ev is not None:
                 r["local_expver"] = ",".join(sorted(set(ev)))
-            if check_expver and ev is not None and set(ev) != {want}:
+            if check_expver and ev is not None and not expver_ok(ev, want):
                 r["status"] = "present_preliminary"
-                r["detail"] = f"expver {r['local_expver']}, want {want}"
+                r["detail"] = f"expver {r['local_expver']}, want {'/'.join(want)}"
             elif yearly and n is not None and n < r["n_steps"]:
                 r["status"] = "present_incomplete"
                 r["detail"] = f"{n} months, {r['n_steps']} final"
@@ -301,7 +370,7 @@ def _references(st: pl.DataFrame, m: ProductManifest, store: Path) -> pl.DataFra
     refs = []
     for r in st.iter_rows(named=True):
         key = (r["group"], r["variable_id"])
-        if r["status"] in ("present_incomplete", "present_preliminary"):
+        if r["status"] in ("present_incomplete", "present_preliminary", "refresh"):
             refs.append(r["local_path"])
             continue
         if key not in newest:
@@ -310,8 +379,25 @@ def _references(st: pl.DataFrame, m: ProductManifest, store: Path) -> pl.DataFra
     return st.with_columns(reference_path=pl.Series(refs, dtype=pl.String))
 
 
-def fetch_items(st: pl.DataFrame, m: ProductManifest) -> list[FetchItem]:
+def _at_edge(r: dict, edge: date | None) -> bool:
+    if edge is None:
+        return False
+    p = r["period"]
+    if len(p) == 10:  # a day
+        return date.fromisoformat(p) >= edge
+    if len(p) == 7:  # a month
+        y, mo = int(p[:4]), int(p[5:])
+        return month_end(y, mo) >= edge - timedelta(days=MONTHLY_EDGE_DAYS)
+    return False
+
+
+def fetch_items(
+    st: pl.DataFrame, m: ProductManifest, edge: date | None = None
+) -> list[FetchItem]:
+    """Fetch items of the planned rows. ``edge`` (``edge_from``): files from
+    that day on are ``edge`` items (rolling products)."""
     todo = st.filter(pl.col("status").is_in(list(PLANNED)))
+    accept = m.source.accept_expver or None
     return [
         FetchItem(
             rel_path=r["rel_path"],
@@ -322,6 +408,8 @@ def fetch_items(st: pl.DataFrame, m: ProductManifest) -> list[FetchItem]:
             time_first=r["time_first"],
             time_last=r["time_last"],
             expver=m.source.expver,
+            accept_expver=accept,
+            edge=r["status"] == "missing" and _at_edge(r, edge),
             reference_path=r["reference_path"],
             replaces=PLANNED[r["status"]],
             reason=r["status"],
@@ -553,10 +641,11 @@ def check_fetched(path: str | os.PathLike, item: FetchItem) -> str | None:
     except NC_ERRORS as exc:
         return f"expver: {type(exc).__name__}: {exc}"
     if item.expver is not None:
+        accepted = item.accept_expver or [item.expver]
         if ev is None:
             return "no expver variable"
-        if set(ev) != {item.expver}:
-            return f"expver {sorted(set(ev))}, expected {item.expver}"
+        if not expver_ok(ev, accepted):
+            return f"expver {sorted(set(ev))}, expected one of {accepted}"
     ref = item.reference_path
     if not ref or not os.path.exists(ref):
         return None
@@ -580,7 +669,16 @@ def check_fetched(path: str | os.PathLike, item: FetchItem) -> str | None:
             ):
                 if a != b:
                     return f"{what} {a!r} differs from reference {b!r} ({ref})"
-            if item.replaces and "expver" in old.variables and to and tn:
+            # a rolling product's replacement is a republished ERA5T file:
+            # its values are expected to differ
+            final_rewrite = item.accept_expver is None
+            if (
+                item.replaces
+                and final_rewrite
+                and "expver" in old.variables
+                and to
+                and tn
+            ):
                 return _same_final_steps(new, old, var, ov, tn, to, item.expver, np)
     except NC_ERRORS as exc:
         return f"reference compare: {type(exc).__name__}: {exc}"
@@ -663,3 +761,220 @@ def summary(st: pl.DataFrame) -> pl.DataFrame:
         )
         .sort("group", "status")
     )
+
+
+# --- rolling products: expiry ----------------------------------------------------
+# A rolling product's file (ERA5T) is deleted once it is before the window and
+# the final product (ERA5) holds its whole period as final data. Nothing here
+# deletes: scripts/expire_rolling.py does, after re-checking each file.
+
+EXPIRY_SCHEMA = {
+    "path": pl.String,
+    "rel_path": pl.String,
+    "group": pl.String,
+    "variable_id": pl.String,
+    "period": pl.String,
+    "size": pl.Int64,
+    "final_path": pl.String,
+    "status": pl.String,  # expire / keep_in_window / keep_no_final / unknown_file
+    "detail": pl.String,
+}
+
+
+def rolling_files(m: ProductManifest, store_root: str | os.PathLike) -> list[dict]:
+    """Files of a rolling product's cds groups on the store: one listing per
+    (group, variable) directory; names that match no group are
+    ``unknown_file`` (never expired)."""
+    from whoi_cmip.catalog.reanalysis import group_regex
+
+    store = Path(store_root)
+    root = store / m.store_prefix
+    out = []
+    for g in m.groups:
+        if g.cds is None:
+            continue
+        rx = group_regex(g)
+        for var in g.variables:
+            probe = _local(m, g, var, {"date": date(2000, 1, 1)})
+            d = store / Path(probe).parent
+            try:
+                names = sorted(os.listdir(d))
+            except FileNotFoundError:
+                continue
+            for name in names:
+                p = d / name
+                rel = p.relative_to(root).as_posix()
+                hit = rx.fullmatch(rel)
+                ok = hit is not None and hit["variable"] == var and not p.is_symlink()
+                out.append(
+                    {
+                        "path": str(p),
+                        "rel_path": p.relative_to(store).as_posix(),
+                        "group": g.remote_dir,
+                        "variable_id": var,
+                        "period": hit["date"] if ok else None,
+                        "size": p.lstat().st_size,
+                        "known": ok and p.is_file(),
+                    }
+                )
+    return out
+
+
+def _final_steps(path: Path) -> list[tuple[str, str | None]]:
+    """(ISO time, expver) per step of a final-product file."""
+    import netCDF4
+
+    from whoi_cmip.ncinfo import time_var
+
+    with netCDF4.Dataset(path, mode="r") as ds:
+        tn = time_var(ds)
+        if tn is None:
+            return []
+        steps = _steps(ds, tn)
+        ev: list = [None] * len(steps)
+        if "expver" in ds.variables and ds.variables["expver"].dimensions == (tn,):
+            v = ds.variables["expver"][...]
+            ev = [str(x) for x in (v.tolist() if hasattr(v, "tolist") else [v])]
+    return list(zip(steps, ev))
+
+
+def final_holds(
+    m_final: ProductManifest,
+    store_root: str | os.PathLike,
+    group: str,
+    variable: str,
+    period: str,
+) -> tuple[bool, str | None, str]:
+    """(held, final file, why): whether the final product holds the whole
+    period (a day ``YYYY-MM-DD`` or a month ``YYYY-MM``) of ``variable`` in
+    the group with the same ``remote_dir``, every step with its expver.
+    Unreadable or missing files are not held."""
+    store = Path(store_root)
+    want = m_final.source.expver
+    g = next(
+        (x for x in m_final.groups if x.remote_dir == group and x.cds is not None),
+        None,
+    )
+    if g is None or variable not in g.variables:
+        return False, None, f"no final group {group} with {variable}"
+    y = int(period[:4])
+    if g.dated:
+        if len(period) != 10 or not g.cds_daily:
+            return False, None, f"final group {group} is daily, period {period}"
+        rel = _local(m_final, g, variable, {"date": date.fromisoformat(period)})
+        need = len(g.cds.request["time"])
+    elif g.yearly:
+        rel = _local(m_final, g, variable, {"year": y})
+        need = 1
+    else:
+        return False, None, f"final group {group}: no date or year files"
+    path = store / rel
+    if not path.is_file():
+        return False, str(path), "final file missing"
+    try:
+        steps = _final_steps(path)
+    except (OSError, RuntimeError, ValueError, KeyError, IndexError) as exc:
+        return False, str(path), f"final file unreadable: {type(exc).__name__}"
+    mine = [ev for t, ev in steps if t.startswith(period)]
+    if len(mine) < need:
+        return False, str(path), f"final file has {len(mine)} steps of {period}"
+    if any(ev != want for ev in mine):
+        return False, str(path), f"final file {period} not all expver {want}"
+    return True, str(path), "final"
+
+
+def expired(
+    m: ProductManifest,
+    m_final: ProductManifest,
+    store_root: str | os.PathLike,
+    today: date,
+) -> pl.DataFrame:
+    """Every file of rolling product ``m`` with an expiry status: ``expire``
+    (before the window, and ``final_holds``), ``keep_in_window``,
+    ``keep_no_final`` (before the window, final not there yet) or
+    ``unknown_file`` (matches no group: never expired)."""
+    if m.source is None or m.source.window != "rolling":
+        raise ValueError(f"{m.product}: not a rolling product")
+    if m_final.source is None or m_final.source.window != "final":
+        raise ValueError(f"{m_final.product}: not a final product")
+    start, _ = window_for(m, today)
+    rows = []
+    for f in rolling_files(m, store_root):
+        known = f.pop("known")
+        r = f | {"final_path": None, "status": None, "detail": None}
+        if not known:
+            r["status"], r["detail"] = "unknown_file", "matches no group"
+        elif _period_end(r["period"]) >= start:
+            r["status"] = "keep_in_window"
+        else:
+            held, fp, why = final_holds(
+                m_final, store_root, r["group"], r["variable_id"], r["period"]
+            )
+            r["final_path"], r["detail"] = fp, why
+            r["status"] = "expire" if held else "keep_no_final"
+        rows.append(r)
+    return pl.DataFrame(rows, schema=EXPIRY_SCHEMA)
+
+
+def _period_end(period: str) -> date:
+    if len(period) == 7:
+        return month_end(int(period[:4]), int(period[5:]))
+    return date.fromisoformat(period)
+
+
+# --- rolling products: refresh -----------------------------------------------
+# ERA5T can be republished with no flag. A weekly refresh re-fetches every
+# month file in the window and one day per variable, and compares values.
+
+
+def refresh_rows(st: pl.DataFrame, today: date) -> pl.DataFrame:
+    """Mark the present files a refresh re-fetches: every month file, and
+    for each daily (group, variable) one present day, rotating weekly."""
+    week = today.toordinal() // 7
+    pick: set[str] = set()
+    ok = st.filter(pl.col("status") == "present_ok")
+    for i, ((_, _), sub) in enumerate(
+        ok.sort("period").group_by("group", "variable_id", maintain_order=True)
+    ):
+        periods = sub["period"].to_list()
+        if periods and len(periods[0]) == 7:
+            pick.update(sub["rel_path"].to_list())
+        elif periods:
+            pick.add(sub["rel_path"][(week + i) % len(periods)])
+    return st.with_columns(
+        status=pl.when(pl.col("rel_path").is_in(sorted(pick)))
+        .then(pl.lit("refresh"))
+        .otherwise(pl.col("status"))
+    )
+
+
+def same_data(a: str | os.PathLike, b: str | os.PathLike) -> str | None:
+    """None if two files hold the same steps, expver and values of their
+    one data variable, else what differs."""
+    import netCDF4
+    import numpy as np
+
+    from whoi_cmip.ncinfo import time_var
+
+    with netCDF4.Dataset(a, "r") as x, netCDF4.Dataset(b, "r") as y:
+        tx, ty = time_var(x), time_var(y)
+        if _steps(x, tx) != _steps(y, ty):
+            return "time steps differ"
+        ex = read_expver(a)[1]
+        ey = read_expver(b)[1]
+        if ex != ey:
+            return f"expver {sorted(set(ex or []))} vs {sorted(set(ey or []))}"
+        skip = {tx, "expver", "number", "latitude", "longitude", "pressure_level"}
+        names = sorted(set(x.variables) - skip)
+        if names != sorted(set(y.variables) - skip):
+            return "variables differ"
+        for n in names:
+            va, vb = x.variables[n][...], y.variables[n][...]
+            if va.shape != vb.shape:
+                return f"{n}: shape differs"
+            if (
+                not np.ma.allequal(va, vb)
+                or (np.ma.getmaskarray(va) != np.ma.getmaskarray(vb)).any()
+            ):
+                return f"{n}: values differ"
+    return None

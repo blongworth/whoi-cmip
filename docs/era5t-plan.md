@@ -1,0 +1,312 @@
+# ERA5T plan: rolling archive of the last 3 months
+
+Working plan for an agent (or person) on hydra. Status: 2026-12-11, T1 done. Read
+`CLAUDE.md` first; its rules win over anything here. Background:
+`docs/era5-plan.md` (ERA5, final data), `docs/audit-runbook.md` "Updating
+ERA5", `docs/audit-findings.md` ERA5 "ERA5T on the store",
+`docs/era5-variables.md`. Open items: `docs/todo.md`.
+
+ERA5 on the store (`era5/reanalysis`, catalog `whoi_era5`) is final ERA5 only
+and runs about 3 months behind real time. This plan adds a separate rolling
+collection, `era5t`, with the preliminary ERA5T data for the months ERA5 does
+not hold yet. Each file is deleted once it is out of the window and final ERA5
+for the same period is on the store.
+
+Phases run in order: T1 code, T2 pilot, T3 fill, T4 daily by hand, T5
+automate, T6 site. Each has a gate; don't start the next until it passes.
+Record each result (date, job id, counts, problems) in
+`docs/audit-findings.md` under ERA5, and tick `docs/todo.md`.
+
+## Decisions (Brett, 2026-12-11)
+
+- Go ahead. Not waiting on the PI question (`era5-plan.md` 4a); the PI
+  message tells them `era5t` is coming.
+- Store location `/proj/cmip6/data/era5t`.
+- Expiry **deletes directly**, no quarantine (the data is superseded by
+  final ERA5 already on the store). This is the one exception to "never
+  delete on `/proj/cmip6`", and only for the expiry step below.
+- Republication check: a weekly sampled refresh.
+- Jobs run under Brett's account (his `~/.cdsapirc` and `scrontab`) for
+  now; a service account later (`scripts/setup_schedule.py` makes the move
+  one command on each account).
+
+## Rules for the agent
+
+- **STOP** points (marked below) need the maintainer: approving a move
+  manifest, any `apply_moves.py --execute`, `promote_catalog.py --execute`,
+  the first `expire_rolling.py --execute`, `setup_schedule.py --install` or
+  `--remove`, creating the store dir, editing `~/.cdsapirc`.
+- Separation from ERA5:
+  - `era5t` never writes under `era5/reanalysis`, and the ERA5 job never
+    reads or writes `data/era5t`.
+  - Each has its own product manifest, run dirs, staging, catalog and job
+    script.
+  - The only link is read-only: expiry checks that the final file is in
+    `era5/reanalysis`.
+- Nothing on `/proj/cmip6` is moved, renamed or deleted except by
+  `expire_rolling.py --execute` under `data/era5t`, with the safeguards in
+  "Expiry".
+- Anything longer than a few seconds runs as a Slurm job. Dry runs first.
+- Never print, copy or log the CDS key.
+- If a result differs from the "Expect" line, stop and report.
+- The `era5t` branch is built on `merra2` (both change `manifest.py`,
+  `plan_product.py`, `download.py`). Merge `merra2` to `main` first, then
+  `era5t`. T2 on needs both merged and pulled on hydra.
+
+## Facts
+
+| | |
+|---|---|
+| Store tree | `/proj/cmip6/data/era5t` (`store_dir: era5t`), same subtree layout as ERA5 |
+| Product manifest | `manifests/products/era5t.yaml` (new) |
+| Catalog | `whoi_era5t` (new entry in `manifests/catalogs.yaml`) |
+| Run dirs | `/proj/cmip6/updates/era5t/<stamp>/` |
+| Staging | `/proj/cmip6/tmp/staging/era5t/<stamp>/` |
+| Expiry | deletes directly; log `<run dir>/expire.jsonl` |
+| Jobs | `slurm/update_era5t.sbatch` (new): daily, and weekly refresh |
+| Schedule | `manifests/schedule.yaml` + `scripts/setup_schedule.py` (new) |
+| CDS datasets | the four already licensed for ERA5; same account and `~/.cdsapirc` |
+| HDF5 | `export HDF5_USE_FILE_LOCKING=FALSE` |
+
+## What is kept
+
+The ERA5 groups that are updated (the ones with a `cds` block in
+`manifests/products/era5.yaml`):
+
+| Group | Variables | File | Per |
+|---|---|---|---|
+| `single-levels/1hr` | 32 (the 33 in `era5.yaml` minus frozen `geopotential`) | `{date:%Y-%m-%d}_{variable}.nc`, 24 hours | variable, day |
+| `single-levels/monthly-means` | 39 | `{date:%Y-%m}_{variable}.nc` | variable, month |
+| `pressure-levels/monthly-means` | 5, 37 levels | `{date:%Y-%m}_{variable}.nc` | variable, month |
+
+Monthly means are one file per month, not ERA5's year files: files don't
+grow, nothing needs replacing, and expiry works a month at a time.
+
+Not kept: hourly pressure levels, 6-hourly, 1 deg, daily latent heat flux
+(frozen or proposed for deletion in ERA5). A test checks that the `era5t`
+variables are the ERA5 updated variables.
+
+## Window
+
+- **Start:** the day after ERA5's newest final month,
+  `final_through(today, 3) + 1 day`. On 2026-12-11 that is 2026-10-01.
+- **End:** today minus `latency_days` (6; ERA5T is about 5 days behind).
+- So the window is the current month and the two before it: exactly what
+  `era5` does not hold yet.
+- **Monthly means:** the months in the window that have ended and are
+  published (around the 6th of the next month).
+- **expver:** ERA5T is `0005`. A day or month the CDS already serves as
+  `0001` (final came early) is accepted and recorded, so the window has no
+  gap. Any other value, or a mix within one day file, is `content_bad`.
+
+## Space and traffic
+
+Measured 2026-12-11 from store neighbors (the 32 1hr files for 2026-06-15,
+the 2026 monthly-means year files). Allow about ±15% for the season.
+
+| | |
+|---|---|
+| 1hr | 828 MB per day, all 32 variables (6-49 MB each; the 11 wave variables ~7 MB, 0.5 deg) |
+| Monthly means | ~44 MB/month single levels, ~250 MB/month pressure levels; ≤1 GB held |
+| Days held | 58 (early in a month) to ~94 (around the 8th, before the oldest month expires) |
+| **On disk** | **~50-80 GB, peak ~80 GB** (no quarantine), plus ≤1 GB/day of staging |
+| CDS traffic | initial fill ~60 GB; then ~25 GB/month plus ~1 GB/week for the refresh |
+| CDS requests | ~32 a day (~1 min each, ~10 min with 4 workers); ~44 monthly-means a month |
+
+## Expiry
+
+A file leaves `era5t` only when **both** of these hold:
+1. Its period is before the window start.
+2. The matching file in `era5/reanalysis` is `present_ok` with every step
+   `expver` `0001` (`cds.status(..., check_expver=True)` on the ERA5
+   manifest). For a monthly mean, the ERA5 year file must hold that month as
+   final.
+
+Until then the ERA5T file stays. It covers the days after a month turns over
+and before the ERA5 monthly run on the 8th has installed the final data.
+
+Safeguards in `expire_rolling.py`:
+- Deletes only paths that resolve under `/proj/cmip6/data/era5t` and match an
+  `era5t` group pattern. Refuses anything else, including symlinks.
+- Refuses a product whose source is not `window: rolling`, so it can never
+  run against `era5`.
+- Re-checks both conditions for each file just before deleting it. If the
+  ERA5 file is missing, unreadable or not all `0001`, the ERA5T file is kept
+  and reported.
+- If the ERA5 check fails as a whole (mount problem, manifest error), it
+  deletes nothing.
+- Dry run by default; `--execute` deletes.
+- Each deletion is logged to `expire.jsonl` (path, size, period, and the ERA5
+  file that justified it) and summarised in `report.md`.
+- Per-run cap (40 days × 32 variables plus the monthly means). Above it, the
+  script stops and reports instead of deleting.
+
+## Republication
+
+The CDS can reissue ERA5T without a flag (it did in January 2025). Weekly
+refresh run (`MODE=refresh`):
+- Re-fetch every monthly-means file in the window (cheap).
+- Re-fetch a sample of 1hr files: one day per variable, rotating through the
+  window.
+- Compare values with the store files and report any difference.
+- A difference triggers a full re-fetch of the affected range. It goes
+  through the reviewed replace path (`plan_moves.py replace`, **STOP**).
+
+Brett also checks the Copernicus ERA5 known-issues page once a month.
+
+## Phase T1: code (done 2026-12-11)
+
+Built on branch `era5t` (rebased on `merra2`, which changes the same files;
+merge `merra2` first). Offline only, no store access. ERA5 is unchanged:
+`window: final` is the default and its tests pass as before.
+
+| Piece | What it does |
+|---|---|
+| `manifest.py` `Source` | `window: final \| rolling`, `latency_days` (6), `edge_days` (3), `accept_expver`; `ProductGroup` allows cds month files (`{date:%Y-%m}`); `FetchItem.accept_expver`, `FetchItem.edge`; `ScheduleManifest` |
+| `cds.py` | `rolling_window`, `window_for`, `edge_from`; month files in `expected()`; `expver_ok` (one accepted expver per file) in `status()` and `check_fetched()`; `rolling_files`, `final_holds`, `expired`; `refresh_rows`, `same_data` |
+| `plan_product.py` | rolling default window, no final-month refusal for rolling; `--refresh`; edge items in the fetch manifest |
+| `download.py`, `moves.py` | a failed edge item is `not_yet_available` (its `.bad` dropped); install marks it `deferred`, which does not block auto-approval |
+| `scripts/expire_rolling.py` | expiry with the safeguards above; dry run unless `--execute` (needs `--log`); `--max-files` cap |
+| `scripts/compare_refresh.py` | compares re-fetched files with the store; `--differs-out` fetch manifest for `plan_moves.py replace` |
+| `manifests/products/era5t.yaml` | the groups in "What is kept" (variable lists copied from `era5.yaml`; a test keeps them equal); citation wording CONFIRM (Brett) |
+| `manifests/catalogs.yaml` | `era5t` entry, `enabled: false` until T3 |
+| `slurm/update_era5t.sbatch` | plan, download, install additions, replace plan (refresh: only differing files), expire, catalog, freshness check, `report.md`. `MODE=daily\|refresh`, `EXPIRE=dry\|execute` (default dry) |
+| `manifests/schedule.yaml`, `scripts/setup_schedule.py` | scheduled jobs; dry run, `--install`, `--remove`, `--only`; preflight as above |
+| `tests/test_era5t.py` | window dates, month files, expver, edge, expiry (CLI dry/execute/re-check/cap/refusals), refresh, plan CLI, schedule |
+
+The job promotes `whoi_era5t` with `--allow-drop` (the window moves) and only
+once a live copy exists: the first promotion is by hand (T3). A run fails
+(exit 1, mail) on download errors, a refresh difference, a re-check that kept
+a file, a refused cap, a catalog failure, or no new hourly day for 9 days
+(`report.md`: **STALE**).
+
+Schedule notes:
+- Entries are `#SCRON -t 00:05:00` wrapper jobs that run the `sbatch` line
+  with `PATH` set to the directories of `uv` and `sbatch`.
+- `scrontab` options (partition, account) can be added under
+  `scron_options` in `schedule.yaml` if hydra needs them.
+
+## Phase T2: pilot
+
+Shell setup:
+
+```bash
+cd <repo>; git pull; uv sync --frozen; mkdir -p logs
+export HDF5_USE_FILE_LOCKING=FALSE
+P=manifests/products/era5t.yaml; STORE=/proj/cmip6/data
+STAMP=<yyyy-mm-dd>_<step>
+R=/proj/cmip6/updates/era5t/$STAMP; S=/proj/cmip6/tmp/staging/era5t/$STAMP
+mkdir -p $R
+```
+
+**STOP**: Brett creates `/proj/cmip6/data/era5t` and sets its group and
+permissions.
+
+Plan one day and one monthly mean (no network, seconds):
+
+```bash
+uv run scripts/plan_product.py --product $P --store-root $STORE \
+    --out $R/plan --fetch-out $R/fetch.yaml \
+    --group single-levels/1hr --variable 2m_temperature \
+    --window <a day in the window> <same day>
+uv run scripts/plan_product.py --product $P --store-root $STORE \
+    --out $R/plan-mon --fetch-out $R/fetch-mon.yaml \
+    --group single-levels/monthly-means --variable 2m_temperature \
+    --window <first of last month> <last of last month>
+```
+
+Expect 1 `missing` file each. Download (login node is fine for 2 files):
+
+```bash
+uv run scripts/download_product.py --fetch $R/fetch.yaml --staging-root $S \
+    --log $R/download.parquet --execute
+uv run scripts/download_product.py --fetch $R/fetch-mon.yaml --staging-root $S \
+    --log $R/download-mon.parquet --execute
+```
+
+Expect `downloaded`. With `ncdump -h`, compare each against its ERA5
+neighbor: same variable name, units, grid and `valid_time`, and `expver`
+`0005`. Then plan the installs (`plan_moves.py install`) and **STOP**:
+Brett approves and applies.
+
+Gate: both files installed under `data/era5t`; headers recorded.
+
+## Phase T3: fill the window
+
+```bash
+sbatch --export=ALL,STAMP=<stamp> slurm/update_era5t.sbatch
+```
+
+About 32 × ~70 day files plus the monthly means, ~60 GB. Expect every status
+`downloaded` or `not_yet_available` (only at the newest edge). The additions
+stay unapproved (`auto_install: none`). **STOP**: Brett approves and applies
+`moves-add.yaml`.
+
+Then build and check `whoi_era5t` (the job does it once files are
+installed; or by hand as in `era5-plan.md` 1c with `--product era5t`).
+**STOP**: Brett sets `enabled: true` in `catalogs.yaml` and runs
+`promote_catalog.py --execute`.
+
+Gate: `plan_product.py` shows no `missing` in the window except the newest
+edge; catalog checks pass.
+
+## Phase T4: daily by hand (about 2 weeks)
+
+Submit the job by hand each day. Include one month turnover and the ERA5
+monthly run on the 8th. Expiry runs as a dry run. Read its list:
+- it must hold only files ERA5 has as final;
+- nothing from inside the window;
+- nothing under any other tree.
+
+**STOP**: the first time, Brett runs it by hand:
+
+```bash
+uv run scripts/expire_rolling.py --product $P --final manifests/products/era5.yaml \
+    --store-root $STORE --out $R/expire --log $R/expire.jsonl --execute
+```
+
+Run `sbatch --export=ALL,MODE=refresh slurm/update_era5t.sbatch` once and
+check `refresh.md` in its run dir.
+
+Gate: no gaps in the window, catalog checks pass every day, and the expiry
+list was right.
+
+## Phase T5: automate
+
+1. Set `auto_install: additions` in `era5t.yaml` (commit). Expiry deletes
+   from now on: the scheduled entries pass `EXPIRE=execute`
+   (`manifests/schedule.yaml`).
+2. On Brett's account, from the main checkout (not a worktree), run the dry
+   run:
+
+   ```bash
+   uv run scripts/setup_schedule.py --only era5t-daily --only era5t-weekly-refresh
+   ```
+
+   Read the preflight and the block. **STOP**: Brett runs the same command
+   with `--install`.
+3. Every run writes `report.md`. Flag a run with failures, a deletion over
+   the cap, a refresh that found differences, or no new day for more than
+   3 days.
+
+Gate: a week of unattended runs with clean reports.
+
+## Phase T6: site
+
+1. Add `--catalog $L/whoi_era5t.csv` to the summary step
+   (`CLAUDE.md` Commands, the nightly build).
+2. Dataset pages for `era5t` show a "preliminary, rolling 3 months" banner,
+   taken from the caveats.
+3. In `docs/era5-variables.md`, move the `era5t` bullet from "Proposed" to
+   "Current".
+
+## Later: service account
+
+On the new account:
+1. Set up the CDS account, accept the four licences, write `~/.cdsapirc`
+   (`chmod 600`).
+2. Run `scripts/setup_schedule.py` (dry run, then `--install`).
+3. On Brett's account, run `scripts/setup_schedule.py --remove`.
+4. Check the next `report.md`.
+
+The ERA5 monthly job (`era5-monthly`, once enabled) moves the same way.

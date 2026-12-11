@@ -70,6 +70,23 @@ products:
           specific_humidity, temperature); 6hr soil water layer 4 lacks
           1998-11.
 
+    # ERA5T rolling archive (docs/era5t-plan.md): separate tree and catalog,
+    # never mixed into era5. Enable after the T3 build passes check_catalog.py.
+    - name: era5t
+      root: /proj/cmip6/data/era5t
+      builder: reanalysis
+      spec: products/era5t.yaml
+      output: whoi_era5t
+      enabled: false
+      description: ECMWF ERA5T preliminary reanalysis, rolling last 3 months (hourly single levels, monthly means)
+      years: last 3 months (rolling)
+      caveats: >-
+          Preliminary data (ERA5T, expver 0005), about 6 days behind real time.
+          Rolling window: each day or month is removed once final ERA5 for it is
+          in the era5 catalog (about 3 months later). ERA5T can differ from final
+          ERA5 and is occasionally republished; cite it as ERA5T. Monthly means
+          are one file per month. Files use valid_time (and pressure_level).
+
     # Tier 1, generic: facets from file headers.
     - name: glorys12v1
       root: /proj/cmip6/data/ocean_reanalysis/glorys12v1

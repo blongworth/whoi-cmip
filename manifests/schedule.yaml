@@ -1,0 +1,30 @@
+# Scheduled jobs (schema: whoi_cmip.manifest.ScheduleManifest). Installed in
+# the running account's scrontab by scripts/setup_schedule.py (dry run by
+# default; --install / --remove). The script owns only its marked block.
+# Runs under Brett's account for now; a service account later
+# (docs/era5t-plan.md, "Later: service account").
+schema_version: 1
+# options of the wrapper job that runs each sbatch line
+scron_options: ["-t 00:05:00"]
+jobs:
+  # ERA5T rolling archive, daily (docs/era5t-plan.md T5): ERA5T is about 5
+  # days behind; expiry deletes files final ERA5 now holds
+  - name: era5t-daily
+    cron: "0 9 * * *"
+    command: sbatch --export=ALL,MODE=daily,EXPIRE=execute slurm/update_era5t.sbatch
+    needs: [cdsapirc]
+    product: manifests/products/era5t.yaml
+  # ERA5T republication check, weekly (Sunday)
+  - name: era5t-weekly-refresh
+    cron: "0 12 * * 0"
+    command: sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
+    needs: [cdsapirc]
+    product: manifests/products/era5t.yaml
+  # ERA5 final, monthly on the 8th (docs/era5-plan.md phase 3): enable after
+  # two clean manual months
+  - name: era5-monthly
+    cron: "0 6 8 * *"
+    command: sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch
+    enabled: false
+    needs: [cdsapirc]
+    product: manifests/products/era5.yaml

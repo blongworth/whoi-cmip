@@ -549,6 +549,48 @@ Globus ls, which gives exact sizes and mtimes (no HEAD), and writes
 rollout level G-E1 (its files are not in the CDS layout of the `era5`
 tree).
 
+**Products from NASA Earthdata (MERRA-2)**: `source: {kind: cmr_opendap}`,
+and each group has an `opendap` block naming a CMR collection
+(`manifests/products/merra2.yaml`). `plan_product.py` lists the granules in
+NASA CMR (public, no login) and plans one file per variable and month: an
+Earthdata Cloud OPeNDAP subset of that variable and its coordinates, stored as
+`reanalysis/merra2/<collection>/<VAR>/MERRA2.<spec>.<VAR>.<YYYYMM>.nc`.
+The upstream stream number (`MERRA2_100` ... `MERRA2_401`) is not in the
+local name; the fetch manifest keeps the granule. Two granules for one month
+stop the plan. There is no `--offline`.
+
+Once per account, by Brett (the login never goes in the repo, logs or chat):
+create an Earthdata Login account, authorize the "NASA GESDISC DATA ARCHIVE"
+application in its profile, then on HPC put
+`machine urs.earthdata.nasa.gov login <user> password <password>` in
+`~/.netrc` with `chmod 600 ~/.netrc`. `download_product.py --execute` refuses
+subset items without that entry. Check from the login node and a compute node:
+`curl -sI https://opendap.earthdata.nasa.gov/ | head -1`.
+
+```bash
+D=$(date +%F); R=runs/${D}_merra2; F=manifests/fetch/${D}-merra2.yaml
+STORE=/proj/cmip6/data; STAGING=/proj/cmip6/tmp/staging
+# L1: one variable, two years (24 small files). Check units (they are CMR's
+# metadata until a file confirms them), attributes, and the flux sign.
+uv run scripts/plan_product.py --product manifests/products/merra2.yaml \
+    --group M2TMNXSLV.5.12.4 --variable SLP --years 1980 1981 \
+    --store-root $STORE --out $R/plan-l1 --fetch-out $F
+uv run scripts/download_product.py --fetch $F --staging-root $STAGING --log $R/download-l1.parquet
+uv run scripts/download_product.py --fetch $F --staging-root $STAGING --log $R/download-l1.parquet --execute
+# then the full plan (no filters; ~5,600 files, ~60 GB at most) and the
+# download as a Slurm job, install and confirm as above. A later plan lists
+# only the months not yet in the store (monthly updates).
+```
+
+- Subsets have no size or checksum upstream. A file is accepted if it opens
+  as NetCDF, holds the variable with the expected units, and its time axis is
+  inside its month. A partial file is fetched again, not resumed.
+- Files get the CMR granule revision date as their mtime; a later plan
+  reports `present_differs` if CMR revises a granule (report only).
+- First install: uncomment the `merra2` entry in `manifests/catalogs.yaml`,
+  then build and check the catalog as for any product. Site edits at that
+  point are listed in `docs/todo.md` (MERRA-2).
+
 ## Updating ERA5
 
 Decision (2026-11-18): ERA5 is updated monthly from the Copernicus Climate

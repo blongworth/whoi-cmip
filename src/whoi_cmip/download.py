@@ -175,10 +175,13 @@ def _verify(
     size = path.stat().st_size
     if a.size_bytes is not None and size != a.size_bytes:
         return False, "size_mismatch", "", f"size {size} != {a.size_bytes}"
-    # no size or checksum known: repair subsets (content_check) and CDS
-    # requests are verified by the content check alone
+    # no size or checksum known: repair subsets (content_check), CDS
+    # requests and OPeNDAP subsets (subset) are verified by the content
+    # check alone
     content_only = check is not None and (
-        getattr(a, "content_check", False) or getattr(a, "request", None) is not None
+        getattr(a, "content_check", False)
+        or getattr(a, "request", None) is not None
+        or getattr(a, "subset", False)
     )
     if a.checksum is None and a.size_bytes is None and not content_only:
         return False, "unverifiable", "", "no checksum and no size"
@@ -302,9 +305,11 @@ def download_one(
     part = dst.with_name(dst.name + ".part")
     res = Result(a.rel_path, str(dst), "error", a.size_bytes)
     is_cds = getattr(a, "request", None) is not None
+    # an OPeNDAP subset is built per request: a partial one is never resumed
+    no_resume = is_cds or getattr(a, "subset", False)
     if (done := _existing(a, dst, execute, check, recheck_bad)) is not None:
         return done
-    start = part.stat().st_size if part.exists() and not is_cds else 0
+    start = part.stat().st_size if part.exists() and not no_resume else 0
     if not execute:
         res.status = "would_resume" if start else "would_download"
         return res
@@ -330,6 +335,8 @@ def download_one(
             if _host(url) in dead:
                 errors.append(f"{_host(url)}: skipped (unreachable earlier)")
                 continue
+            if no_resume:
+                part.unlink(missing_ok=True)
             start = part.stat().st_size if part.exists() else 0
             try:
                 chunks, resumed = opener(url, start)

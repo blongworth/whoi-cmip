@@ -21,6 +21,18 @@ products:
       output: whoi_20crv3
       enabled: true
       description: NOAA/CIRES/DOE 20th Century Reanalysis V3 (WHOI mirror)
+    # MERRA-2 monthly means, same variables as 20crv3 (products/merra2.yaml).
+    # Commented out, not disabled: a disabled entry is listed on the site's
+    # Other holdings page, and nothing is on the store yet. Uncomment with
+    # enabled: true after the first install, a catalog build and a
+    # check_catalog.py pass (docs/audit-runbook.md, "Adding a reanalysis product").
+    # - name: merra2
+    #   root: /proj/cmip6/data/reanalysis/merra2
+    #   builder: reanalysis
+    #   spec: products/merra2.yaml
+    #   output: whoi_merra2
+    #   enabled: true
+    #   description: NASA GMAO MERRA-2 reanalysis, monthly means (subset of variables)
 
     # --- Non-CMIP6 holdings, catalogued in place (docs/audit-findings.md,
     # "Non-CMIP6 holdings"). Catalogued (enabled): era5, glorys12v1, soda3122

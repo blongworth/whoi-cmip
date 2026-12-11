@@ -227,6 +227,22 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   the recommendation is a separate tree (`reanalysis/era5_gdex/`) with its own
   catalog entry, not mixed into `era5`. Decide before the ERA5 backfill (L3)
   whether bulk history comes from GDEX instead of ~44k CDS requests.
+- [ ] **MERRA-2** (2026-12-11; `manifests/products/merra2.yaml`, runbook
+  "Adding a reanalysis product"): monthly means, same variables as 20CRv3
+  (T2M, QV2M, SLP, EFLUX, HFLUX, PRECTOT, PRECTOTCORR, U, V, OMEGA; no 2 m
+  RH in MERRA-2). Code and manifest done, nothing downloaded. Steps:
+  1. Brett: Earthdata Login account, authorize "NASA GESDISC DATA ARCHIVE",
+     `~/.netrc` on HPC (runbook).
+  2. L1 (SLP 1980-1981): confirm units, attributes, flux sign (EFLUX/HFLUX
+     upward positive?) and the real file size; update the manifest comments.
+  3. Full plan, Slurm download (~5,600 files), approved install.
+  4. Uncomment `merra2` in `manifests/catalogs.yaml`, build, `check_catalog.py`,
+     promote. Then the site: product lists in `site/index.qmd` and
+     `site/catalog.qmd` (intro and `product` row), a layout line in
+     `site/about.qmd`, a MERRA-2 section in `site/cite.qmd`, a `caveats` note
+     that 2 m RH is not provided, and the enabled list in `CLAUDE.md`.
+  5. Later: a notebook like `site/notebooks/20crv3.ipynb`; how often to
+     re-plan for new months (same open question as the other products).
 - [ ] **20CRv3 and other HTTPS products**: updating works by hand (raise
   `years`, `plan_product.py`, download, approve, apply), but files changed
   upstream are only reported (`present_differs`), never re-fetched.

@@ -289,7 +289,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
      vocabulary rows have long_name and units only. Site edits done the
      same day (index, catalog intro, `product` row and changelog, about
      layout, cite section, Products card and caveats, `CLAUDE.md`); site
-     build and publish pending.
+     published 2026-12-11 (release 20261211T181946Z, commit b0b5b54).
   5. Later: a notebook like `site/notebooks/20crv3.ipynb`; how often to
      re-plan for new months (same open question as the other products).
 - [ ] **20CRv3 and other HTTPS products**: updating works by hand (raise

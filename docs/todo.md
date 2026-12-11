@@ -270,7 +270,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
 - [ ] **MERRA-2** (2026-12-11; `manifests/products/merra2.yaml`, runbook
   "Adding a reanalysis product"): monthly means, same variables as 20CRv3
   (T2M, QV2M, SLP, EFLUX, HFLUX, PRECTOT, PRECTOTCORR, U, V, OMEGA; no 2 m
-  RH in MERRA-2). Code and manifest done, nothing downloaded. Steps:
+  RH in MERRA-2). Downloaded and installed 2026-12-11. Steps:
   1. Brett: Earthdata Login account, authorize "NASA GESDISC DATA ARCHIVE",
      token in `~/.config/earthdata/token` on HPC (runbook). Tokens last about
      60 days: renewing is a recurring chore for whoever runs updates.
@@ -279,7 +279,10 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   2. ~~L1/L2~~ done 2026-12-11 (SLP 1980-1981, all variables 2021, in
      staging): units, flux sign (upward positive), sizes confirmed; see the
      manifest comments.
-  3. Full plan, Slurm download (~5,600 files), approved install.
+  3. ~~Full plan, Slurm download, approved install~~ done 2026-12-11: 5,620
+     files (10 variables x 1980-01..2026-10), 47 GB, in
+     `/proj/cmip6/data/reanalysis/merra2`; `manifests/moves/2026-12-11-merra2.yaml`,
+     log `runs/2026-12-11_merra2/moves.jsonl`; re-plan verdict complete.
   4. Uncomment `merra2` in `manifests/catalogs.yaml`, build, `check_catalog.py`,
      promote. Then the site: product lists in `site/index.qmd` and
      `site/catalog.qmd` (intro and `product` row), a layout line in

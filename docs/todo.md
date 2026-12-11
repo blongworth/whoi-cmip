@@ -236,8 +236,9 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
      60 days: renewing is a recurring chore for whoever runs updates.
      Optional: ask WHOI IT whether a service account is allowed for
      unattended jobs (draft on request).
-  2. L1 (SLP 1980-1981): confirm units, attributes, flux sign (EFLUX/HFLUX
-     upward positive?) and the real file size; update the manifest comments.
+  2. ~~L1/L2~~ done 2026-12-11 (SLP 1980-1981, all variables 2021, in
+     staging): units, flux sign (upward positive), sizes confirmed; see the
+     manifest comments.
   3. Full plan, Slurm download (~5,600 files), approved install.
   4. Uncomment `merra2` in `manifests/catalogs.yaml`, build, `check_catalog.py`,
      promote. Then the site: product lists in `site/index.qmd` and

@@ -13,8 +13,9 @@ This site is new and works only from the WHOI network or VPN. Please
 The WHOI CMIP data server holds CMIP6 model output and atmospheric and ocean
 reanalyses (ERA5, 20CRv3, GLORYS12V1, SODA3.12.2) on WHOI's VAST storage at
 `{{< var vast_prefix >}}`, indexed by
-[intake-esm](https://intake-esm.readthedocs.io/) catalogs. Other products on
-the store are listed on [Holdings](holdings.qmd#other-holdings).
+[intake-esm](https://intake-esm.readthedocs.io/) catalogs.
+[Products](holdings.qmd) describes every product on the store, including
+those not in a catalog.
 
 ```{ojs}
 //| echo: false
@@ -36,6 +37,9 @@ html`<div class="home-stats">
 </div>`
 ```
 
+Totals for the whole store, including products not in a catalog, are on
+[Store contents](store.qmd).
+
 ::: {.grid}
 
 ::: {.g-col-12 .g-col-md-6}
@@ -43,7 +47,7 @@ html`<div class="home-stats">
 ### [Browse](browse.qmd)
 
 Filter by model, experiment, variable, and more, then copy paths, URLs, or a
-Python snippet. [Holdings](holdings.qmd) lists everything on the server.
+Python snippet. [Products](holdings.qmd) helps you choose a product.
 :::
 :::
 

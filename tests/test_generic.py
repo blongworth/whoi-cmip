@@ -1145,7 +1145,12 @@ def test_product_info_from_repo_manifest():
     info = summarize_catalog.product_info(
         Path(__file__).parent.parent / "manifests/catalogs.yaml"
     )
-    assert "cmip6" not in info
+    # CMIP6 is listed too (Products page), keyed by its collection
+    assert info["cmip6"]["path"] == "cmip6"
+    assert info["cmip6"]["kind"] == "model-output"
+    # variants of one product share a family; the first one leads
+    fam = [k for k, v in info.items() if v["family"] == "glorys12v1"]
+    assert fam == ["glorys12v1", "glorys12v1_monthly", "glorys12v1_statics"]
     # reanalysis: keyed by the spec's product, acknowledgment from the spec
     assert info["20crv3"]["acknowledgment"].startswith("Support for the Twentieth")
     assert info["era5"]["citation"].startswith("Hersbach")

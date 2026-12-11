@@ -103,7 +103,8 @@ product === null
         ? html`<tr><th scope="row" class="pe-4">Acknowledgment</th><td>${product.acknowledgment}</td></tr>`
         : ""}
     </tbody></table>
-    <p class="small">See also <a href="cite.html">How to cite</a>.</p>`
+    <p class="small">See also <a href="cite.html">How to cite</a> and
+      <a href="holdings.html#${encodeURIComponent(row.product)}">this product's description</a>.</p>`
 ```
 
 ```{ojs}

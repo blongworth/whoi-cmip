@@ -519,3 +519,171 @@ main:has(> #browse) > #title-block-header {
   border-left: 4px solid $whoi-blue;
   border-radius: 0.25rem;
 }
+
+// ---- Products page (site/js/holdings.js) ----
+// Filters on the left (same look as Browse), product cards in the page flow.
+.products-intro {
+  max-width: 75ch;
+}
+// The title lines up with the product list below it.
+main:has(> #products) > #title-block-header {
+  grid-column: page-start / page-end;
+}
+.products-top {
+  margin: 1rem 0;
+}
+.products-main {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 992px) {
+  .products-main {
+    grid-template-columns: clamp(15rem, 18vw, 19rem) minmax(0, 1fr);
+    align-items: start;
+  }
+  // No Get data bar here: the filters end above the bottom of the window.
+  .browse-facets.products-facets {
+    max-height: calc(100dvh - #{$browse-pane-top} - 1.5rem);
+  }
+}
+.products-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.products-results,
+.products-list {
+  min-width: 0;
+}
+.products-list {
+  display: grid;
+  gap: 0.9rem;
+}
+.product-card {
+  padding: 0.9rem 1.1rem 0.6rem;
+  border: 1px solid $whoi-gray-4;
+  border-left: 4px solid $whoi-blue;
+  border-radius: 0.25rem;
+  scroll-margin-top: 5rem;
+  &:target {
+    border-color: $whoi-blue;
+    box-shadow: 0 0 0 2px rgba($whoi-blue, 0.25);
+  }
+  p {
+    margin-bottom: 0.35rem;
+  }
+}
+.product-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.6rem;
+  margin-bottom: 0.3rem;
+}
+.product-title {
+  font-size: 1.2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  a {
+    color: $whoi-dark-blue;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+}
+.product-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.product-badge {
+  background: $whoi-gray-10;
+  color: $whoi-dark-blue;
+  font-weight: 600;
+}
+.product-badge-cat {
+  background: $whoi-blue;
+  color: #ffffff;
+}
+.product-badge-path {
+  background: #ffffff;
+  color: $whoi-gray-11;
+  border: 1px solid $whoi-gray-4;
+}
+.product-compare {
+  margin-left: auto;
+  min-height: 0;
+}
+.product-use {
+  color: $whoi-dark-blue;
+}
+.product-source {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.product-meta,
+.product-size {
+  font-size: 0.9rem;
+}
+.product-size {
+  font-variant-numeric: tabular-nums;
+}
+.product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.product-details > summary {
+  cursor: pointer;
+  color: $whoi-blue;
+  font-size: 0.92rem;
+  padding: 0.2rem 0;
+}
+.product-details-body {
+  padding: 0.5rem 0 0.25rem;
+}
+.product-citation p {
+  font-size: 0.92rem;
+  max-width: 90ch;
+}
+.product-dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  font-size: 0.92rem;
+  dt {
+    color: $whoi-dark-blue;
+  }
+  dd {
+    margin: 0;
+  }
+}
+.product-path {
+  word-break: break-all;
+}
+.products-compare {
+  margin-bottom: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  background: $whoi-gray-10;
+  border-left: 4px solid $whoi-dark-blue;
+  border-radius: 0.25rem;
+}
+.products-compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.products-compare-table {
+  background: #ffffff;
+  margin: 0.4rem 0 0;
+  th[scope="row"] {
+    white-space: nowrap;
+    color: $whoi-dark-blue;
+  }
+}

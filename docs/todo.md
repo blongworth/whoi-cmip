@@ -19,8 +19,9 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   (`sbatch slurm/build_site.sbatch` now uses all enabled catalogs by default;
   summary checked locally 2026-11-17: five catalogs, 31,162 datasets), on HPC
   where the notebooks can execute. Check that
-  Other holdings lists all 11 listed-only products with their citations.
-- [ ] **Generate `site/data/holdings.json`** (file counts for Other holdings):
+  the Products page lists every product (listed-only ones as "path only") with
+  their citations, and that Store contents totals look right.
+- [ ] **Generate `site/data/holdings.json`** (file counts of the uncatalogued products on Products and Store contents):
   `summarize_other.py --products manifests/catalogs.yaml --site-json
   site/data/holdings.json` on the X4 scans (`runs/2026-11-14_X4`), then commit.
 - [ ] **Licences and citations** (`manifests/catalogs.yaml`, marked FILL IN or
@@ -204,6 +205,25 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   Copernicus CDS (deprecated AWS ERA5 link removed). **Still to check on a
   Windows PC:** the share path `\\vast.whoi.edu\proj\cmip6` and the
   PowerShell download loop in `site/download-guide.qmd`, including resuming.
+- [ ] **Products page** (2026-12-11, done on the site): `holdings.qmd` is now
+  "Products", a plain-JS product guide (`site/js/holdings.js`): one card per
+  product or `family`, search, filters (type, realm, coverage, time step, in
+  the catalog, provider), compare up to 4, `#<product>` links, Browse links.
+  Totals and CMIP6 sizes per model moved to the static `store.qmd` (tables
+  printed by a cell from `whoi_cmip.store_stats`, `freeze: false`). Per-product stats come from
+  `summarize_catalog.py --products`. Card summaries say what each product is,
+  summarized from its provider's or authors' page, with a link to it
+  (`summary`, `summary_source`);
+  resolution and coverage were checked against the same pages 2026-12-11.
+  No source found for `eccov5` (V5 alpha is not on ecco-group.org) or
+  `cfsr932` (RDA page down): their cards show the manifest description.
+  Labels (`title`, `kind`, `realm`, `provider`) confirmed 2026-12-11.
+  `hycom_gofs30` extent (global, 80S-80N), `20crv3` grid and years (1 deg,
+  1806-2015) and `cfsr932` grids (NW Atlantic 0.5 deg subsets, global 1 deg
+  in `global/`) and `eccov5` grids (0.25 deg lat-lon and LLC270, 50 levels)
+  read from sample files on the store 2026-12-11 (20CRv3 opens
+  over the SMB mount only with `HDF5_USE_FILE_LOCKING=FALSE`). **Still to
+  do:** check the page with the full catalog after the next HPC render.
 
 ## Data updates (needs a plan)
 

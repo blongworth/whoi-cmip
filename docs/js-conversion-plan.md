@@ -34,7 +34,7 @@ site/js/
                 isPlaceholder, formatting, URL-state helpers
   browse.js     facets (Tom Select), table (Tabulator), search, Get data
   dataset.js    dataset page
-  holdings.js   holdings tables, Other holdings
+  holdings.js   Products page (cards, filters, comparison)
   home.js       stats band; catalog.js: per-catalog table
 ```
 

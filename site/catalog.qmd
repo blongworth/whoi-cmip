@@ -8,7 +8,7 @@ SODA3.12.2) is listed in an
 per NetCDF file, and a JSON descriptor that tells intake-esm how to combine
 files into datasets. Catalogs are rebuilt when the holdings change; the
 version below is the build date. Products without a catalog are listed on
-[Other holdings](holdings.qmd#other-holdings).
+[Products](holdings.qmd#other-holdings).
 
 ## Location
 

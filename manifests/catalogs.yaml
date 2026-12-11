@@ -4,6 +4,19 @@
 # root: the DRS root (the directory holding activity_id dirs). Data lives in
 # /proj/cmip6/data/: CMIP6 activities are in /proj/cmip6/data/cmip6/ (checked
 # on the mounted store 2026-11-10).
+#
+# Products page (site/holdings.qmd), optional on every entry here and under
+# listed (whoi_cmip.manifest.ProductGuide): title, kind (model-output,
+# reanalysis, state-estimate, observational-analysis), realm (atmosphere,
+# ocean, sea-ice, land), domain ("global" or the region), resolution,
+# provider, url (provider's product page), summary (what the product is,
+# summarized from summary_source, its canonical source, which the card links;
+# only what the source says, no judgments of our own; leave both out when no
+# source describes it, and the card shows description), family (variants shown on one card; the first entry of a
+# family leads). Years, frequencies, variables and sizes come from the
+# catalog, not from here. Summaries, resolution and coverage were checked
+# against the source pages and the store, and the labels confirmed
+# (2026-12-11).
 schema_version: 1
 products:
     - name: cmip6
@@ -12,6 +25,15 @@ products:
       output: whoi_cmip6
       enabled: true
       description: WHOI CMIP6 holdings on VAST
+      title: CMIP6 climate model output
+      kind: model-output
+      realm: [atmosphere, ocean, sea-ice, land]
+      domain: global
+      resolution: "varies by model (see each model's grid_label and documentation)"
+      provider: "WCRP Coupled Model Intercomparison Project (modeling centers, via ESGF)"
+      url: "https://wcrp-cmip.org/cmip-phase-6-cmip6/"
+      summary: "Global climate model simulations of past, current and future climate, coordinated by phase 6 of the Coupled Model Intercomparison Project (CMIP)."
+      summary_source: https://gmd.copernicus.org/articles/9/1937/2016/
     # Enable after the first install (docs/audit-runbook.md, "Adding a product").
     # spec is relative to this file's directory.
     - name: 20crv3
@@ -21,9 +43,21 @@ products:
       output: whoi_20crv3
       enabled: true
       description: NOAA/CIRES/DOE 20th Century Reanalysis V3 (WHOI mirror)
+      title: "20th Century Reanalysis V3 (20CRv3)"
+      kind: reanalysis
+      realm: [atmosphere]
+      domain: global
+      # grid, levels and years read from all 10 files on the store (2026-12-11;
+      # the catalog has no time ranges for 20CRv3)
+      resolution: "1 deg; 21-28 pressure levels"
+      years: 1806-2015
+      provider: NOAA PSL / CIRES / U.S. DOE
+      url: "https://psl.noaa.gov/data/20thC_Rean/"
+      summary: "Global atmospheric reanalysis made from surface pressure observations only: 8-times-daily weather on a 75 km grid from 1836 to 2015 (experimental back to 1806)."
+      summary_source: https://psl.noaa.gov/data/20thC_Rean/
     # MERRA-2 monthly means, same variables as 20crv3 (products/merra2.yaml).
     # Commented out, not disabled: a disabled entry is listed on the site's
-    # Other holdings page, and nothing is on the store yet. Uncomment with
+    # Products page, and nothing is on the store yet. Uncomment with
     # enabled: true after the first install, a catalog build and a
     # check_catalog.py pass (docs/audit-runbook.md, "Adding a reanalysis product").
     # - name: merra2
@@ -40,7 +74,7 @@ products:
     # grep_monthly, bran2020, hycom_gofs30, hycom_gofs31, eccov5 (2026-11-20); each built
     # and passed check_catalog.py on HPC.
     # Every entry below with enabled: false is LISTED ONLY: it appears on the
-    # site's Other holdings page (site/holdings.qmd) and has no catalog. Enable
+    # site's Products page (site/holdings.qmd) as "path only", with no catalog. Enable
     # one only after a build and check_catalog.py pass: generic products need
     # the check_nc output for their tree (build_catalog.py --ncinfo). How often
     # catalogs are rebuilt is undecided (docs/deploy-plan.md). A curated product
@@ -60,6 +94,15 @@ products:
       output: whoi_era5
       enabled: true # built and checked on HPC 2026-11-15 (docs/audit-findings.md)
       description: ECMWF ERA5 reanalysis (WHOI holdings; single and pressure levels)
+      title: ERA5 atmospheric reanalysis
+      kind: reanalysis
+      realm: [atmosphere, land]
+      domain: global
+      resolution: "0.25 deg (atmosphere); the short-name directories are 1 deg"
+      provider: ECMWF / Copernicus Climate Change Service
+      url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
+      summary: "ECMWF's fifth-generation reanalysis of global weather and climate, from 1940 onward, at 0.25 deg for the atmosphere."
+      summary_source: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
       years: 1979-2025 (end varies by variable)
       caveats: >-
           Files from 2022-2023 on use valid_time (and pressure_level) instead of
@@ -98,6 +141,16 @@ products:
       rules:
           - { match: "", frequency: day }
       description: Mercator GLORYS12V1 global ocean reanalysis, daily means, 1/12 deg (CMEMS GLOBAL_MULTIYEAR_PHY_001_030)
+      title: GLORYS12V1 ocean reanalysis
+      kind: reanalysis
+      realm: [ocean, sea-ice]
+      domain: global
+      resolution: "1/12 deg (about 8 km), 50 levels"
+      provider: Mercator Ocean International / Copernicus Marine Service
+      url: "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description"
+      summary: "Copernicus Marine's global eddy-resolving ocean reanalysis, 1/12 deg (about 8 km) on 50 levels, covering the satellite altimetry era from 1993; based on the CMEMS real-time global forecasting system."
+      summary_source: https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description
+      family: glorys12v1
       years: 1993-2024
       caveats: >-
           File names change in 2020 (cmems_mod_glo_phy_my_*); from mid-2021 the
@@ -120,6 +173,8 @@ products:
           # byte-identical older copies (docs/audit-findings.md, GLORYS12V1)
           - { match: '_\(1\)\.nc$', reason: duplicate copy }
       description: Mercator GLORYS12V1 global ocean reanalysis, monthly means, 1/12 deg (CMEMS GLOBAL_REANALYSIS_PHY_001_030)
+      title: Monthly means
+      family: glorys12v1
       years: 1993-2024 (2024 January only)
       caveats: 2019-2021 also hold duplicate copies named *_(1).nc.
       citation: >-
@@ -134,6 +189,8 @@ products:
       enabled: true # built and checked on HPC 2026-11-20
       version: 12v1
       description: GLORYS12V1 static fields (coordinates, mask and bathymetry, mean dynamic topography)
+      title: "Static fields (grid, mask, bathymetry, mean dynamic topography)"
+      family: glorys12v1
       citation: >-
           E.U. Copernicus Marine Service Information (CMEMS), doi:10.48670/moi-00021.
       license: Copernicus Marine Service licence (service commitments and licence)
@@ -147,6 +204,16 @@ products:
       rules:
           - { match: "", frequency: day }
       description: CMEMS Global Reanalysis Ensemble Product (GREP v2), daily, 1/4 deg; four members (CGLORS, FOAM, GLORYS2V4, ORAS5) in each file (GLOBAL_REANALYSIS_PHY_001_031)
+      title: GREP v2 ocean reanalysis ensemble
+      kind: reanalysis
+      realm: [ocean]
+      domain: global
+      resolution: "1/4 deg, 75 levels"
+      provider: Copernicus Marine Service
+      url: "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_ENS_001_031/description"
+      summary: "Copernicus Marine's global ocean ensemble reanalysis: several ocean reanalyses on a common 1/4 deg grid with 75 levels, from 1993."
+      summary_source: https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_ENS_001_031/description
+      family: grep
       years: 1993-2011 (to 2011-06-01)
       caveats: >-
           Each file holds all four members as separate variables (*_cglo, *_foam,
@@ -167,6 +234,8 @@ products:
       rules:
           - { match: "", frequency: mon }
       description: CMEMS Global Reanalysis Ensemble Product (GREP v2), monthly, 1/4 deg (GLOBAL_REANALYSIS_PHY_001_031; stored under ORAS5/)
+      title: Monthly means
+      family: grep
       years: 1993-2019
       caveats: Stored under ORAS5/ but is GREP, not ORAS5.
       citation: >-
@@ -201,6 +270,15 @@ products:
                 reason: wrong time,
             }
       description: Bluelink ReANalysis BRAN2020 (CSIRO / Bureau of Meteorology), 1/10 deg, daily (north and south halves) and monthly
+      title: BRAN2020 ocean reanalysis
+      kind: reanalysis
+      realm: [ocean]
+      domain: "near-global, 75S-75N"
+      resolution: "0.1 deg between 75S and 75N"
+      provider: CSIRO / Bureau of Meteorology (Bluelink)
+      url: "https://research.csiro.au/bluelink/global/reanalysis/"
+      summary: "CSIRO and Bureau of Meteorology (Bluelink) ocean reanalysis: an eddy-resolving, near-global ocean model (0.1 deg, 75S-75N) that assimilates observations to describe temperature, salinity, sea level and currents from 1993."
+      summary_source: https://research.csiro.au/bluelink/global/reanalysis/
       caveats: >-
           Daily 1998 and 2000 are incomplete. Time is ocean_time; the files are
           not fully CF. 3 daily files have wrong time values (south salt
@@ -230,6 +308,15 @@ products:
           - { match: "^gridded/", level: reg }
           - { match: "^original/", level: native }
       description: Simple Ocean Data Assimilation SODA3.12.2, 5-day and monthly, regridded (reg) and native (or) grids
+      title: SODA3.12.2 ocean reanalysis
+      kind: reanalysis
+      realm: [ocean, sea-ice]
+      domain: global
+      resolution: "1/4 deg, 50 levels (native grid, or); a regridded version (reg) is also held"
+      provider: University of Maryland
+      url: "https://www.soda.umd.edu/"
+      summary: "University of Maryland global ocean and sea-ice reanalysis, eddy-permitting (1/4 deg, 50 levels), at 5-day intervals from 1980."
+      summary_source: https://www.soda.umd.edu/
       caveats: >-
           Monthly time steps are 30 days from mid-January (2017 runs 2017-01-16
           to 2017-12-12), not calendar-month centres.
@@ -254,7 +341,18 @@ products:
       # tau has units "hours since analysis", which xarray cannot decode
       # (HPC check 2026-11-20)
       open_kwargs: { drop_variables: [tau] }
-      description: HYCOM + NCODA GOFS 3.0 reanalysis (GLBu0.08 expts 19.0/19.1), daily snapshots (spatial extent not yet checked)
+      description: HYCOM + NCODA GOFS 3.0 reanalysis (GLBu0.08 expts 19.0/19.1), daily snapshots
+      title: HYCOM GOFS 3.0 reanalysis
+      kind: reanalysis
+      realm: [ocean]
+      # extent, grid and levels read from 1992, 2008 and 2012 files on the store
+      # (2026-12-11)
+      domain: "global, 80S-80N"
+      resolution: "0.08 deg lat/lon grid (GLBu0.08), 40 depth levels"
+      provider: HYCOM consortium / U.S. Navy
+      url: "https://www.hycom.org/dataserver/gofs-3pt0/reanalysis"
+      summary: "HYCOM + NCODA global 1/12 deg ocean reanalysis, 1992-2012 (experiments 19.0 and 19.1), on a 0.08 deg grid between 80.48S and 80.48N."
+      summary_source: https://www.hycom.org/dataserver/gofs-3pt0/reanalysis
       years: 1992-2012
       caveats: >-
           Daily snapshots, not means. analysis/ 2013-08-01 to 08-15 are empty
@@ -292,6 +390,15 @@ products:
             }
       open_kwargs: { drop_variables: [tau] } # as hycom_gofs30
       description: HYCOM + NCODA GOFS 3.1 reanalysis (GLBv0.08 expt 53.X), daily snapshots, NW Atlantic subset (30-60N, 85-40W) and bottom T/S/SSH
+      title: HYCOM GOFS 3.1 reanalysis (NW Atlantic)
+      kind: reanalysis
+      realm: [ocean]
+      domain: "NW Atlantic, 30-60N, 85-40W"
+      resolution: "0.08 deg between 40S and 40N, 0.04 deg poleward (GLBv0.08)"
+      provider: HYCOM consortium / U.S. Navy
+      url: "https://www.hycom.org/dataserver/gofs-3pt1/reanalysis"
+      summary: "41-layer HYCOM global 1/12 deg ocean reanalysis, 1994-2015, with Navy Coupled Ocean Data Assimilation (NCODA) and hourly NCEP CFSR/CFSv2 surface forcing."
+      summary_source: https://www.hycom.org/dataserver/gofs-3pt1/reanalysis
       years: 1994-2015
       caveats: >-
           Daily snapshots, not means. The year dirs (level nwatl) are a NW
@@ -327,6 +434,15 @@ products:
       # under the same units). The files still join on the raw values.
       open_kwargs: { decode_times: false }
       description: ECCO Version 5 Alpha state estimate (unreleased alpha), lat-lon daily SSH and monthly T/S/U/V, plus LLC270 nctiles monthly T/S
+      title: ECCO V5 Alpha ocean state estimate
+      kind: state-estimate
+      realm: [ocean]
+      domain: global
+      # grids read from latlon_daily, latlon_monthly and nctiles_monthly files on
+      # the store (2026-12-11)
+      resolution: "0.25 deg lat-lon (1440 x 720) and LLC270 tiles, 50 levels"
+      provider: ECCO Consortium
+      url: "https://www.ecco-group.org/"
       caveats: >-
           Unreleased alpha version. Open with
           xarray_open_kwargs={"decode_times": False}: the lat-lon files label time
@@ -361,6 +477,15 @@ products:
                 frequency: mon,
             }
       description: PRISM monthly precipitation for the contiguous US, 4 km, decadal NetCDF (converted at WHOI from PRISM .bil)
+      title: PRISM monthly precipitation (contiguous US)
+      kind: observational-analysis
+      realm: [atmosphere]
+      domain: contiguous United States
+      resolution: "4 km"
+      provider: "PRISM Climate Group, Oregon State University"
+      url: "https://prism.oregonstate.edu/"
+      summary: "Gridded climate data from the PRISM Climate Group (Oregon State University), made from observations of many station networks; monthly series from 1895."
+      summary_source: https://prism.oregonstate.edu/
       years: 1895-2019
       caveats: >-
           No time coordinate (year and month variables), so it is not in the
@@ -397,6 +522,15 @@ products:
           - { match: '^[^/]+/[^/]+/(?P<member>opa\d)/', frequency: mon }
       exclude_patterns: ["*/._*"]
       description: ECMWF ORAS5 ocean reanalysis, monthly, ORCA025 and 1x1 grids, members opa0-opa4
+      title: ORAS5 ocean reanalysis
+      kind: reanalysis
+      realm: [ocean, sea-ice]
+      domain: global
+      resolution: "about 0.25 deg (ORCA025) and 1 deg"
+      provider: ECMWF / Copernicus Climate Change Service
+      url: "https://cds.climate.copernicus.eu/datasets/reanalysis-oras5"
+      summary: "ECMWF's Ocean Reanalysis System 5: global ocean and sea-ice reanalysis, monthly means at about 0.25 deg from 1958."
+      summary_source: https://cds.climate.copernicus.eu/datasets/reanalysis-oras5
       years: 1979-2018
       caveats: >-
           Extracted from the provider's yearly .tar.gz archives (NetCDF3) and
@@ -412,7 +546,7 @@ products:
           reanalysis monthly data from 1958 to present, doi:10.24381/cds.67e8eeb7.
       license: CC-BY licence (Copernicus Climate Data Store)
 
-# --- Listed only: shown on the site's "Other holdings" page
+# --- Listed only: shown on the site's Products page as "path only"
 # (site/holdings.qmd), never catalogued. path is relative to /proj/cmip6/data.
 # Disabled products above are listed there too, with their years and caveats.
 # Citations are drafts: CONFIRM (Brett).
@@ -420,6 +554,16 @@ listed:
     - name: cfsr932
       path: ocean_reanalysis/cfsr932
       description: NCEP Climate Forecast System Reanalysis (CFSR, NCAR RDA ds093.2), converted from GRIB to NetCDF
+      title: CFSR (NCEP Climate Forecast System Reanalysis)
+      kind: reanalysis
+      realm: [atmosphere, ocean, land, sea-ice]
+      # read from one file per directory on the store (2026-12-11): global/ (324
+      # files) is global at 1 deg; air_temp/, daily/ and ocean_var/ (about 8,100
+      # files) are NW Atlantic subsets at 0.5 deg
+      domain: "NW Atlantic subsets (about 20-55N, 80-40W); global in global/"
+      resolution: "0.5 deg (NW Atlantic subsets), 1 deg (global/)"
+      provider: "NCEP, via NCAR RDA (ds093.2)"
+      url: "https://rda.ucar.edu/datasets/ds093.2/"
       caveats: >-
           Contents being sorted out (good/new/old dirs, some files still
           compressed). Ask before relying on it.

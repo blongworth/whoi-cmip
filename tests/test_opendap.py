@@ -2,7 +2,9 @@
 plan, download, catalog. All offline: a fake CMR getter and a fake opener
 stand in for NASA."""
 
-from datetime import date
+import base64
+import json
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -308,6 +310,88 @@ def test_netrc_has_login(tmp_path):
     assert not opendap.netrc_has_login(str(tmp_path / "missing"))
 
 
+# --- credentials -------------------------------------------------------------
+
+
+def jwt(exp: datetime | None) -> str:
+    """Fake Earthdata user token (a JWT with ``exp``; not signed)."""
+
+    def b64(d: dict) -> str:
+        return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip("=")
+
+    claims = {"uid": "someone"} | ({"exp": int(exp.timestamp())} if exp else {})
+    return f"{b64({'alg': 'RS256'})}.{b64(claims)}.c2ln"
+
+
+def _secret(path: Path, text: str, mode: int = 0o600) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    path.chmod(mode)
+    return str(path)
+
+
+def test_find_credentials_order(tmp_path):
+    tok = jwt(datetime(2030, 1, 1, tzinfo=UTC))
+    tfile = _secret(tmp_path / "token", f"  {tok}\n")
+    nrc = _secret(
+        tmp_path / "netrc",
+        f"machine {opendap.EARTHDATA_LOGIN_HOST} login a password b\n",
+    )
+    find = opendap.find_credentials
+    c = find({opendap.TOKEN_ENV: "envtok"}, token_file=tfile, netrc_file=nrc)
+    assert (c.kind, c.source, c.token) == ("token", "$EARTHDATA_TOKEN", "envtok")
+    c = find({}, token_file=tfile, netrc_file=nrc)
+    assert (c.kind, c.source, c.token) == ("token", tfile, tok)
+    assert c.expires == datetime(2030, 1, 1, tzinfo=UTC)
+    assert tok not in repr(c)
+    missing = str(tmp_path / "none")
+    c = find({}, token_file=missing, netrc_file=nrc)
+    assert (c.kind, c.token) == ("netrc", None)
+    assert find({}, token_file=missing, netrc_file=missing).kind is None
+
+
+@pytest.mark.parametrize(
+    "text, mode, msg", [("tok", 0o644, "chmod 600"), ("  \n", 0o600, "is empty")]
+)
+def test_token_file_refused(tmp_path, text, mode, msg):
+    tfile = _secret(tmp_path / "token", text, mode)
+    with pytest.raises(opendap.CredentialError, match=msg):
+        opendap.find_credentials({}, token_file=tfile)
+
+
+def test_check_credentials():
+    now = datetime(2027, 1, 1, tzinfo=UTC)
+    check = opendap.check_credentials
+    Cred = opendap.Credentials
+    assert "no Earthdata login" in check(Cred(None), now)[0]
+    assert check(Cred("netrc", "~/.netrc"), now) == (None, None)
+    ok = Cred("token", "f", jwt(now + timedelta(days=30)))
+    assert check(ok, now) == (None, None)
+    soon = Cred("token", "f", jwt(now + timedelta(days=3)))
+    assert check(soon, now)[0] is None and "expires 2027-01-04" in check(soon, now)[1]
+    old = Cred("token", "f", jwt(now - timedelta(days=1)))
+    assert "expired 2026-12-31" in check(old, now)[0]
+    for t in (jwt(None), "not-a-jwt"):
+        assert "can't read the expiry" in check(Cred("token", "f", t), now)[1]
+    assert opendap.describe(ok) == "token from f, expires 2027-01-31"
+    assert ok.token not in opendap.describe(ok)
+
+
+def test_bearer_auth_only_to_earthdata():
+    import requests
+
+    auth = opendap.bearer_auth("sekret")
+    assert "sekret" not in repr(auth)
+    for url, sent in [
+        ("https://opendap.earthdata.nasa.gov/collections/x", True),
+        ("https://urs.earthdata.nasa.gov/oauth", True),
+        ("https://earthdata.nasa.gov.example.test/", False),
+        ("https://s3.us-west-2.amazonaws.com/bucket/x", False),
+    ]:
+        r = requests.Request("GET", url, auth=auth).prepare()
+        assert (r.headers.get("Authorization") == "Bearer sekret") is sent, url
+
+
 # --- content check -----------------------------------------------------------
 
 
@@ -371,11 +455,21 @@ def test_plan_download_catalog(spec, tmp_path, capsys, monkeypatch):
     assert "Earthdata Cloud OPeNDAP" in md
 
     dl = ["--fetch", str(fetch), "--staging-root", str(stage), "--protect", str(store)]
-    # --execute without an Earthdata login in ~/.netrc refuses
-    monkeypatch.setattr(opendap, "netrc_has_login", lambda path=None: False)
+    # no Earthdata login (empty home, no variable): the dry run notes it,
+    # --execute refuses; an expired token is refused too
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.delenv(opendap.TOKEN_ENV, raising=False)
+    assert download_product.main(dl) == 0
+    assert "--execute will refuse: no Earthdata login" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         download_product.main([*dl, "--execute"])
-    assert "Earthdata Login" in capsys.readouterr().err
+    assert "no Earthdata login" in capsys.readouterr().err
+    monkeypatch.setenv(opendap.TOKEN_ENV, jwt(datetime(2020, 1, 1, tzinfo=UTC)))
+    with pytest.raises(SystemExit):
+        download_product.main([*dl, "--execute"])
+    assert "expired 2020-01-01" in capsys.readouterr().err
+    good = jwt(datetime.now(UTC) + timedelta(days=50))
+    monkeypatch.setenv(opendap.TOKEN_ENV, good)
 
     # a partial file from an earlier run is fetched again, not resumed
     first = fm.items[0]
@@ -393,6 +487,7 @@ def test_plan_download_catalog(spec, tmp_path, capsys, monkeypatch):
     assert "not within 1992" in bad["error"][0]
     assert (stage / (bad["rel_path"][0] + ".bad")).exists()
     assert not part.exists()
+    assert good not in capsys.readouterr().err  # the token is never printed
 
     # catalog over the staged tree (as if installed)
     pdir = stage / "reanalysis/merra2"

@@ -22,10 +22,13 @@ variable) and splits it into the daily files, each checked as usual: about
 30x fewer requests, which mostly wait in the CDS queue.
 
 OPeNDAP subset manifests (MERRA-2, ``subset: true`` items) are fetched over
-HTTPS from Earthdata Cloud OPeNDAP. The login comes from ~/.netrc only
-(machine urs.earthdata.nasa.gov; requests sends it only to that host on the
-redirect). No size is known in advance: each file is checked for the
-variable, units and its month; a partial file is fetched again, not resumed.
+HTTPS from Earthdata Cloud OPeNDAP with the runner's own Earthdata login:
+$EARTHDATA_TOKEN, else a token in ~/.config/earthdata/token (mode 600), else
+~/.netrc (machine urs.earthdata.nasa.gov). --execute refuses without one, or
+with an expired token, and warns when a token expires within 14 days
+(whoi_cmip.opendap). No size is known in advance: each file is checked for
+the variable, units and its month; a partial file is fetched again, not
+resumed.
 
 Example:
     uv run scripts/download_product.py --fetch manifests/fetch/2026-11-20-20crv3.yaml \\
@@ -112,19 +115,23 @@ def main(
     if any((i.url or "").startswith("globus://") for i in m.items):
         ap.error("globus:// items: use scripts/download_globus.py --fetch")
     is_cds = any(i.request is not None for i in m.items)
-    if args.execute and any(i.subset for i in m.items) and opener is None:
-        from whoi_cmip.opendap import EARTHDATA_LOGIN_HOST, netrc_has_login
+    if any(i.subset for i in m.items):
+        from whoi_cmip import opendap
 
-        if not netrc_has_login():
-            ap.error(
-                f"OPeNDAP subsets need an Earthdata Login: no {EARTHDATA_LOGIN_HOST} "
-                "entry in ~/.netrc (docs/audit-runbook.md, 'Adding a reanalysis "
-                "product')"
-            )
-    if is_cds and fetcher is None and args.execute:
-        from whoi_cmip.cds import cdsapi_fetcher
-
-        fetcher = cdsapi_fetcher()
+        try:
+            creds = opendap.find_credentials()
+        except opendap.CredentialError as exc:
+            ap.error(str(exc))
+        problem, warning = opendap.check_credentials(creds)
+        print(f"Earthdata login: {opendap.describe(creds)}", file=sys.stderr)
+        if warning:
+            print(f"WARNING: {warning}", file=sys.stderr)
+        if problem:
+            if args.execute:
+                ap.error(problem)
+            print(f"NOTE: --execute will refuse: {problem}", file=sys.stderr)
+        if opener is None and creds.kind == "token":
+            opener = requests_opener(auth=opendap.bearer_auth(creds.token))
     group_fetcher = group_key = None
     if args.month_requests and is_cds:
         from whoi_cmip.cds import month_fetcher, month_key

@@ -5,8 +5,7 @@ collection concept id). The planner lists the collection's granules in CMR
 (one month per granule for MERRA-2 monthly means; public, no login) and
 plans one file per (variable, month): an OPeNDAP subset of that variable plus
 its coordinates, fetched from Earthdata Cloud OPeNDAP (needs an Earthdata
-Login in ``~/.netrc``; ``requests`` sends it only to the login host on the
-redirect).
+Login; see "Credentials" below).
 
 Upstream file names carry a stream number (``MERRA2_100`` ... ``MERRA2_400``,
 ``MERRA2_401`` for reprocessed months) that the store does not use: local
@@ -17,13 +16,30 @@ Two granules for one month stop the plan (``DuplicateMonth``).
 GES DISC retired its on-prem OPeNDAP (HTTP 410, checked 2026-12-11); CMR
 gives the Earthdata Cloud OPeNDAP URL of each granule.
 
+Credentials (``find_credentials``): each maintainer uses their own Earthdata
+account, from their own home directory; nothing goes in the repo, logs or
+chat. First found wins:
+
+1. an Earthdata user token in ``$EARTHDATA_TOKEN``;
+2. a token in ``~/.config/earthdata/token`` (mode 600, or it is refused);
+3. a ``~/.netrc`` entry for ``urs.earthdata.nasa.gov`` (username, password).
+
+A token is sent as a bearer header to ``*.earthdata.nasa.gov`` hosts only. Tokens
+expire (about 60 days): ``check_credentials`` refuses an expired one and warns
+when one has under ``EXPIRY_WARN_DAYS`` left, so a lapse shows in the job log.
+
 Nothing here writes to the store.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from datetime import UTC, date, datetime
+import base64
+import json
+import os
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from urllib.parse import quote
 
 import polars as pl
@@ -34,6 +50,10 @@ from whoi_cmip.products import EXPECTED_SCHEMA, UPSTREAM_SCHEMA
 CMR_GRANULES = "https://cmr.earthdata.nasa.gov/search/granules.umm_json"
 OPENDAP_ROOT = "https://opendap.earthdata.nasa.gov/collections/"
 EARTHDATA_LOGIN_HOST = "urs.earthdata.nasa.gov"
+EARTHDATA_DOMAIN = "earthdata.nasa.gov"
+TOKEN_ENV = "EARTHDATA_TOKEN"
+TOKEN_FILE = "~/.config/earthdata/token"
+EXPIRY_WARN_DAYS = 14
 PAGE_SIZE = 2000
 
 # expected rows: EXPECTED_SCHEMA + upstream columns + these
@@ -227,10 +247,137 @@ def netrc_has_login(path: str | None = None) -> bool:
     """True if ``~/.netrc`` (or ``path``) has an entry for the Earthdata
     Login host. Reads nothing else from it and never returns the secret."""
     import netrc
-    import os
 
     try:
         n = netrc.netrc(path or os.path.expanduser("~/.netrc"))
     except FileNotFoundError, netrc.NetrcParseError:
         return False
     return n.authenticators(EARTHDATA_LOGIN_HOST) is not None
+
+
+# --- credentials -------------------------------------------------------------
+
+
+class CredentialError(ValueError):
+    """A token file that must not be used (readable by others, empty)."""
+
+
+@dataclass
+class Credentials:
+    """``kind``: "token", "netrc" or None (nothing found). ``source`` says
+    where it came from (a path or variable name, never the secret)."""
+
+    kind: str | None
+    source: str | None = None
+    token: str | None = field(default=None, repr=False)
+
+    @property
+    def expires(self) -> datetime | None:
+        return token_expiry(self.token) if self.token else None
+
+
+def find_credentials(
+    env: Mapping[str, str] | None = None,
+    token_file: str | None = None,
+    netrc_file: str | None = None,
+) -> Credentials:
+    """The Earthdata login to use (order in the module docstring)."""
+    env = os.environ if env is None else env
+    if tok := env.get(TOKEN_ENV, "").strip():
+        return Credentials("token", f"${TOKEN_ENV}", tok)
+    path = Path(os.path.expanduser(token_file or TOKEN_FILE))
+    if path.exists():
+        if path.stat().st_mode & 0o077:
+            raise CredentialError(
+                f"{path} is readable by others: chmod 600 {path} (and consider "
+                "replacing the token)"
+            )
+        tok = path.read_text().strip()
+        if not tok:
+            raise CredentialError(f"{path} is empty")
+        return Credentials("token", str(path), tok)
+    if netrc_has_login(netrc_file):
+        return Credentials("netrc", netrc_file or "~/.netrc")
+    return Credentials(None)
+
+
+def token_expiry(token: str) -> datetime | None:
+    """``exp`` of an Earthdata user token (a JWT; read, not verified), or
+    None if it can't be read."""
+    try:
+        payload = token.split(".")[1]
+        claims = json.loads(
+            base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+        )
+        return datetime.fromtimestamp(int(claims["exp"]), UTC)
+    except IndexError, KeyError, TypeError, ValueError:
+        return None
+
+
+def check_credentials(
+    creds: Credentials, now: datetime | None = None
+) -> tuple[str | None, str | None]:
+    """(problem, warning). A problem stops a download: no login found, or
+    an expired token. Warnings: a token that expires soon or whose expiry
+    can't be read."""
+    now = now or datetime.now(UTC)
+    if creds.kind is None:
+        problem = (
+            f"no Earthdata login: set ${TOKEN_ENV}, or put a token in {TOKEN_FILE} "
+            f"(chmod 600), or a {EARTHDATA_LOGIN_HOST} entry in ~/.netrc "
+            "(docs/audit-runbook.md, 'Adding a reanalysis product')"
+        )
+        return problem, None
+    if creds.kind != "token":
+        return None, None
+    exp = creds.expires
+    if exp is None:
+        return None, f"can't read the expiry of the token from {creds.source}"
+    if exp <= now:
+        problem = (
+            f"the Earthdata token from {creds.source} expired {exp:%Y-%m-%d}: "
+            "generate a new one in your Earthdata Login profile"
+        )
+        return problem, None
+    if exp - now < timedelta(days=EXPIRY_WARN_DAYS):
+        return None, (
+            f"the Earthdata token from {creds.source} expires {exp:%Y-%m-%d}: "
+            "generate a new one soon"
+        )
+    return None, None
+
+
+def describe(creds: Credentials) -> str:
+    """One line for logs (never the secret)."""
+    if creds.kind == "token":
+        exp = creds.expires
+        return f"token from {creds.source}" + (
+            f", expires {exp:%Y-%m-%d}" if exp else ""
+        )
+    if creds.kind == "netrc":
+        return f"username and password from {creds.source}"
+    return "none"
+
+
+def is_earthdata_host(host: str | None) -> bool:
+    host = (host or "").lower()
+    return host == EARTHDATA_DOMAIN or host.endswith("." + EARTHDATA_DOMAIN)
+
+
+def bearer_auth(token: str):
+    """``requests`` auth sending the token to Earthdata hosts only. Given as
+    ``auth``, it also keeps ~/.netrc from being applied to the request."""
+    from urllib.parse import urlsplit
+
+    import requests
+
+    class _Bearer(requests.auth.AuthBase):
+        def __call__(self, r):
+            if is_earthdata_host(urlsplit(r.url).hostname):
+                r.headers["Authorization"] = f"Bearer {token}"
+            return r
+
+        def __repr__(self) -> str:
+            return "<Earthdata bearer token>"
+
+    return _Bearer()

@@ -265,7 +265,7 @@ class Source(_Strict):
     # - cds: Copernicus Climate Data Store API (ERA5); no base_url.
     # - cmr_opendap: NASA CMR granule search + Earthdata Cloud OPeNDAP
     #   subsets, one variable per file (MERRA-2); no base_url. Needs an
-    #   Earthdata Login in ~/.netrc (never in the repo).
+    #   Earthdata login (token or ~/.netrc; opendap.find_credentials), never in the repo.
     kind: Literal["https_index", "globus", "cds", "cmr_opendap"]
     base_url: str | None = None
     # cds only. A period is fetched once it is this many months old, so only

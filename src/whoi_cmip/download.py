@@ -108,8 +108,11 @@ RESULT_STATUSES = (
 )
 
 
-def requests_opener(timeout: float = 300.0, connect_timeout: float = 30.0) -> Opener:
-    """``timeout`` is the read timeout (seconds without data)."""
+def requests_opener(
+    timeout: float = 300.0, connect_timeout: float = 30.0, auth=None
+) -> Opener:
+    """``timeout`` is the read timeout (seconds without data). ``auth``: a
+    ``requests`` auth for every request (e.g. ``opendap.bearer_auth``)."""
     import requests
 
     s = requests.Session()
@@ -117,7 +120,13 @@ def requests_opener(timeout: float = 300.0, connect_timeout: float = 30.0) -> Op
 
     def open_(url: str, start: int) -> tuple[Iterator[bytes], bool]:
         headers = {"Range": f"bytes={start}-"} if start else {}
-        r = s.get(url, headers=headers, stream=True, timeout=(connect_timeout, timeout))
+        r = s.get(
+            url,
+            headers=headers,
+            stream=True,
+            timeout=(connect_timeout, timeout),
+            auth=auth,
+        )
         r.raise_for_status()
         return r.iter_content(CHUNK), start > 0 and r.status_code == 206
 

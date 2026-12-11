@@ -559,13 +559,32 @@ The upstream stream number (`MERRA2_100` ... `MERRA2_401`) is not in the
 local name; the fetch manifest keeps the granule. Two granules for one month
 stop the plan. There is no `--offline`.
 
-Once per account, by Brett (the login never goes in the repo, logs or chat):
-create an Earthdata Login account, authorize the "NASA GESDISC DATA ARCHIVE"
-application in its profile, then on HPC put
-`machine urs.earthdata.nasa.gov login <user> password <password>` in
-`~/.netrc` with `chmod 600 ~/.netrc`. `download_product.py --execute` refuses
-subset items without that entry. Check from the login node and a compute node:
-`curl -sI https://opendap.earthdata.nasa.gov/ | head -1`.
+**Earthdata login (each maintainer, once).** Downloads run with the
+login of whoever runs them, from their own home directory on HPC. Nothing goes
+in the repo, logs or chat, and nobody shares a login (a shared service
+account would be a question for WHOI IT). A new maintainer:
+
+1. Creates an Earthdata Login account (urs.earthdata.nasa.gov) and, in the
+   profile, authorizes the "NASA GESDISC DATA ARCHIVE" application. Without
+   it, downloads fail even with a valid login.
+2. Generates a user token in the profile ("Generate Token") and saves it on HPC:
+   ```bash
+   mkdir -p ~/.config/earthdata && chmod 700 ~/.config/earthdata
+   (umask 077; cat > ~/.config/earthdata/token)   # paste the token, Enter, Ctrl-D
+   ```
+   A token file readable by others is refused. Tokens expire (about 60
+   days). `download_product.py` prints which login it uses and the token's
+   expiry date, warns when under 14 days are left, and refuses an expired
+   token. To renew, generate a new token and overwrite the file.
+3. Checks it: a dry run of any MERRA-2 fetch manifest prints
+   `Earthdata login: token from ..., expires <date>`.
+
+Order (first found wins): `$EARTHDATA_TOKEN`, `~/.config/earthdata/token`,
+then a `~/.netrc` line `machine urs.earthdata.nasa.gov login <user> password
+<password>` (`chmod 600`; no expiry, but the password sits in a file). The
+token is sent only to `*.earthdata.nasa.gov`. Check outbound access from the
+login node and a compute node: `curl -sI https://opendap.earthdata.nasa.gov/
+| head -1`.
 
 ```bash
 D=$(date +%F); R=runs/${D}_merra2; F=manifests/fetch/${D}-merra2.yaml

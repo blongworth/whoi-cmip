@@ -26,8 +26,9 @@
 # Checked 2026-12-11:
 # - GES DISC retired its on-prem OPeNDAP (HTTP 410). CMR lists an Earthdata
 #   Cloud OPeNDAP URL for every granule; it redirects to Earthdata Login.
-#   Login: ~/.netrc on HPC (machine urs.earthdata.nasa.gov), never in the repo.
-#   The account must have authorized "NASA GESDISC DATA ARCHIVE".
+#   Login: the runner's own Earthdata token (~/.config/earthdata/token) or
+#   ~/.netrc, never in the repo (docs/audit-runbook.md, "Adding a reanalysis
+#   product"). The account must have authorized "NASA GESDISC DATA ARCHIVE".
 # - Concept ids and DOIs from CMR (collections, version 5.12.4).
 # - Units below are CMR's variable metadata (UMM-Var), not yet read from a
 #   file: ladder L1 confirms them (a mismatch fails the download check).

@@ -232,7 +232,10 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   (T2M, QV2M, SLP, EFLUX, HFLUX, PRECTOT, PRECTOTCORR, U, V, OMEGA; no 2 m
   RH in MERRA-2). Code and manifest done, nothing downloaded. Steps:
   1. Brett: Earthdata Login account, authorize "NASA GESDISC DATA ARCHIVE",
-     `~/.netrc` on HPC (runbook).
+     token in `~/.config/earthdata/token` on HPC (runbook). Tokens last about
+     60 days: renewing is a recurring chore for whoever runs updates.
+     Optional: ask WHOI IT whether a service account is allowed for
+     unattended jobs (draft on request).
   2. L1 (SLP 1980-1981): confirm units, attributes, flux sign (EFLUX/HFLUX
      upward positive?) and the real file size; update the manifest comments.
   3. Full plan, Slurm download (~5,600 files), approved install.

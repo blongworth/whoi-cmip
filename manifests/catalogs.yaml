@@ -51,12 +51,12 @@ products:
       years: 1979-2025 (end varies by variable)
       caveats: >-
           Files from 2022-2023 on use valid_time (and pressure_level) instead of
-          time (and level); open with the preprocess on the Catalog page. Short-name dirs (3hr/T2m, sp, olr, mfd, uvq; 6hr/Z) are 1 deg.
+          time (and level); open with the preprocess on the Catalog page. Short-name dirs (3hr/T2m, sp, olr, mfd, uvq) are 1 deg.
+          The land-sea mask is one static file (frequency fx).
           1hr 2023-2025 exists as both daily and yearly files for 7 variables
           (the catalog uses the daily files).
           Pressure-level monthly means for 2022 stop in September (geopotential,
-          specific_humidity, temperature); 6hr soil water layer 4 lacks
-          1998-11.
+          specific_humidity, temperature).
 
     # Tier 1, generic: facets from file headers.
     - name: glorys12v1

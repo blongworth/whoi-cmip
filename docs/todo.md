@@ -231,6 +231,11 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   `auto_install: additions` after two clean manual months.
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr
   if updated daily. Keep it in the updated group, or drop it from updates.
+- [ ] **ERA5 variable changes** (decided 2026-12-11; `docs/era5-plan.md`,
+  "Variable changes"): manifest updated and `plan_moves.py quarantine`
+  added. To do: pilot the new variables, backfill (1hr ~3.5 TB, monthly
+  small), quarantine the dropped files (6hr soil water, 1 deg `Z`, monthly
+  `ishf`, 47 land-sea masks), rebuild and promote the catalog.
 - [ ] **ERA5 caveats on the site**: after the backfill, update `years` and
   `caveats` for `era5` in `manifests/catalogs.yaml` ("final ERA5 through
   <date>, updated monthly").
@@ -408,7 +413,7 @@ Re-fetch from the source (repair plan):
   `north_temp_2000_085`, `north_temp_2003_229`).
 - [ ] ERA5: pressure-level monthly means 2022 stop in September
   (`geopotential`, `specific_humidity`, `temperature`). (6hr
-  `volumetric_soil_water_layer_4` `1998-11`: moot if the 6hr data is deleted.)
+  `volumetric_soil_water_layer_4` `1998-11`: moot, 6hr soil water is dropped.)
 - [x] ERA5: the 2022 monthly-means files of the 11 wave variables hold ERA5T
   (old-CDS, `expver` dim 1/5; L2 audit 2026-12-04). Left out of the L2 repair
   (maintainer, 2026-12-04). Re-fetched and replaced 2026-12-07
@@ -446,10 +451,9 @@ Set aside after a checksum pass (quarantine, never delete):
   moves); `HYCOMvGOFS30/1999/1992/` removed. The rest of the store is left.
 
 Delete (need approval):
-- [ ] ERA5 1 deg and 6-hourly sets: `single-levels/3hr`, `single-levels/6hr`,
-  `pressure-levels/3hr`, `pressure-levels/6hr` (incl. `Z`); 97,834 files,
-  ~15.1 TB. Decided 2026-12-04; `docs/audit-findings.md`, ERA5, "Proposed
-  deletions".
+- [x] ~~ERA5 1 deg and 6-hourly sets (~15.1 TB)~~: proposal dropped
+  2026-12-11; only 6hr soil water and 1 deg `Z` go (ERA5 variable changes
+  above).
 
 Decide what to do with:
 - [x] `ORAS5` yearly `.tar.gz` archives: extracted to NetCDF4, installed and

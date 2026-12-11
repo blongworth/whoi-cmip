@@ -52,8 +52,9 @@ Newest final month: 2026-09-30 in December 2026, 2026-10-31 from
 2027-01-01 (`whoi_cmip.cds.final_through`). `--window` refuses an end after
 it.
 
-The 1 deg and 6-hourly groups are frozen and proposed for deletion (phase
-1d).
+The 1 deg and 6-hourly groups are frozen and kept (the deletion proposed
+in 1d was dropped on 2026-12-11). Variable changes from the PI review are
+in "Variable changes" below.
 
 Shell setup used below:
 
@@ -223,6 +224,10 @@ owner confirms (maintainer).
 
 ### 1d. Proposed deletion of the 1 deg and 6-hourly data
 
+**Dropped 2026-12-11** (maintainer, after a PI review): the 1 deg and 6hr
+data are kept, except the items in "Variable changes". Kept below for the
+record.
+
 `single-levels/3hr`, `single-levels/6hr`, `pressure-levels/3hr`,
 `pressure-levels/6hr`: 97,834 files, about 15.1 TB (`audit-findings.md`,
 "Proposed deletions"). Waits on all of:
@@ -268,6 +273,49 @@ the maintainer's call.
 
 Gate: `plan_product.py --window <final-12 months> <final>` shows no
 `missing` in the updated groups.
+
+## Variable changes (decided 2026-12-11)
+
+From a PI review of the variable list. `products/era5.yaml` already has
+the new list (branch `era5-updates`).
+
+Remove (quarantine, then the maintainer deletes after a hold):
+- `single-levels/6hr/volumetric_soil_water_layer_{1,2,3,4}` (2,112 files,
+  ~0.16 TB);
+- `pressure-levels/6hr/Z` (1 deg geopotential, 200/500/850 hPa; 509 files);
+- `single-levels/monthly-means/instantaneous_surface_sensible_heat_flux`
+  (48 files; monthly keeps the accumulated `surface_sensible_heat_flux`,
+  consistent with `surface_latent_heat_flux`);
+- `single-levels/monthly-means/land_sea_mask/<1980..2026>_land_sea_mask.nc`
+  (47 identical yearly copies). `1979_land_sea_mask.nc` stays as the static
+  mask (group `frequency: fx`).
+
+Add, 1979 to the newest final month, then updated monthly:
+- 1hr: `surface_sensible_heat_flux`, `surface_net_solar_radiation`,
+  `surface_net_thermal_radiation`, `top_net_solar_radiation`,
+  `eastward_turbulent_surface_stress`, `northward_turbulent_surface_stress`
+  (6 x 17,440 daily files, ~3.5 TB, ~3,400 month requests);
+- monthly means: the same less `surface_sensible_heat_flux` (already held);
+  5 x 48 year files.
+
+TOA net radiation is `tsr + ttr` (no single CDS variable). Not added to the
+frozen 6hr and daily groups.
+
+Steps (each **STOP** as in phases 1-2):
+1. Pilot: plan and fetch one day (1hr) and 2026 (monthly) of each new
+   variable (`--variable ... --window`); check the file variable names
+   against `nc_names`, units (accumulations in J m-2 and N m-2 s), and
+   `valid_time` / `expver` 0001. Time the requests.
+2. Backfill: monthly in one job; 1hr one job per block of years, as in
+   phase 2 batch 3. Check free space first. Install after review.
+3. Removals: write the paths above to `$R/drop.txt` (dirs stand for every
+   file under them) and plan:
+   `plan_moves.py quarantine --paths $R/drop.txt --store-root $STORE
+   --quarantine-root /proj/cmip6/tmp/quarantine --note "era5: variables
+   no longer held" --out $R/moves-drop.yaml`. Maintainer approves; apply
+   with `apply_moves.py`.
+4. Rebuild, check and promote the catalog (1c); the removed groups are gone
+   and the new datasets present. Rebuild the site.
 
 ## Phase 3: automate new releases (L4)
 

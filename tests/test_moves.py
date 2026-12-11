@@ -593,3 +593,83 @@ def test_repair_moves_quarantine_path_taken(tmp_path):
         (str(quar / "h" / "b.nc"), "x"),
     ]
     assert set(report["status"]) == {"planned"}
+
+
+def test_plan_quarantine(tmp_path):
+    from whoi_cmip.moves import plan_quarantine
+
+    store = tmp_path / "data"
+    soil = store / "era5" / "6hr" / "swvl1"
+    soil.mkdir(parents=True)
+    for n in ("1979-01_swvl1.nc", "1979-02_swvl1.nc"):
+        (soil / n).write_bytes(b"x")
+    (soil / "sub").mkdir()
+    (soil / "sub" / "a.nc").write_bytes(b"y")
+    lsm = store / "era5" / "mon" / "lsm"
+    lsm.mkdir(parents=True)
+    for y in (1979, 1980):
+        (lsm / f"{y}_lsm.nc").write_bytes(b"z")
+    q = tmp_path / "quarantine"
+    occupied = q / "S" / "era5" / "mon" / "lsm" / "1980_lsm.nc"
+    occupied.parent.mkdir(parents=True)
+    occupied.write_bytes(b"old")
+
+    moves, report = plan_quarantine(
+        [
+            str(soil) + "/",
+            str(lsm / "1980_lsm.nc"),
+            str(lsm / "1981_lsm.nc"),
+            str(soil / "1979-01_swvl1.nc"),
+            "/elsewhere/x.nc",
+        ],
+        str(store),
+        str(q),
+        "S",
+        note="dropped",
+    )
+    st = dict(report.group_by("status").len().iter_rows())
+    assert st == {
+        "planned": 3,
+        "quarantine_occupied": 1,
+        "missing": 1,
+        "duplicate": 1,
+        "outside_store": 1,
+    }
+    assert [m.dst for m in moves] == [
+        str(q / "S/era5/6hr/swvl1/1979-01_swvl1.nc"),
+        str(q / "S/era5/6hr/swvl1/1979-02_swvl1.nc"),
+        str(q / "S/era5/6hr/swvl1/sub/a.nc"),
+    ]
+    assert all(m.kind == "quarantine" and m.note == "dropped" for m in moves)
+    assert (lsm / "1980_lsm.nc").exists()  # planning moves nothing
+
+
+def test_plan_moves_quarantine_cli(tmp_path):
+    store = tmp_path / "data"
+    (store / "a").mkdir(parents=True)
+    (store / "a" / "f.nc").write_bytes(b"x")
+    lst = tmp_path / "drop.txt"
+    lst.write_text(f"# drop\n{store / 'a'}\n\n")
+    out = tmp_path / "moves.yaml"
+    rc = plan_moves.main(
+        [
+            "quarantine",
+            "--paths",
+            str(lst),
+            "--store-root",
+            str(store),
+            "--quarantine-root",
+            str(tmp_path / "q"),
+            "--note",
+            "test",
+            "--out",
+            str(out),
+        ]
+    )
+    assert rc == 0
+    from whoi_cmip.manifest import MoveManifest, load
+
+    m = load(out, MoveManifest)
+    assert m.approved_by is None
+    assert len(m.moves) == 1 and m.moves[0].kind == "quarantine"
+    assert m.moves[0].dst.endswith("/a/f.nc")

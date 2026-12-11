@@ -549,6 +549,67 @@ Globus ls, which gives exact sizes and mtimes (no HEAD), and writes
 rollout level G-E1 (its files are not in the CDS layout of the `era5`
 tree).
 
+**Products from NASA Earthdata (MERRA-2)**: `source: {kind: cmr_opendap}`,
+and each group has an `opendap` block naming a CMR collection
+(`manifests/products/merra2.yaml`). `plan_product.py` lists the granules in
+NASA CMR (public, no login) and plans one file per variable and month: an
+Earthdata Cloud OPeNDAP subset of that variable and its coordinates, stored as
+`reanalysis/merra2/<collection>/<VAR>/MERRA2.<spec>.<VAR>.<YYYYMM>.nc`.
+The upstream stream number (`MERRA2_100` ... `MERRA2_401`) is not in the
+local name; the fetch manifest keeps the granule. Two granules for one month
+stop the plan. There is no `--offline`.
+
+**Earthdata login (each maintainer, once).** Downloads run with the
+login of whoever runs them, from their own home directory on HPC. Nothing goes
+in the repo, logs or chat, and nobody shares a login (a shared service
+account would be a question for WHOI IT). A new maintainer:
+
+1. Creates an Earthdata Login account (urs.earthdata.nasa.gov) and, in the
+   profile, authorizes the "NASA GESDISC DATA ARCHIVE" application. Without
+   it, downloads fail even with a valid login.
+2. Generates a user token in the profile ("Generate Token") and saves it on HPC:
+   ```bash
+   mkdir -p ~/.config/earthdata && chmod 700 ~/.config/earthdata
+   (umask 077; cat > ~/.config/earthdata/token)   # paste the token, Enter, Ctrl-D
+   ```
+   A token file readable by others is refused. Tokens expire (about 60
+   days). `download_product.py` prints which login it uses and the token's
+   expiry date, warns when under 14 days are left, and refuses an expired
+   token. To renew, generate a new token and overwrite the file.
+3. Checks it: a dry run of any MERRA-2 fetch manifest prints
+   `Earthdata login: token from ..., expires <date>`.
+
+Order (first found wins): `$EARTHDATA_TOKEN`, `~/.config/earthdata/token`,
+then a `~/.netrc` line `machine urs.earthdata.nasa.gov login <user> password
+<password>` (`chmod 600`; no expiry, but the password sits in a file). The
+token is sent only to `*.earthdata.nasa.gov`. Check outbound access from the
+login node and a compute node: `curl -sI https://opendap.earthdata.nasa.gov/
+| head -1`.
+
+```bash
+D=$(date +%F); R=runs/${D}_merra2; F=manifests/fetch/${D}-merra2.yaml
+STORE=/proj/cmip6/data; STAGING=/proj/cmip6/tmp/staging
+# L1: one variable, two years (24 small files). Check units (they are CMR's
+# metadata until a file confirms them), attributes, and the flux sign.
+uv run scripts/plan_product.py --product manifests/products/merra2.yaml \
+    --group M2TMNXSLV.5.12.4 --variable SLP --years 1980 1981 \
+    --store-root $STORE --out $R/plan-l1 --fetch-out $F
+uv run scripts/download_product.py --fetch $F --staging-root $STAGING --log $R/download-l1.parquet
+uv run scripts/download_product.py --fetch $F --staging-root $STAGING --log $R/download-l1.parquet --execute
+# then the full plan (no filters; ~5,600 files, ~60 GB at most) and the
+# download as a Slurm job, install and confirm as above. A later plan lists
+# only the months not yet in the store (monthly updates).
+```
+
+- Subsets have no size or checksum upstream. A file is accepted if it opens
+  as NetCDF, holds the variable with the expected units, and its time axis is
+  inside its month. A partial file is fetched again, not resumed.
+- Files get the CMR granule revision date as their mtime; a later plan
+  reports `present_differs` if CMR revises a granule (report only).
+- First install: uncomment the `merra2` entry in `manifests/catalogs.yaml`,
+  then build and check the catalog as for any product. Site edits at that
+  point are listed in `docs/todo.md` (MERRA-2).
+
 ## Updating ERA5
 
 Decision (2026-11-18): ERA5 is updated monthly from the Copernicus Climate

@@ -1,0 +1,103 @@
+# Reanalysis product manifest (schema: whoi_cmip.manifest.ProductManifest).
+# plan_product.py lists the granules of each collection in NASA CMR and writes
+# a fetch manifest of the (variable, month) files the store is missing: one
+# Earthdata Cloud OPeNDAP subset per file (the variable plus its coordinates).
+# The catalog builder (catalogs.yaml, builder: reanalysis) matches store paths
+# against the same groups.
+#
+# Store layout: /proj/cmip6/data/reanalysis/merra2/<collection>/<VAR>/
+#   MERRA2.<file spec>.<VAR>.<YYYYMM>.nc (NetCDF-4; .nc, as the catalog
+#   builders crawl *.nc)
+# Upstream names carry a stream number (MERRA2_100 1980-1991, 200 1992-2000,
+# 300 2001-2010, 400 from 2011; 401 for reprocessed months, e.g. 2021-06..09);
+# local names drop it, and the fetch manifest keeps the granule. Product tools
+# take --store-root /proj/cmip6/data.
+#
+# Same variables as 20crv3 (Brett, 2026-12-10), monthly means only:
+#   air.2m -> T2M, shum.2m -> QV2M, prmsl -> SLP (tavgM_2d_slv_Nx)
+#   lhtfl -> EFLUX, shtfl -> HFLUX, prate -> PRECTOT and PRECTOTCORR (both;
+#     PRECTOTCORR is the observation-corrected one) (tavgM_2d_flx_Nx)
+#   omega, uwnd, vwnd -> OMEGA, U, V on 42 pressure levels (instM_3d_asm_Np:
+#     monthly mean of the instantaneous 3-hourly fields)
+#   rhum.2m: none. MERRA-2 publishes no 2 m relative humidity (skipped;
+#     noted on the site).
+# Names are MERRA-2's own (no aliases), as 20crv3 keeps PSL's.
+#
+# Checked 2026-12-11:
+# - GES DISC retired its on-prem OPeNDAP (HTTP 410). CMR lists an Earthdata
+#   Cloud OPeNDAP URL for every granule; it redirects to Earthdata Login.
+#   Login: the runner's own Earthdata token (~/.config/earthdata/token) or
+#   ~/.netrc, never in the repo (docs/audit-runbook.md, "Adding a reanalysis
+#   product"). The account must have authorized "NASA GESDISC DATA ARCHIVE".
+# - Concept ids and DOIs from CMR (collections, version 5.12.4).
+# - Units below were read from CMR's variable metadata (UMM-Var) and then
+#   confirmed against downloaded files (ladders L1/L2, 2026-12-11: SLP
+#   1980-1981, every variable for 2021, 144 files, all passed). Units are
+#   never converted. Grid 0.5 x 0.625 deg (361 x 576); time is one step per
+#   file at 00:30 on day 1 of the month.
+# - EFLUX and HFLUX are upward positive (July 2021 global means +90 and
+#   +21 W m-2), as 20crv3's lhtfl and shtfl.
+# - U, V, OMEGA: 42 levels, 1000 to 0.1 hPa; below-ground points are
+#   missing (45% of the 1000 hPa level in July 2021).
+# - Each file keeps the upstream name (with stream) in its Filename attribute.
+# - Size (L2, zlib-compressed subsets): 2-D ~0.7 MB per variable-month, 3-D
+#   ~30 MB; 1.15 GB per year, ~54 GB for 1980 to 2026-10. 120 files took
+#   under 5 minutes (one Slurm job, sequential).
+schema_version: 1
+product: merra2
+title: NASA GMAO Modern-Era Retrospective analysis for Research and Applications, Version 2 (MERRA-2)
+# File specification version 5.12.4 (dots are not allowed in a version token).
+version: v5-12-4
+# Citation (checked 2026-12-11): the paper GMAO lists on
+# https://gmao.gsfc.nasa.gov/reanalysis/merra-2/docs/ and the collection DOIs
+# ("Each MERRA-2 file collection has its own citable DOI", GMAO "Citing
+# MERRA-2 Data" page; DOIs match CMR). Publisher as in CMR's collection
+# citation. GMAO asks for no acknowledgment sentence and states no licence
+# (CMR points to the EOSDIS data use guidance), so neither field is set.
+citation: >-
+  Gelaro, R. et al. (2017) The Modern-Era Retrospective Analysis for Research
+  and Applications, Version 2 (MERRA-2). J. Climate 30, 5419-5454,
+  doi:10.1175/JCLI-D-16-0758.1. Collections: GMAO (2015) MERRA-2
+  tavgM_2d_slv_Nx, doi:10.5067/AP1B0BA5PD2K; tavgM_2d_flx_Nx,
+  doi:10.5067/0JRLVL8YV2Y4; instM_3d_asm_Np, doi:10.5067/2E096JV59PK7
+  (Goddard Earth Sciences Data and Information Services Center, GES DISC).
+source:
+  kind: cmr_opendap
+groups:
+  - remote_dir: M2TMNXSLV.5.12.4        # 2 m temperature, specific humidity
+    frequency: mon
+    years: [1980, null]           # open end: up to the current year
+    level: 2m
+    file_pattern: "MERRA2.tavgM_2d_slv_Nx.{variable}.{date:%Y%m}.nc"
+    path_template: "{remote_dir}/{variable}/{file}"
+    variables: [T2M, QV2M]
+    expect: {units: {T2M: K, QV2M: kg kg-1}}
+    opendap: {concept_id: C1276812859-GES_DISC}
+  - remote_dir: M2TMNXSLV.5.12.4        # sea level pressure
+    frequency: mon
+    years: [1980, null]           # open end: up to the current year
+    level: msl
+    file_pattern: "MERRA2.tavgM_2d_slv_Nx.{variable}.{date:%Y%m}.nc"
+    path_template: "{remote_dir}/{variable}/{file}"
+    variables: [SLP]
+    expect: {units: {SLP: Pa}}
+    opendap: {concept_id: C1276812859-GES_DISC}
+  - remote_dir: M2TMNXFLX.5.12.4        # latent, sensible heat flux; precipitation
+    frequency: mon
+    years: [1980, null]           # open end: up to the current year
+    level: sfc
+    file_pattern: "MERRA2.tavgM_2d_flx_Nx.{variable}.{date:%Y%m}.nc"
+    path_template: "{remote_dir}/{variable}/{file}"
+    variables: [EFLUX, HFLUX, PRECTOT, PRECTOTCORR]
+    expect:
+      units: {EFLUX: W m-2, HFLUX: W m-2, PRECTOT: kg m-2 s-1, PRECTOTCORR: kg m-2 s-1}
+    opendap: {concept_id: C1276812868-GES_DISC}
+  - remote_dir: M2IMNPASM.5.12.4        # u, v, omega on 42 pressure levels
+    frequency: mon
+    years: [1980, null]           # open end: up to the current year
+    level: prs
+    file_pattern: "MERRA2.instM_3d_asm_Np.{variable}.{date:%Y%m}.nc"
+    path_template: "{remote_dir}/{variable}/{file}"
+    variables: [U, V, OMEGA]
+    expect: {units: {U: m s-1, V: m s-1, OMEGA: Pa s-1}}
+    opendap: {concept_id: C1276812904-GES_DISC, coords: [time, lev, lat, lon]}

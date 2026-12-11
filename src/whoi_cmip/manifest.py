@@ -10,6 +10,9 @@
   fetch leave out ``source`` and may use ``{date:...}`` file names. A ``cds``
   source (ERA5) fetches the groups that have a ``cds`` block from the
   Copernicus Climate Data Store; their end is open (resolved at plan time).
+  A ``cmr_opendap`` source (MERRA-2) lists granules in NASA CMR and fetches
+  one variable per file from Earthdata Cloud OPeNDAP (groups with an
+  ``opendap`` block); their end is open too.
 - ``fetch/<date>-<product>.yaml``: files to download for a product (generated
   by ``plan_product.py``; only files missing from the store).
 - ``globus.yaml``: Globus collections: the VAST staging destination and the
@@ -260,7 +263,10 @@ class Source(_Strict):
     # - globus: a collection in globus.yaml, base_url globus://<key>/<path>/
     #   (listed with Globus ls; downloaded with download_globus.py).
     # - cds: Copernicus Climate Data Store API (ERA5); no base_url.
-    kind: Literal["https_index", "globus", "cds"]
+    # - cmr_opendap: NASA CMR granule search + Earthdata Cloud OPeNDAP
+    #   subsets, one variable per file (MERRA-2); no base_url. Needs an
+    #   Earthdata login (token or ~/.netrc; opendap.find_credentials), never in the repo.
+    kind: Literal["https_index", "globus", "cds", "cmr_opendap"]
     base_url: str | None = None
     # cds only. A period is fetched once it is this many months old, so only
     # final ERA5 is planned (ERA5T is replaced about 2-3 months later).
@@ -275,9 +281,9 @@ class Source(_Strict):
     @model_validator(mode="after")
     def _kind(self) -> Source:
         v = self.base_url
-        if self.kind == "cds":
+        if self.kind in ("cds", "cmr_opendap"):
             if v is not None:
-                raise ValueError("a cds source takes no base_url")
+                raise ValueError(f"a {self.kind} source takes no base_url")
         else:
             scheme = {"https_index": "https://", "globus": "globus://"}[self.kind]
             if v is None:
@@ -320,6 +326,32 @@ class CdsRequest(_Strict):
         return v
 
 
+_CONCEPT_ID = re.compile(r"^C\d+-[A-Z0-9_]+$")
+
+
+class OpendapRequest(_Strict):
+    """Where a group's granules are (``cmr_opendap`` source). The planner
+    lists the collection's granules in CMR and asks Earthdata Cloud OPeNDAP
+    for one variable (plus ``coords``) per file."""
+
+    # CMR collection concept id, e.g. C1276812859-GES_DISC (M2TMNXSLV 5.12.4).
+    concept_id: str
+    # Coordinate variables requested with each variable.
+    coords: list[str] = Field(default_factory=lambda: ["time", "lat", "lon"])
+
+    @field_validator("concept_id")
+    @classmethod
+    def _cid(cls, v: str) -> str:
+        if not _CONCEPT_ID.match(v):
+            raise ValueError(f"not a CMR collection concept id: {v!r}")
+        return v
+
+    @field_validator("coords")
+    @classmethod
+    def _coords(cls, v: list[str]) -> list[str]:
+        return [_token(x) for x in v]
+
+
 class GroupExpect(_Strict):
     """Checked after download; never converted. variable -> units string."""
 
@@ -350,6 +382,9 @@ class ProductGroup(_Strict):
     # Fetchable from a cds source: daily files ({date:%Y-%m-%d}, the request
     # lists the hours in ``time``) or year files of monthly means ({year}).
     cds: CdsRequest | None = None
+    # Fetchable from a cmr_opendap source: one file per variable and month
+    # ({date:%Y%m}).
+    opendap: OpendapRequest | None = None
 
     @field_validator("remote_dir")
     @classmethod
@@ -422,6 +457,20 @@ class ProductGroup(_Strict):
             raise ValueError(f"{self.remote_dir}: cds groups need {{date}} or {{year}}")
         return self
 
+    @model_validator(mode="after")
+    def _opendap(self) -> ProductGroup:
+        if self.opendap is None:
+            return self
+        if self.cds is not None:
+            raise ValueError(f"{self.remote_dir}: both a cds and an opendap block")
+        if self.aliases:
+            raise ValueError(f"{self.remote_dir}: opendap groups use upstream names")
+        if date_spec(self.file_pattern) != "%Y%m":
+            raise ValueError(f"{self.remote_dir}: opendap files need {{date:%Y%m}}")
+        if dup := set(self.opendap.coords) & set(self.variables):
+            raise ValueError(f"{self.remote_dir}: coords also variables {sorted(dup)}")
+        return self
+
     @property
     def cds_variables(self) -> list[str]:
         """Variables updates plan (``variables`` minus ``cds.frozen_variables``)."""
@@ -492,6 +541,10 @@ class ProductManifest(_Strict):
     def is_cds(self) -> bool:
         return self.source is not None and self.source.kind == "cds"
 
+    @property
+    def is_opendap(self) -> bool:
+        return self.source is not None and self.source.kind == "cmr_opendap"
+
     @field_validator("product", "version")
     @classmethod
     def _tok(cls, v: str) -> str:
@@ -504,16 +557,34 @@ class ProductManifest(_Strict):
         for g in self.groups:
             if g.cds is not None and not self.is_cds:
                 raise ValueError(f"{g.remote_dir}: cds block needs a cds source")
+            if (g.opendap is not None) != self.is_opendap:
+                raise ValueError(
+                    f"{g.remote_dir}: a cmr_opendap source needs an opendap block "
+                    "in every group, and only there"
+                )
             # in a cds product, groups without a cds block are frozen history
-            if g.dated and self.source is not None and not self.is_cds:
+            if (
+                g.dated
+                and self.source is not None
+                and not (self.is_cds or self.is_opendap)
+            ):
                 raise ValueError(
                     f"{g.remote_dir}: {{date}} groups are catalog-only (no source)"
                 )
             yrs = g.years or self.years
             if g.yearly and yrs is None:
                 raise ValueError(f"{g.remote_dir}: {{year}} in file_pattern, no years")
-            if yrs is not None and yrs[1] is None and g.cds is None:
-                raise ValueError(f"{g.remote_dir}: open year range needs a cds block")
+            if g.opendap is not None and yrs is None:
+                raise ValueError(f"{g.remote_dir}: opendap groups need years")
+            if (
+                yrs is not None
+                and yrs[1] is None
+                and g.cds is None
+                and g.opendap is None
+            ):
+                raise ValueError(
+                    f"{g.remote_dir}: open year range needs a cds or opendap block"
+                )
             if yrs is not None and yrs[1] is not None and yrs[0] > yrs[1]:
                 raise ValueError(f"{g.remote_dir}: bad year range {list(yrs)}")
         cds_dirs = Counter(g.remote_dir for g in self.groups if g.cds is not None)
@@ -630,6 +701,12 @@ class FetchItem(_Strict):
     replaces: bool = False
     # why it was planned (missing / present_incomplete / present_preliminary)
     reason: str | None = None
+    # cmr_opendap items: an OPeNDAP subset (no size known in advance; the
+    # content check is the verification, and a partial file is never resumed),
+    # the month it must hold (YYYY-MM), and the upstream granule (provenance).
+    subset: bool = False
+    month: str | None = None
+    granule: str | None = None
 
     @model_validator(mode="after")
     def _verifiable(self) -> FetchItem:
@@ -645,6 +722,10 @@ class FetchItem(_Strict):
             return self
         if self.url is None:
             raise ValueError(f"{self.rel_path}: needs url or request")
+        if self.subset:
+            if self.variable_id is None or self.month is None:
+                raise ValueError(f"{self.rel_path}: subset item needs variable, month")
+            return self
         if self.size_bytes is None and self.checksum is None:
             raise ValueError(f"{self.rel_path}: needs size_bytes or checksum")
         return self

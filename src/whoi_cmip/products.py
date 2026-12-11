@@ -362,8 +362,9 @@ def fetch_items(status: pl.DataFrame) -> list[FetchItem]:
 def check_fetched(path: str | os.PathLike, item) -> str | None:
     """Content check for a downloaded file (``download.Check``). Returns the
     problem, or None if the file is a readable NetCDF holding the expected
-    variable (and units), with time inside the expected year. CDS items
-    (``request`` set) go to ``cds.check_fetched``."""
+    variable (and units), with time inside the expected year (and month, for
+    OPeNDAP subsets with ``month``). CDS items (``request`` set) go to
+    ``cds.check_fetched``."""
     if getattr(item, "request", None) is not None:
         from whoi_cmip import cds
 
@@ -395,4 +396,9 @@ def check_fetched(path: str | os.PathLike, item) -> str | None:
             return f"time not decodable: {row['time_first']!r} {row['time_units']!r}"
         if (y0, y1) != (year, year):
             return f"time {row['time_first']}..{row['time_last']} not within {year}"
+    month = getattr(item, "month", None)
+    if month is not None:
+        first, last = row["time_first"] or "", row["time_last"] or ""
+        if (first[:7], last[:7]) != (month, month):
+            return f"time {first or None}..{last or None} not within {month}"
     return None

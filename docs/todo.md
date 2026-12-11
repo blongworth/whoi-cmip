@@ -217,8 +217,9 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   2026-12-04, so the ~44k requests / ~2 TB estimate is high); L4 `scrontab` on the 8th, then
   `auto_install: additions` after two clean manual months.
 - [ ] **ERA5T rolling archive** (`docs/era5t-plan.md`; decided 2026-12-11):
-  T1 code (after `merra2` merges), T2 pilot, T3 fill, T4 daily by hand,
-  T5 schedule (`scripts/setup_schedule.py`), T6 site.
+  T1 code done 2026-12-11 (branch `era5t`, on `merra2`: merge `merra2`
+  first). Next: T2 pilot, T3 fill, T4 daily by hand, T5 schedule
+  (`scripts/setup_schedule.py`), T6 site.
 - [ ] **Service account** for the ERA5 and ERA5T jobs (Brett's account for
   now; move with `scripts/setup_schedule.py --install` / `--remove`).
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr

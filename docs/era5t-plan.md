@@ -1,6 +1,6 @@
 # ERA5T plan: rolling archive of the last 3 months
 
-Working plan for an agent (or person) on hydra. Status: 2026-12-11. Read
+Working plan for an agent (or person) on hydra. Status: 2026-12-11, T1 done. Read
 `CLAUDE.md` first; its rules win over anything here. Background:
 `docs/era5-plan.md` (ERA5, final data), `docs/audit-runbook.md` "Updating
 ERA5", `docs/audit-findings.md` ERA5 "ERA5T on the store",
@@ -49,9 +49,9 @@ Record each result (date, job id, counts, problems) in
 - Anything longer than a few seconds runs as a Slurm job. Dry runs first.
 - Never print, copy or log the CDS key.
 - If a result differs from the "Expect" line, stop and report.
-- Code phase (T1): the `merra2` branch changes `manifest.py` (`Source`),
-  `plan_product.py` and `download.py`, the same files this needs. Start T1
-  after `merra2` merges to `main`, or rebase onto it.
+- The `era5t` branch is built on `merra2` (both change `manifest.py`,
+  `plan_product.py`, `download.py`). Merge `merra2` to `main` first, then
+  `era5t`. T2 on needs both merged and pulled on hydra.
 
 ## Facts
 
@@ -154,115 +154,37 @@ refresh run (`MODE=refresh`):
 
 Brett also checks the Copernicus ERA5 known-issues page once a month.
 
-## Phase T1: code (offline, with tests)
+## Phase T1: code (done 2026-12-11)
 
-Reuse the ERA5 pipeline; no new pipeline.
+Built on branch `era5t` (rebased on `merra2`, which changes the same files;
+merge `merra2` first). Offline only, no store access. ERA5 is unchanged:
+`window: final` is the default and its tests pass as before.
 
-- `src/whoi_cmip/manifest.py`:
-  - `Source`: `window: final | rolling` (default `final`), `latency_days`,
-    `accept_expver: list[str]`.
-  - `ProductGroup`: allow cds groups with monthly files (`{date:%Y-%m}`)
-    besides daily and yearly (the `date_spec` helper exists).
-- `src/whoi_cmip/cds.py`:
-  - `rolling_window(today, lag, latency_days)`, next to `final_through` and
-    `default_window`.
-  - `expected()` handles monthly files.
-  - `status()` and `check_fetched()` use `accept_expver`.
-  - New `expired(m_rolling, m_final, store_root, today)`: the files eligible
-    to expire (uses `status()` on the ERA5 manifest).
-- `scripts/plan_product.py`: with `window: rolling`, the default window is
-  `rolling_window`. The "end after newest final month" refusal applies only
-  to `window: final`, so ERA5 is unchanged.
-- `src/whoi_cmip/download.py`: at the newest edge, a CDS "not available yet"
-  failure is status `not_yet_available`. It is retried next run and is not
-  an error.
-- `scripts/expire_rolling.py` (new):
-  `--product manifests/products/era5t.yaml --final manifests/products/era5.yaml --store-root /proj/cmip6/data [--execute]`.
-  Lists `cds.expired()`, applies the safeguards above, deletes with
-  `--execute`, writes `expire.jsonl`. No move manifest: there is nothing to
-  approve or roll back.
-- `manifests/products/era5t.yaml` (new):
-  - groups as in "What is kept";
-  - `source: {kind: cds, window: rolling, expver: "0005", accept_expver: ["0005", "0001"], final_lag_months: 3, latency_days: 6, auto_install: none}`;
-  - citation, licence and acknowledgment as ERA5, plus "preliminary ERA5T"
-    wording (CONFIRM Brett).
-- `manifests/catalogs.yaml`: an `era5t` entry:
-  - root `/proj/cmip6/data/era5t`, builder `reanalysis`, spec
-    `products/era5t.yaml`, output `whoi_era5t`;
-  - `enabled: false` until it is built and checked;
-  - caveats: preliminary; a rolling window; files removed once final ERA5
-    has them; can differ from final; cite as ERA5T.
-- `slurm/update_era5t.sbatch` (new), in this order:
-  1. plan (rolling window);
-  2. download;
-  3. install additions (auto only from T5);
-  4. `expire_rolling.py` (dry run until T5, then `--execute`);
-  5. rebuild, check and promote `whoi_era5t`;
-  6. write `report.md`.
+| Piece | What it does |
+|---|---|
+| `manifest.py` `Source` | `window: final \| rolling`, `latency_days` (6), `edge_days` (3), `accept_expver`; `ProductGroup` allows cds month files (`{date:%Y-%m}`); `FetchItem.accept_expver`, `FetchItem.edge`; `ScheduleManifest` |
+| `cds.py` | `rolling_window`, `window_for`, `edge_from`; month files in `expected()`; `expver_ok` (one accepted expver per file) in `status()` and `check_fetched()`; `rolling_files`, `final_holds`, `expired`; `refresh_rows`, `same_data` |
+| `plan_product.py` | rolling default window, no final-month refusal for rolling; `--refresh`; edge items in the fetch manifest |
+| `download.py`, `moves.py` | a failed edge item is `not_yet_available` (its `.bad` dropped); install marks it `deferred`, which does not block auto-approval |
+| `scripts/expire_rolling.py` | expiry with the safeguards above; dry run unless `--execute` (needs `--log`); `--max-files` cap |
+| `scripts/compare_refresh.py` | compares re-fetched files with the store; `--differs-out` fetch manifest for `plan_moves.py replace` |
+| `manifests/products/era5t.yaml` | the groups in "What is kept" (variable lists copied from `era5.yaml`; a test keeps them equal); citation wording CONFIRM (Brett) |
+| `manifests/catalogs.yaml` | `era5t` entry, `enabled: false` until T3 |
+| `slurm/update_era5t.sbatch` | plan, download, install additions, replace plan (refresh: only differing files), expire, catalog, freshness check, `report.md`. `MODE=daily\|refresh`, `EXPIRE=dry\|execute` (default dry) |
+| `manifests/schedule.yaml`, `scripts/setup_schedule.py` | scheduled jobs; dry run, `--install`, `--remove`, `--only`; preflight as above |
+| `tests/test_era5t.py` | window dates, month files, expver, edge, expiry (CLI dry/execute/re-check/cap/refusals), refresh, plan CLI, schedule |
 
-  `MODE=refresh` runs the weekly re-fetch and compare instead. The steps
-  are copied from `slurm/update_product.sbatch`; ERA5's job is not changed.
-- **Schedule setup for any account**, so moving to a service account is one
-  command on each account:
-  - `manifests/schedule.yaml` (new): one entry per job, with `name`, `cron`,
-    `command` (an `sbatch --export=...` line run from the repo root),
-    `enabled` and `needs` (e.g. `cdsapirc`). The script hard-codes no job
-    list. Entries:
+The job promotes `whoi_era5t` with `--allow-drop` (the window moves) and only
+once a live copy exists: the first promotion is by hand (T3). A run fails
+(exit 1, mail) on download errors, a refresh difference, a re-check that kept
+a file, a refused cap, a catalog failure, or no new hourly day for 9 days
+(`report.md`: **STALE**).
 
-    | name | cron | job | enabled |
-    |---|---|---|---|
-    | `era5t-daily` | `0 9 * * *` | `slurm/update_era5t.sbatch` | yes |
-    | `era5t-weekly-refresh` | `0 12 * * 0` | same, `MODE=refresh` | yes |
-    | `era5-monthly` | `0 6 8 * *` | `slurm/update_product.sbatch` | no, until `era5-plan.md` phase 3 |
-
-  - `scripts/setup_schedule.py` (new; runs on the hydra login node in
-    seconds):
-    - Dry run by default: prints the block it would install and a diff
-      against the current `scrontab -l`.
-    - `--install` writes the block; `--remove` takes it out (the old account,
-      after a handover); `--only <name>` limits it to some entries.
-    - Owns only a marked block (`# >>> whoi-cmip schedule (managed) >>>` to
-      `# <<< whoi-cmip schedule (managed) <<<`) and leaves the account's
-      other entries alone. Re-running replaces the block.
-    - Writes absolute paths (the repo checkout, `uv`, `logs/`); each entry
-      `cd`s to the repo first. It refuses to run from a `.worktrees/`
-      checkout or a dirty tree, so jobs run committed code.
-    - Preflight, each check reported pass or fail; `--install` is refused if
-      any check fails:
-      - `scrontab` and `sbatch` are on PATH;
-      - `uv sync --frozen` works;
-      - `logs/` is writable;
-      - for `needs: cdsapirc`, `~/.cdsapirc` exists with mode 600 (checked
-        with `stat` only, never read or printed);
-      - write access to `/proj/cmip6/updates/<product>`,
-        `/proj/cmip6/tmp/staging/<product>`, the product's store dir and
-        `/proj/cmip6/catalog/live`;
-      - the CDS is reachable (`curl -sI`).
-
-      The CDS licences can't be checked this way. The script reminds the
-      user to accept the four ERA5 licences on a new account.
-    - Prints the handover steps but never runs them: install on the new
-      account, `--remove` on the old one, then read the next `report.md`.
-- Tests:
-  - rolling-window dates across month and year ends;
-  - monthly-file `expected()`;
-  - expver acceptance;
-  - expiry on a tmp store:
-    - deletes only out-of-window files whose ERA5 file is `0001`;
-    - keeps them when the ERA5 file is missing, ERA5T or unreadable;
-    - refuses paths outside the tree and non-rolling products;
-    - honours the cap;
-  - ERA5 planning unchanged;
-  - `era5t` variables equal ERA5's updated variables;
-  - schedule (with `scrontab` stubbed):
-    - block rendering;
-    - replace and remove leave other lines alone;
-    - disabled entries are left out;
-    - a failed preflight blocks `--install`.
-
-Gate: `uv run ruff check && uv run ruff format --check && uv run pytest`
-pass. `plan_product.py` for `era5` with a fixed `--today` gives the same
-output before and after.
+Schedule notes:
+- Entries are `#SCRON -t 00:05:00` wrapper jobs that run the `sbatch` line
+  with `PATH` set to the directories of `uv` and `sbatch`.
+- `scrontab` options (partition, account) can be added under
+  `scron_options` in `schedule.yaml` if hydra needs them.
 
 ## Phase T2: pilot
 
@@ -336,19 +258,24 @@ monthly run on the 8th. Expiry runs as a dry run. Read its list:
 - nothing from inside the window;
 - nothing under any other tree.
 
-**STOP**: the first time, Brett runs
-`uv run scripts/expire_rolling.py --product $P --final manifests/products/era5.yaml --store-root $STORE --execute`
-by hand.
+**STOP**: the first time, Brett runs it by hand:
 
-Run `MODE=refresh` once and check the comparison report.
+```bash
+uv run scripts/expire_rolling.py --product $P --final manifests/products/era5.yaml \
+    --store-root $STORE --out $R/expire --log $R/expire.jsonl --execute
+```
+
+Run `sbatch --export=ALL,MODE=refresh slurm/update_era5t.sbatch` once and
+check `refresh.md` in its run dir.
 
 Gate: no gaps in the window, catalog checks pass every day, and the expiry
 list was right.
 
 ## Phase T5: automate
 
-1. Set `auto_install: additions` in `era5t.yaml` (commit) and switch the job
-   to `expire_rolling.py --execute` (commit).
+1. Set `auto_install: additions` in `era5t.yaml` (commit). Expiry deletes
+   from now on: the scheduled entries pass `EXPIRE=execute`
+   (`manifests/schedule.yaml`).
 2. On Brett's account, from the main checkout (not a worktree), run the dry
    run:
 

@@ -406,6 +406,20 @@ def items(manifest: RepairManifest | FetchManifest) -> Sequence[Item]:
     return [a for a in manifest.actions if a.action == "redownload"]
 
 
+# Download statuses that, for an ``edge`` item (the newest days of a rolling
+# window), mean the CDS does not serve the file yet: not_yet_available.
+EDGE_FAILURES = {"error", "content_bad"}
+
+
+def _edge(r: Result, a: Item) -> Result:
+    """Re-label a failed edge item as not_yet_available and drop its .bad
+    (it is fetched again by the next run)."""
+    if getattr(a, "edge", False) and r.status in EDGE_FAILURES:
+        Path(r.dst + ".bad").unlink(missing_ok=True)
+        r.status = "not_yet_available"
+    return r
+
+
 def run(
     manifest: RepairManifest | FetchManifest,
     staging_root: str | os.PathLike,
@@ -463,9 +477,11 @@ def run(
     else:
         ex = ThreadPoolExecutor(workers)
         results = ex.map(fn, units)
+    by_path = {a.rel_path: a for a in todo}
     try:
         for rs in results:
             for r in rs:
+                r = _edge(r, by_path[r.drs_rel_path])
                 if progress:
                     progress(len(out), len(todo), r)
                 out.append(r)

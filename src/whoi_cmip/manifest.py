@@ -277,6 +277,23 @@ class Source(_Strict):
     # "additions": plan_moves.py install --auto-approve may approve pure
     # additions that passed every check. Replacements are never auto-approved.
     auto_install: Literal["none", "additions"] = "none"
+    # cds only. "final": plan up to the newest final month (ERA5).
+    # "rolling": plan from the day after the newest final month to today
+    # minus latency_days (ERA5T, docs/era5t-plan.md); files are expired
+    # (expire_rolling.py) once the final product holds their period.
+    window: Literal["final", "rolling"] = "final"
+    latency_days: int = 6
+    # cds only: expver values a fetched or present file may hold (each file
+    # one value). Empty: [expver]. ERA5T: ["0005", "0001"] (a period the CDS
+    # already serves as final is kept, so the rolling window has no gap).
+    accept_expver: list[str] = Field(default_factory=list)
+    # cds rolling only: the newest days of the window (latency edge) where a
+    # failed download is "not_yet_available", retried next run.
+    edge_days: int = 3
+
+    @property
+    def accepted_expvers(self) -> list[str]:
+        return self.accept_expver or [self.expver]
 
     @model_validator(mode="after")
     def _kind(self) -> Source:
@@ -299,6 +316,12 @@ class Source(_Strict):
                 )
         if self.final_lag_months < 0:
             raise ValueError("final_lag_months must be >= 0")
+        if self.latency_days < 0 or self.edge_days < 0:
+            raise ValueError("latency_days and edge_days must be >= 0")
+        if self.kind != "cds" and (self.window != "final" or self.accept_expver):
+            raise ValueError("window and accept_expver are for cds sources")
+        if self.accept_expver and self.expver not in self.accept_expver:
+            raise ValueError(f"accept_expver must include expver {self.expver}")
         return self
 
 
@@ -449,9 +472,14 @@ class ProductGroup(_Strict):
                 f"{self.remote_dir}: every variable is frozen; drop the cds block"
             )
         if self.dated:
-            if date_spec(self.file_pattern) != "%Y-%m-%d":
-                raise ValueError(f"{self.remote_dir}: cds date files need %Y-%m-%d")
-            if not isinstance(self.cds.request.get("time"), list):
+            spec = date_spec(self.file_pattern)
+            if spec not in ("%Y-%m-%d", "%Y-%m"):
+                raise ValueError(
+                    f"{self.remote_dir}: cds date files need %Y-%m-%d or %Y-%m"
+                )
+            if spec == "%Y-%m-%d" and not isinstance(
+                self.cds.request.get("time"), list
+            ):
                 raise ValueError(f"{self.remote_dir}: daily cds files need a time list")
         elif not self.yearly:
             raise ValueError(f"{self.remote_dir}: cds groups need {{date}} or {{year}}")
@@ -479,7 +507,12 @@ class ProductGroup(_Strict):
 
     @property
     def cds_daily(self) -> bool:
-        return self.cds is not None and self.dated
+        return self.cds is not None and date_spec(self.file_pattern) == "%Y-%m-%d"
+
+    @property
+    def cds_monthly(self) -> bool:
+        """One file per month (``{date:%Y-%m}``), e.g. ERA5T monthly means."""
+        return self.cds is not None and date_spec(self.file_pattern) == "%Y-%m"
 
     @property
     def dated(self) -> bool:
@@ -693,6 +726,11 @@ class FetchItem(_Strict):
     time_first: str | None = None
     time_last: str | None = None
     expver: str | None = None
+    # expver values the file may hold (one per file); None: [expver]
+    accept_expver: list[str] | None = None
+    # rolling windows: the file is in the newest days, which the CDS may not
+    # serve yet; a failed download is "not_yet_available", not an error
+    edge: bool = False
     # an existing store file of the same dataset: variable name, units, grid
     # and levels must match it. For a replacement, the file being replaced.
     reference_path: str | None = None
@@ -1055,3 +1093,52 @@ def dump(obj: BaseModel, path: str | os.PathLike, header: str | None = None) -> 
     tmp.write_text(text)
     tmp.replace(path)
     return path
+
+
+class ScheduledJob(_Strict):
+    """One scrontab entry (manifests/schedule.yaml; scripts/setup_schedule.py)."""
+
+    name: str
+    # five cron fields, e.g. "0 9 * * *"
+    cron: str
+    # run from the repo root; starts with sbatch
+    command: str
+    enabled: bool = True
+    # what the account needs: "cdsapirc" (a ~/.cdsapirc, mode 600)
+    needs: list[Literal["cdsapirc"]] = Field(default_factory=list)
+    # product manifest whose store dir, run dir and staging dir must be writable
+    product: str | None = None
+    note: str | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        return _token(v)
+
+    @field_validator("cron")
+    @classmethod
+    def _cron(cls, v: str) -> str:
+        if len(v.split()) != 5:
+            raise ValueError(f"cron needs five fields: {v!r}")
+        return v
+
+    @field_validator("command")
+    @classmethod
+    def _command(cls, v: str) -> str:
+        if not v.startswith("sbatch ") or "\n" in v:
+            raise ValueError(f"command must be one sbatch line: {v!r}")
+        return v
+
+
+class ScheduleManifest(_Strict):
+    schema_version: Literal[1] = 1
+    # #SCRON options for the small wrapper job that submits each sbatch
+    scron_options: list[str] = Field(default_factory=lambda: ["-t 00:05:00"])
+    jobs: list[ScheduledJob]
+
+    @model_validator(mode="after")
+    def _unique(self) -> ScheduleManifest:
+        names = [j.name for j in self.jobs]
+        if len(set(names)) != len(names):
+            raise ValueError(f"duplicate job names {names}")
+        return self

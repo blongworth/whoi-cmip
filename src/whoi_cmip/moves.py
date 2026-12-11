@@ -233,9 +233,10 @@ def plan_install_moves(
 ) -> tuple[list[Move], pl.DataFrame]:
     """Install moves for staged product files.
 
-    Report statuses: planned / not_staged / staged_size_mismatch /
-    staged_checksum_mismatch / collision / replacement (left to
-    ``plan_replace_moves``).
+    Report statuses: planned / not_staged / deferred (an ``edge`` item of a
+    rolling window the CDS did not serve yet; next run) /
+    staged_size_mismatch / staged_checksum_mismatch / collision /
+    replacement (left to ``plan_replace_moves``).
     """
     staging, store = Path(staging_root), Path(store_root)
     moves: list[Move] = []
@@ -245,7 +246,7 @@ def plan_install_moves(
         if it.replaces:
             status = "replacement"
         elif not staged.exists():
-            status = "not_staged"
+            status = "deferred" if it.edge else "not_staged"
         elif it.size_bytes is not None and staged.stat().st_size != it.size_bytes:
             status = "staged_size_mismatch"
         elif verify and it.checksum and sha256_file(staged) != it.checksum.lower():
@@ -371,7 +372,8 @@ def auto_approvable(
     if policy != "additions":
         return f"auto_install is {policy!r}"
     # replacements are planned separately (plan_replace_moves), never here
-    other = report.filter(~pl.col("status").is_in(["planned", "replacement"]))
+    ok = ["planned", "replacement", "deferred"]
+    other = report.filter(~pl.col("status").is_in(ok))
     if other.height:
         return f"{other.height} candidates not planned ({sorted(set(other['status']))})"
     if not moves:

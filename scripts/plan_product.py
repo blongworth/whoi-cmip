@@ -45,6 +45,17 @@ other dates (backfill, ERA5T audit).
     # ERA5T audit of everything from the new CDS on
     ... --window 2022-01-01 2026-08-31 --check-expver
 
+Rolling CDS products (ERA5T, source window: rolling; docs/era5t-plan.md)
+default to the window from the day after the newest final month to
+latency_days ago. Missing files in the newest edge_days are "edge" items: a
+failed download there is not_yet_available, not an error. --refresh (weekly)
+also re-fetches every month file in the window and one day per variable, to
+compare with the store (compare_refresh.py).
+
+    uv run scripts/plan_product.py --product manifests/products/era5t.yaml \
+        --store-root /proj/cmip6/data --out $R/plan --fetch-out $R/fetch.yaml \
+        --check-expver [--refresh]
+
 CMR/OPeNDAP products (MERRA-2, source kind cmr_opendap) are planned from the
 CMR granule list (public; no login): one file per variable and upstream
 month, an Earthdata Cloud OPeNDAP subset. No size is known in advance;
@@ -132,6 +143,11 @@ def cds_report_md(m, status: pl.DataFrame, start, end, args) -> str:
         (
             f"- source: CDS, final ERA5 (expver {m.source.expver}), "
             f"lag {m.source.final_lag_months} months"
+            if m.source.window == "final"
+            else f"- source: CDS, rolling window (expver "
+            f"{'/'.join(m.source.accepted_expvers)}), latency "
+            f"{m.source.latency_days} days"
+            + (", refresh" if getattr(args, "refresh", False) else "")
         ),
         f"- window: {start} to {end}"
         + (" (expver checked)" if args.check_expver else ""),
@@ -162,10 +178,14 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
     if args.offline or args.scan or args.years:
         ap.error("cds products take --window, not --offline/--scan/--years")
     today = args.today or date.today()
-    start, end = args.window or cds.default_window(today, m.source.final_lag_months)
-    final = cds.final_through(today, m.source.final_lag_months)
-    if end > final:
-        ap.error(f"window ends {end}, after the newest final month ({final})")
+    rolling = m.source.window == "rolling"
+    if args.refresh and not rolling:
+        ap.error("--refresh is for rolling products (ERA5T)")
+    start, end = args.window or cds.window_for(m, today)
+    if not rolling:
+        final = cds.final_through(today, m.source.final_lag_months)
+        if end > final:
+            ap.error(f"window ends {end}, after the newest final month ({final})")
     exp = cds.expected(m, start, end)
     if args.group:
         exp = exp.filter(pl.col("group").is_in(args.group))
@@ -175,6 +195,8 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
         ap.error("no expected files in the window after --group/--variable")
     print(f"{m.product}: {exp.height} expected files {start}..{end}", file=sys.stderr)
     status = cds.status(exp, m, args.store_root, check_expver=args.check_expver)
+    if args.refresh:
+        status = cds.refresh_rows(status, today)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -182,7 +204,7 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
     out.with_suffix(".md").write_text(cds_report_md(m, status, start, end, args))
     print(cds.summary(status), file=sys.stderr)
     if args.fetch_out:
-        items = cds.fetch_items(status, m)
+        items = cds.fetch_items(status, m, cds.edge_from(m, end))
         fm = FetchManifest(
             created=datetime.now(UTC),
             created_by=f"plan_product.py ({getpass.getuser()})",
@@ -211,7 +233,7 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
 
 
 def plan_opendap(m: ProductManifest, args, ap, get: opendap.Getter | None) -> int:
-    if args.offline or args.window or args.check_expver:
+    if args.offline or args.window or args.check_expver or args.refresh:
         ap.error("cmr_opendap products take --years/--group/--variable only")
     try:
         exp = opendap.expected(
@@ -296,10 +318,16 @@ def main(
         type=date.fromisoformat,
         nargs=2,
         metavar=("START", "END"),
-        help="cds: plan these dates (default: 12 months to the newest final)",
+        help="cds: plan these dates (default: 12 months to the newest final; "
+        "rolling: the ERA5T window)",
     )
     ap.add_argument(
         "--today", type=date.fromisoformat, help="cds, cmr_opendap: plan as of"
+    )
+    ap.add_argument(
+        "--refresh",
+        action="store_true",
+        help="cds rolling: also re-fetch month files and a day per variable",
     )
     ap.add_argument(
         "--check-expver",

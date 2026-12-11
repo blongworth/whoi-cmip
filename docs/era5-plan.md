@@ -296,13 +296,5 @@ deadline; whether they want ERA5T as a separate rolling collection (draft
 in `audit-findings.md`, "ERA5T on the store"); 1hr `geopotential`. Attach
 `docs/era5-variables.pdf`.
 
-4b. If yes, design (decided 2026-11-18): its own tree and catalog
-(`whoi_era5t`), never mixed into `era5/reanalysis`; a rolling window from the
-newest final month to about 5 days ago; the updated groups' variables.
-Code to write first (plan it with the maintainer):
-- `manifests/products/era5t.yaml`: `expver: "0005"`, no final lag (needs a
-  "latest available" end instead of `final_through`);
-- expiry: quarantine ERA5T months once the final tree has them;
-- a daily or weekly job;
-- republication: ERA5T can be reissued (January 2025) with no flag on the
-  CDS; detecting it means re-fetching the window and comparing.
+4b. Decided 2026-12-11 (go ahead, not waiting on the PI answer): a
+separate rolling `era5t` collection. Plan: `docs/era5t-plan.md`.

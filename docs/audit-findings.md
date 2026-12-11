@@ -878,7 +878,8 @@ created by Brett (`blongworth:sg-cmip6-mgr`, 755).
   units, CF-1.7. `expver` `0005` on every step. The monthly file is chunked
   `[1, 721, 1440]` (CDS's choice for one step).
 - Install plans `moves-add.yaml` (1hr) and `moves-add-mon.yaml` (monthly):
-  1 `planned` each; unapproved; apply dry run clean.
+  1 `planned` each. Approved and applied (BL 2026-12-11); both files on the
+  store under `data/era5t`. T2 gate passed.
 
 ### GLORYS12V1 (cataloged; open: duplicates)
 - **Monthly: 36 duplicate `_(1).nc` files.** 2019-2021 each have 24 files,

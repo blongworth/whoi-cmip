@@ -47,6 +47,7 @@ RUNS="${RUNS:-/proj/cmip6/updates}"
 CATALOG="${CATALOG:-/proj/cmip6/catalog}"
 CATALOGS_YAML="${CATALOGS_YAML:-manifests/catalogs.yaml}"
 WORKERS="${WORKERS:-4}"
+read -r -a download_args <<< "${DOWNLOAD_ARGS:-}"
 STAMP="${STAMP:-$(date -u +%F)$([[ $MODE == refresh ]] && echo _refresh)}"
 OUTPUT="whoi_${PRODUCT}"
 
@@ -80,7 +81,7 @@ dl_rc=0
 if ((n_items > 0)); then
     py scripts/download_product.py --fetch "$F" --staging-root "$S" \
         --log "$R/download.parquet" --workers "$WORKERS" --execute \
-        ${DOWNLOAD_ARGS:-} || dl_rc=$?
+        "${download_args[@]}" || dl_rc=$?
 fi
 ((dl_rc == 0)) || rc=1
 

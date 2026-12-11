@@ -44,6 +44,7 @@ CATALOGS_YAML="${CATALOGS_YAML:-manifests/catalogs.yaml}"
 WORKERS="${WORKERS:-4}"
 STAMP="${STAMP:-$(date -u +%F)}"
 read -r -a plan_args <<< "${PLAN_ARGS:-}"
+read -r -a download_args <<< "${DOWNLOAD_ARGS:-}"
 
 R="$RUNS/$PRODUCT/$STAMP"
 S="$STAGING/$PRODUCT/$STAMP"
@@ -69,7 +70,7 @@ dl_rc=0
 if (( n_items > 0 )); then
     py scripts/download_product.py --fetch "$F" --staging-root "$S" \
         --log "$R/download.parquet" --workers "$WORKERS" --execute \
-        ${DOWNLOAD_ARGS:-} || dl_rc=$?  # e.g. DOWNLOAD_ARGS=--month-requests
+        "${download_args[@]}" || dl_rc=$?  # e.g. DOWNLOAD_ARGS=--month-requests
 fi
 
 # 3. additions: auto-approved only if the product allows it and all passed

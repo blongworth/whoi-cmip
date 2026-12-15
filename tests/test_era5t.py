@@ -224,16 +224,22 @@ def test_status_accepts_final_and_preliminary(mt, tmp_path):
     s = tmp_path / "data"
     write_cds_nc(s / TDAY.format("2026-10-01"), day_times(date(2026, 10, 1)), "0005")
     write_cds_nc(s / TDAY.format("2026-10-02"), day_times(date(2026, 10, 2)), "0001")
-    write_cds_nc(  # mixed: not one expver
+    write_cds_nc(  # mixed, both accepted (final/ERA5T boundary)
         s / TDAY.format("2026-10-03"),
         day_times(date(2026, 10, 3)),
         ["0001", "0001", "0005", "0005"],
     )
-    exp = cds.expected(mt, date(2026, 10, 1), date(2026, 10, 3)).filter(
+    write_cds_nc(  # mixed with an unaccepted value
+        s / TDAY.format("2026-10-04"),
+        day_times(date(2026, 10, 4)),
+        ["0001", "0001", "0002", "0005"],
+    )
+    exp = cds.expected(mt, date(2026, 10, 1), date(2026, 10, 4)).filter(
         group="single-levels/6hr"
     )
     st = cds.status(exp, mt, s, check_expver=True)
     assert st["status"].to_list() == [
+        "present_ok",
         "present_ok",
         "present_ok",
         "present_preliminary",
@@ -260,7 +266,8 @@ def _titem(rel, d: date, accept=("0005", "0001"), edge=False) -> FetchItem:
         ("0005", True),
         ("0001", True),
         ("0002", False),
-        (["0001", "0001", "0005", "0005"], False),
+        (["0001", "0001", "0005", "0005"], True),
+        (["0001", "0001", "0002", "0005"], False),
     ],
 )
 def test_check_fetched_accept(tmp_path, ev, ok):
@@ -268,6 +275,15 @@ def test_check_fetched_accept(tmp_path, ev, ok):
     f = write_cds_nc(tmp_path / "x.nc", day_times(d), ev)
     got = check_fetched(f, _titem("x.nc", d))
     assert (got is None) == ok, got
+
+
+def test_check_fetched_final_rejects_mix(tmp_path):
+    """Final ERA5 (one accepted expver) still rejects a 0001/0005 mix."""
+    d = date(2026, 10, 5)
+    f = write_cds_nc(tmp_path / "x.nc", day_times(d), ["0001", "0001", "0005", "0005"])
+    assert check_fetched(f, _titem("x.nc", d, accept=("0001",))) is not None
+    assert not cds.expver_ok(["0001", "0005"], ["0001"])
+    assert not cds.expver_ok([], ["0001"])
 
 
 # --- edge --------------------------------------------------------------------

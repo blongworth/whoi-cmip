@@ -265,8 +265,11 @@ def expected(m: ProductManifest, start: date, end: date) -> pl.DataFrame:
 
 
 def expver_ok(ev: list[str], accepted: list[str]) -> bool:
-    """Every step has the same expver, and it is an accepted one."""
-    return len(set(ev)) == 1 and ev[0] in accepted
+    """Every step's expver is an accepted one. With one accepted value (final
+    ERA5) that means all steps are the same; a rolling product accepting
+    ``0005`` and ``0001`` takes a mix, which is normal at the final/ERA5T
+    boundary (accumulations at 00:00 of the first ERA5T day are final)."""
+    return bool(ev) and set(ev) <= set(accepted)
 
 
 def read_expver(path: str | os.PathLike) -> tuple[int | None, list[str] | None]:

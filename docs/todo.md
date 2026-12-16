@@ -253,7 +253,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   T1 code done and merged to `main` 2026-12-11. T2 pilot downloaded and
   checked (`audit-findings.md`, "ERA5T pilot"); installs wait for approval.
   Next: T3 fill, T4 daily by hand, T5 schedule (`scripts/setup_schedule.py`),
-  T6 site (includes turning on execution of `site/notebooks/era5.ipynb`).
+  T6 site (includes checking the ERA5T sections of `site/notebooks/era5.ipynb`).
 - [ ] **Service account** for the ERA5 and ERA5T jobs (Brett's account for
   now; move with `scripts/setup_schedule.py --install` / `--remove`).
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr

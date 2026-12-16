@@ -72,6 +72,10 @@ source:
   expver: "0001"
   # "additions" once two manual monthly runs were clean (ladder L4)
   auto_install: none
+  # CDS API values where the CDS renamed a variable (2026-12-15; old value
+  # fails). Store paths, catalog and the name in the files (e) are unchanged.
+  request_names:
+    evaporation: total_evaporation
 
 # ECMWF short name in the files, per catalog variable_id (see the header).
 # Multi-variable 1 deg files list theirs, sorted.

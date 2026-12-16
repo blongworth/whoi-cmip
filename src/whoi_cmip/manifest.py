@@ -290,6 +290,14 @@ class Source(_Strict):
     # cds rolling only: the newest days of the window (latency edge) where a
     # failed download is "not_yet_available", retried next run.
     edge_days: int = 3
+    # cds only: variable_id -> the CDS API value, where the CDS renamed a
+    # variable but the store keeps its name (2026-12-15: evaporation ->
+    # total_evaporation; the data and the short name in the files, e, are
+    # unchanged). Only the request uses it; paths and catalog keep the key.
+    request_names: dict[str, str] = Field(default_factory=dict)
+
+    def request_name(self, variable_id: str) -> str:
+        return self.request_names.get(variable_id, variable_id)
 
     @property
     def accepted_expvers(self) -> list[str]:
@@ -320,6 +328,8 @@ class Source(_Strict):
             raise ValueError("latency_days and edge_days must be >= 0")
         if self.kind != "cds" and (self.window != "final" or self.accept_expver):
             raise ValueError("window and accept_expver are for cds sources")
+        if self.kind != "cds" and self.request_names:
+            raise ValueError("request_names is for cds sources")
         if self.accept_expver and self.expver not in self.accept_expver:
             raise ValueError(f"accept_expver must include expver {self.expver}")
         return self
@@ -627,6 +637,8 @@ class ProductManifest(_Strict):
         ids = {g.variable_id(v) for g in self.groups for v in g.variables}
         if bad := sorted(set(self.nc_names) - ids):
             raise ValueError(f"nc_names for unknown variables {bad}")
+        if self.source and (bad := sorted(set(self.source.request_names) - ids)):
+            raise ValueError(f"request_names for unknown variables {bad}")
         rows = self.expand()
         dup = [p for p, n in Counter(r["rel_path"] for r in rows).items() if n > 1]
         if dup:

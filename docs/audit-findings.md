@@ -881,6 +881,18 @@ created by Brett (`blongworth:sg-cmip6-mgr`, 755).
   1 `planned` each. Approved and applied (BL 2026-12-11); both files on the
   store under `data/era5t`. T2 gate passed.
 
+**CDS rename: evaporation -> total_evaporation (2026-12-15).** From
+2026-12-15 every CDS response warned: "Evaporation" is now "Total
+evaporation", API value `total_evaporation`; the data are unchanged;
+requests with the old value `evaporation` will fail. Seen in the
+`update_era5t` T3 job logs. Fix: `source.request_names` in the product
+manifest (`evaporation: total_evaporation` in `era5.yaml` and `era5t.yaml`);
+only the CDS request changes, store paths, catalog `variable_id` and the
+name in the files (`e`) stay. The ERA5 1hr/monthly backfill plans of
+2026-12-11 have no `evaporation` items, so nothing running is affected.
+Open: confirm on the first new fetch that the file still holds `e`
+(`check_fetched` reports `content_bad` if not).
+
 ### GLORYS12V1 (cataloged; open: duplicates)
 - **Monthly: 36 duplicate `_(1).nc` files.** 2019-2021 each have 24 files,
   `mercatorglorys12v1_gl12_mean_YYYYMM.nc` and `..._(1).nc`. Two pairs compared

@@ -144,11 +144,18 @@ def edge_from(m: ProductManifest, end: date) -> date | None:
 
 
 def _request(
-    g: ProductGroup, var: str, year: int, months: list[int], day: int | None
+    m: ProductManifest,
+    g: ProductGroup,
+    var: str,
+    year: int,
+    months: list[int],
+    day: int | None,
 ) -> dict:
+    """The CDS request for one file; ``variable`` is the API value
+    (``source.request_names``), which can differ from the store's name."""
     r: dict = {
         "product_type": [g.cds.product_type],
-        "variable": [var],
+        "variable": [m.source.request_name(var)],
         "year": [f"{year:04d}"],
         "month": [f"{m:02d}" for m in months],
     }
@@ -204,7 +211,7 @@ def expected(m: ProductManifest, start: date, end: date) -> pl.DataFrame:
                             "variable_id": var,
                             "period": f"{d.year:04d}-{d.month:02d}",
                             "request": json.dumps(
-                                _request(g, var, d.year, [d.month], None)
+                                _request(m, g, var, d.year, [d.month], None)
                             ),
                             "n_steps": 1,
                             "time_first": t,
@@ -225,7 +232,7 @@ def expected(m: ProductManifest, start: date, end: date) -> pl.DataFrame:
                             "variable_id": var,
                             "period": d.isoformat(),
                             "request": json.dumps(
-                                _request(g, var, d.year, [d.month], d.day)
+                                _request(m, g, var, d.year, [d.month], d.day)
                             ),
                             "n_steps": len(times),
                             "time_first": f"{d.isoformat()}T{times[0]}:00",
@@ -252,7 +259,7 @@ def expected(m: ProductManifest, start: date, end: date) -> pl.DataFrame:
                         "rel_path": _local(m, g, var, {"year": y}),
                         "variable_id": var,
                         "period": str(y),
-                        "request": json.dumps(_request(g, var, y, months, None)),
+                        "request": json.dumps(_request(m, g, var, y, months, None)),
                         "n_steps": len(months),
                         "time_first": f"{y:04d}-{first:02d}-01T00:00:00",
                         "time_last": f"{y:04d}-{last:02d}-01T00:00:00",

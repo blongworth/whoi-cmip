@@ -45,6 +45,10 @@ source:
   accept_expver: ["0005", "0001"]
   # "additions" from T5 (docs/era5t-plan.md), after the daily runs by hand
   auto_install: none
+  # CDS API values where the CDS renamed a variable (2026-12-15; old value
+  # fails). Store paths, catalog and the name in the files (e) are unchanged.
+  request_names:
+    evaporation: total_evaporation
 
 nc_names:
   10m_u_component_of_wind: u10

@@ -147,6 +147,47 @@ def test_repo_schedule_and_catalog_entry():
     assert e["root"] == "/proj/cmip6/data/era5t" and e["output"] == "whoi_era5t"
 
 
+@pytest.mark.parametrize("name", ["era5", "era5t"])
+def test_repo_request_names(name):
+    """The CDS renamed evaporation to total_evaporation (2026-12-15): the
+    request uses the new value, the store path and nc name stay."""
+    m = load(REPO / f"manifests/products/{name}.yaml", ProductManifest)
+    assert m.source.request_names == {"evaporation": "total_evaporation"}
+    assert m.nc_name("evaporation") == "e"
+    g = next(g for g in m.groups if g.remote_dir == "single-levels/1hr")
+    lo = date(2026, 10, 1) if name == "era5t" else date(2026, 1, 1)
+    exp = cds.expected(m, lo, lo).filter(group="single-levels/1hr")
+    by = {r["variable_id"]: r for r in exp.iter_rows(named=True)}
+    assert set(by) == set(g.cds_variables)
+    ev = by["evaporation"]
+    assert json.loads(ev["request"])["variable"] == ["total_evaporation"]
+    assert "/evaporation/" in ev["rel_path"]
+    assert ev["rel_path"].endswith("_evaporation.nc")
+    t2m = json.loads(by["2m_temperature"]["request"])["variable"]
+    assert t2m == ["2m_temperature"]
+
+
+def test_request_names_default_and_rejects():
+    m = ProductManifest.model_validate(TSPEC)
+    assert m.source.request_names == {}
+    assert m.source.request_name("anything") == "anything"
+    bad = copy.deepcopy(TSPEC)
+    bad["source"]["request_names"] = {"no_such_variable": "x"}
+    with pytest.raises(ValidationError, match="unknown variables"):
+        ProductManifest.model_validate(bad)
+    with pytest.raises(ValidationError, match="for cds sources"):
+        ProductManifest.model_validate(
+            copy.deepcopy(TSPEC)
+            | {
+                "source": {
+                    "kind": "https_index",
+                    "base_url": "https://x/",
+                    "request_names": {"a": "b"},
+                }
+            }
+        )
+
+
 @pytest.mark.parametrize(
     "change, msg",
     [

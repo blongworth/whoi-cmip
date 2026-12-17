@@ -35,8 +35,8 @@ Record each result (date, job id, counts, problems) in
   an expiry problem, a catalog check, a stale store, the time limit) leaves
   that step undone and exits 1, and Slurm mails the account; nothing is
   installed from a run with a failed file. The newest day on the store is
-  6-13 days old. For now Brett submits the run by hand each week (no
-  scheduler: `scrontab` is disabled on hydra).
+  6-13 days old. Scheduled with cron on hydra-l1 (`scrontab` is disabled on
+  hydra).
 - Jobs run under Brett's account (his `~/.cdsapirc` and `scrontab`) for
   now; a service account later (`scripts/setup_schedule.py` makes the move
   one command on each account).
@@ -72,7 +72,7 @@ Record each result (date, job id, counts, problems) in
 | Run dirs | `/proj/cmip6/updates/era5t/<stamp>/` |
 | Staging | `/proj/cmip6/tmp/staging/era5t/<stamp>/` |
 | Expiry | deletes directly; log `<run dir>/expire.jsonl` |
-| Jobs | `slurm/update_era5t.sbatch`: weekly, submitted by hand (Mondays), `MODE=refresh`, `EXPIRE=execute` |
+| Jobs | `slurm/update_era5t.sbatch`: weekly, Mondays 06:00 from Brett's crontab on hydra-l1, `MODE=refresh`, `EXPIRE=execute` |
 | Schedule | `manifests/schedule.yaml` + `scripts/setup_schedule.py` (new) |
 | CDS datasets | the four already licensed for ERA5; same account and `~/.cdsapirc` |
 | HDF5 | `export HDF5_USE_FILE_LOCKING=FALSE` |
@@ -265,18 +265,27 @@ edge; catalog checks pass.
 
 1. Merge to `main`; the main checkout (not a worktree) is clean and on
    `main`.
-2. Submit the weekly run as an explicit job, each Monday (Brett, 2026-12-17:
-   by hand for now, no chaining; `scrontab` is disabled on hydra and user
-   `crontab` is not allowed). From a checkout on `main`:
+2. Schedule the weekly run (Brett, 2026-12-17: cron or scrontab, whichever
+   is best practice). `scrontab` is the Slurm way and preferred, but it is
+   disabled on hydra; cron is allowed for Brett (`/etc/cron.allow`, from
+   2026-12-17) and `crond` runs only on **hydra-l1** (not hydra-l2). So:
+   cron on hydra-l1, one line that only submits the sbatch job.
+   `setup_schedule.py` picks the backend (`--backend auto`: scrontab if
+   Slurm allows it, else cron) and checks `crond` on the node. From the main
+   checkout (on `main`, clean), on hydra-l1:
 
    ```bash
-   sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
+   ssh hydra-l1
+   cd ~/whoi-cmip
+   uv run scripts/setup_schedule.py --only era5t-weekly            # dry run
    ```
 
-   Everything inside the run is automatic (installs, expiry, catalog); only
-   the submission is by hand. `manifests/schedule.yaml` and
-   `scripts/setup_schedule.py` stay for a cluster or service account with
-   `scrontab`.
+   Read the preflight and the block. **STOP**: Brett runs it with
+   `--install`. The entry runs Mondays 06:00 (node local time), writes
+   `logs/cron.log`; the job's own log is `logs/update_era5t_<id>.out`. If
+   hydra-l1 is rebuilt or cron moves, run it again on the node that has
+   `crond`. By hand any time:
+   `sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
 3. Read `report.md` of each Monday run (`/proj/cmip6/updates/era5t/<ISO
    week>/`) for the first month. It must cover one month turnover (January 1:
    December monthly means about January 6) and the first expiry (October
@@ -295,10 +304,8 @@ Refresh differences: `moves-replace.yaml` (**STOP**, reviewed replace path).
 
 ## Phase T5: unattended
 
-Needs a scheduler: `scrontab` on a cluster or service account that has it
-(`scripts/setup_schedule.py --only era5t-weekly --install`), or a
-self-resubmitting job (tried 2026-12-17, not adopted). Then no more reading
-every report; look at failure mails only. Monitoring as in
+After the T4 gate: no more reading every report; look at failure mails
+only. Monitoring as in
 T4: a failure mail, or a report with `**STALE**` (newest day more than 16
 days old).
 

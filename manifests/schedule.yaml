@@ -2,8 +2,9 @@
 # the running account's scrontab by scripts/setup_schedule.py (dry run by
 # default; --install / --remove). The script owns only its marked block.
 # Runs under Brett's account for now; a service account later
-# (docs/era5t-plan.md, "Later: service account"). NOTE: scrontab is disabled
-# on hydra (2026-12-17); there era5t-weekly's command is submitted by hand.
+# (docs/era5t-plan.md, "Later: service account"). On hydra scrontab is
+# disabled, so setup_schedule.py (--backend auto) writes the account's
+# crontab instead; crond runs only on hydra-l1 (2026-12-17): install there.
 schema_version: 1
 # options of the wrapper job that runs each sbatch line
 scron_options: ["-t 00:05:00"]

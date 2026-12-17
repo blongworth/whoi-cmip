@@ -1,10 +1,14 @@
-"""Install the scheduled jobs (manifests/schedule.yaml) in this account's scrontab.
+"""Install the scheduled jobs (manifests/schedule.yaml) in this account's scrontab or crontab.
 
-Not usable on hydra: scrontab is disabled there (2026-12-17); the ERA5T
-weekly run is submitted by hand. Kept for a cluster or account with scrontab.
+Backend (--backend, default auto): Slurm's scrontab where the cluster allows
+it (preferred: the scheduler runs it, on no particular node), else the
+account's cron on the login node it is installed on. On hydra scrontab is
+disabled and cron runs only on hydra-l1 (2026-12-17), so install there. Each
+entry only submits an sbatch job; the work runs on a compute node.
 
 Runs on a login node in seconds. Dry run by default: prints the
-preflight, the block it would install and a diff against `scrontab -l`.
+preflight, the block it would install and a diff against `scrontab -l` /
+`crontab -l`.
 
     uv run scripts/setup_schedule.py                       # dry run, all enabled jobs
     uv run scripts/setup_schedule.py --only era5t-weekly
@@ -17,8 +21,8 @@ checkout, sbatch, uv) and cd to the checkout first, so run it from the checkout
 the jobs should use: not a .worktrees/ checkout, and with no uncommitted
 changes to tracked files (jobs run committed code).
 
-Preflight (each pass/fail; --install refuses on any fail): scrontab, sbatch
-and uv on PATH; `uv sync --frozen` works; logs/ writable; for jobs that need
+Preflight (each pass/fail; --install refuses on any fail): scrontab or
+crontab, sbatch and uv on PATH; for cron, crond running on this node; `uv sync --frozen` works; logs/ writable; for jobs that need
 it, ~/.cdsapirc exists with mode 600 (stat only: never read or printed) and
 the CDS answers; write access to the product's store, run and staging dirs
 and the live catalog dir. The CDS licences can't be checked here: accept the
@@ -34,6 +38,7 @@ import argparse
 import difflib
 import os
 import shutil
+import socket
 import stat
 import subprocess
 import sys
@@ -70,23 +75,35 @@ def run_cmd(args: list[str], input: str | None = None) -> tuple[int, str, str]:
     return p.returncode, p.stdout, p.stderr
 
 
+TAB_TOOL = {"scrontab": "scrontab", "cron": "crontab"}
+
+
 def render(
     sched: ScheduleManifest,
     jobs: list[ScheduledJob],
     repo: Path,
     tools: dict[str, str],
+    backend: str = "scrontab",
+    host: str | None = None,
 ) -> str:
-    """The managed block: per job a comment, the #SCRON options and the line."""
+    """The managed block: per job a comment, the #SCRON options (scrontab
+    only) and the line. cron lines log to logs/cron.log; % is escaped."""
     path = ":".join(sorted({str(Path(t).parent) for t in tools.values()}))
     lines = [BEGIN, f"# repo: {repo}"]
+    if backend == "cron":
+        lines.append(f"# host: {host or socket.gethostname()} (cron runs only here)")
     for j in jobs:
         cmd = tools["sbatch"] + j.command[len("sbatch") :]
-        lines += [
-            f"# {j.name}" + (f": {j.note}" if j.note else ""),
-            *(f"#SCRON {o}" for o in sched.scron_options),
-            f"#SCRON --job-name=scron-{j.name}",
-            f"{j.cron} cd {repo} && mkdir -p logs && PATH={path}:$PATH {cmd}",
-        ]
+        line = f"{j.cron} cd {repo} && mkdir -p logs && PATH={path}:$PATH {cmd}"
+        if backend == "cron":
+            line = line.replace("%", "\\%") + f" >> {repo}/logs/cron.log 2>&1"
+            opts = []
+        else:
+            opts = [
+                *(f"#SCRON {o}" for o in sched.scron_options),
+                f"#SCRON --job-name=scron-{j.name}",
+            ]
+        lines += [f"# {j.name}" + (f": {j.note}" if j.note else ""), *opts, line]
     lines.append(END)
     return "\n".join(lines) + "\n"
 
@@ -117,12 +134,19 @@ def with_block(current: str, block: str | None) -> str:
     return rest + block
 
 
-def current_scrontab(runner: Runner) -> str:
+def detect_backend(runner: Runner) -> str:
+    """scrontab if Slurm allows it for this account, else cron."""
     rc, out, err = runner(["scrontab", "-l"], None)
+    msg = (err + out).lower()
+    return "scrontab" if rc == 0 or "no crontab" in msg else "cron"
+
+
+def current_tab(runner: Runner, tool: str = "scrontab") -> str:
+    rc, out, err = runner([tool, "-l"], None)
     if rc != 0:
         if "no crontab" in (err + out).lower() or not (err + out).strip():
             return ""
-        raise RuntimeError(f"scrontab -l failed: {err.strip()}")
+        raise RuntimeError(f"{tool} -l failed: {err.strip()}")
     return out
 
 
@@ -141,15 +165,21 @@ def preflight(
     runner: Runner,
     which: Callable[[str], str | None] = shutil.which,
     home: Path | None = None,
+    backend: str = "scrontab",
 ) -> tuple[list[tuple[str, bool, str]], dict[str, str]]:
     """[(check, ok, detail)] and the tools found."""
     checks: list[tuple[str, bool, str]] = []
     tools = {}
-    for t in ("scrontab", "sbatch", "uv"):
+    tab = TAB_TOOL[backend]
+    for t in (tab, "sbatch", "uv"):
         found = which(t)
         checks.append((f"{t} on PATH", found is not None, found or "not found"))
-        if found and t != "scrontab":
+        if found and t != tab:
             tools[t] = found
+    if backend == "cron":
+        rc, _, _ = runner(["pgrep", "-x", "crond"], None)
+        host = socket.gethostname()
+        checks.append(("crond running on this node", rc == 0, host))
     in_worktree = ".worktrees" in repo.parts
     checks.append(("repo is not a .worktrees/ checkout", not in_worktree, str(repo)))
     rc, out, _ = runner(
@@ -198,16 +228,16 @@ def preflight(
     return checks, tools
 
 
-def install(text: str, runner: Runner) -> None:
-    with tempfile.NamedTemporaryFile("w", suffix=".scrontab", delete=False) as f:
+def install(text: str, runner: Runner, tool: str = "scrontab") -> None:
+    with tempfile.NamedTemporaryFile("w", suffix=f".{tool}", delete=False) as f:
         f.write(text)
         name = f.name
     try:
-        rc, _, err = runner(["scrontab", name], None)
+        rc, _, err = runner([tool, name], None)
     finally:
         os.unlink(name)
     if rc != 0:
-        raise RuntimeError(f"scrontab failed: {err.strip()}")
+        raise RuntimeError(f"{tool} failed: {err.strip()}")
 
 
 def main(
@@ -220,6 +250,12 @@ def main(
     ap.add_argument("--schedule", default="manifests/schedule.yaml")
     ap.add_argument("--repo", help="checkout the jobs run from (default: this one)")
     ap.add_argument("--only", action="append", help="only these job names")
+    ap.add_argument(
+        "--backend",
+        choices=["auto", "scrontab", "cron"],
+        default="auto",
+        help="auto: scrontab if Slurm allows it, else cron",
+    )
     act = ap.add_mutually_exclusive_group()
     act.add_argument("--install", action="store_true", help="write the block")
     act.add_argument("--remove", action="store_true", help="take the block out")
@@ -235,8 +271,18 @@ def main(
     if off:
         ap.error(f"disabled in {args.schedule}: {off} (enable them there first)")
 
+    backend = detect_backend(runner) if args.backend == "auto" else args.backend
+    tool = TAB_TOOL[backend]
+    print(
+        f"backend: {backend}"
+        + (
+            " (scrontab not available here)"
+            if args.backend == "auto" and backend == "cron"
+            else ""
+        )
+    )
     try:
-        current = current_scrontab(runner)
+        current = current_tab(runner, tool)
     except RuntimeError as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -244,7 +290,7 @@ def main(
     if args.remove:
         new = with_block(current, None)
     else:
-        checks, tools = preflight(jobs, repo, runner, which, home)
+        checks, tools = preflight(jobs, repo, runner, which, home, backend)
         print("Preflight:")
         for what, ok, detail in checks:
             print(
@@ -265,14 +311,14 @@ def main(
         if "sbatch" not in tools or "uv" not in tools:
             print("sbatch or uv not found: can't render the block", file=sys.stderr)
             return 1
-        new = with_block(current, render(sched, jobs, repo, tools))
+        new = with_block(current, render(sched, jobs, repo, tools, backend))
 
     diff = "".join(
         difflib.unified_diff(
             current.splitlines(keepends=True),
             new.splitlines(keepends=True),
-            "scrontab (now)",
-            "scrontab (new)",
+            f"{tool} (now)",
+            f"{tool} (new)",
         )
     )
     print(diff or "no change")
@@ -281,8 +327,8 @@ def main(
         return 0
     if new == current:
         return 0
-    install(new, runner)
-    print("scrontab written")
+    install(new, runner, tool)
+    print(f"{tool} written")
     print(
         "Handover to another account: run --install there, --remove here, then "
         "read the next run's report.md (/proj/cmip6/updates/<product>/<stamp>/)."

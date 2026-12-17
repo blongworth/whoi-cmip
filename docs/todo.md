@@ -256,9 +256,9 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   `era5t` enabled and `whoi_era5t` promoted to live (Brett, 2026-12-17).
   Weekly and fully automated (Brett, 2026-12-17): one Monday run, installs
   and expiry unattended unless a check fails (failure mails the account).
-  Submitted by hand each Monday for now (`scrontab` disabled on hydra):
-  `sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
-  Next: T4 watch the first runs; T6 site (includes checking the ERA5T sections of
+  Scheduled with cron on hydra-l1 (`scrontab` disabled on hydra; crond only
+  on l1): `uv run scripts/setup_schedule.py --only era5t-weekly --install`
+  there (Brett). Next: T4 watch the first runs; T6 site (includes checking the ERA5T sections of
   `site/notebooks/era5.ipynb`).
 - [ ] **`/proj/cmip6/data/era5t` permissions**: the root is
   `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs

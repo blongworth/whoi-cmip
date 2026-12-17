@@ -735,6 +735,65 @@ def test_schedule_refuses_worktree_and_disabled(tmp_path, repo, home):
         _setup(wt, home, shell, "--only", "nope")
 
 
+class FakeCronShell(FakeShell):
+    """scrontab disabled (as on hydra); the account's crontab instead."""
+
+    def __init__(self, current="", crond=True, **kw):
+        super().__init__(current, **kw)
+        self.crond = crond
+
+    def __call__(self, args, input=None):
+        self.calls.append(args)
+        if args[0] == "scrontab":
+            return 1, "", "scrontab: fatal: scrontab is disabled on this cluster"
+        if args[0] == "pgrep":
+            return (0, "123\n", "") if self.crond else (1, "", "")
+        if args[:2] == ["crontab", "-l"]:
+            return (0, self.tab, "") if self.tab else (1, "", "no crontab for u")
+        if args[0] == "crontab":
+            self.tab = Path(args[1]).read_text()
+            return 0, "", ""
+        return super().__call__(args, input)
+
+
+def test_schedule_cron_backend_when_scrontab_disabled(repo, home, capsys):
+    shell = FakeCronShell(FOREIGN)
+    assert _setup(repo, home, shell, "--install") == 0
+    assert "backend: cron" in capsys.readouterr().out
+    tab = shell.tab
+    assert tab.startswith(FOREIGN) and tab.count(setup_schedule.BEGIN) == 1
+    assert "#SCRON" not in tab and "# host: " in tab
+    line = next(x for x in tab.splitlines() if x.startswith("0 9 * * *"))
+    assert f"cd {repo} && " in line
+    assert line.endswith(f">> {repo}/logs/cron.log 2>&1")
+    assert ["pgrep", "-x", "crond"] in shell.calls
+    assert _setup(repo, home, shell, "--remove") == 0
+    assert shell.tab == FOREIGN
+
+
+def test_schedule_cron_needs_crond(repo, home, capsys):
+    shell = FakeCronShell(FOREIGN, crond=False)
+    assert _setup(repo, home, shell, "--install") == 1
+    assert "[FAIL] crond running on this node" in capsys.readouterr().out
+    assert shell.tab == FOREIGN
+
+
+def test_render_cron_escapes_percent(repo):
+    sched = ScheduleManifest.model_validate(
+        SCHED
+        | {
+            "jobs": [
+                SCHED["jobs"][0]
+                | {"command": "sbatch --begin=$(date +%F) slurm/update_era5t.sbatch"}
+            ]
+        }
+    )
+    tools = {"sbatch": "/s/sbatch", "uv": "/u/uv"}
+    tab = setup_schedule.render(sched, sched.jobs, repo, tools, "cron", "h1")
+    assert "+\\%F" in tab and "# host: h1" in tab
+    assert "+%F" in setup_schedule.render(sched, sched.jobs, repo, tools)
+
+
 def test_strip_block_needs_end_marker():
     with pytest.raises(ValueError, match="end marker"):
         setup_schedule.strip_block(f"{setup_schedule.BEGIN}\n0 1 * * * x\n")

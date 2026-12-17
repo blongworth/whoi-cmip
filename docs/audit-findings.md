@@ -881,6 +881,32 @@ created by Brett (`blongworth:sg-cmip6-mgr`, 755).
   1 `planned` each. Approved and applied (BL 2026-12-11); both files on the
   store under `data/era5t`. T2 gate passed.
 
+**ERA5T fill, T3 (2026-12-11 to 2026-12-17)**, run dir
+`updates/era5t/2026-12-11_T3-fill/` (`STAMP=2026-12-11_T3-fill`,
+`--month-requests`). Window 2026-10-01..2026-12-05: 2,111 1hr day files
+(32 variables), 77 + 10 monthly-means month files (2026-10, 2026-11); the 2
+pilot files were already on the store.
+- Four jobs: 460516, 462038, 462109 hit the 12 h limit (resumed with the same
+  STAMP, staged files reused); 463358 finished the downloads (exit 1 only
+  from the freshness check, nothing installed yet). Slow because the
+  ERA5 backfill jobs (4 running, ~16 requests) shared the CDS account;
+  single-level monthly means waited hours in the CDS queue.
+- 4 files `content_bad` on the first run: the accumulated variables
+  (`evaporation`, `surface_latent_heat_flux`, `top_net_thermal_radiation`,
+  `total_precipitation`) on 2026-10-01 hold expver 0001 at 00:00 (it
+  accumulates the last final hour) and 0005 after. `cds.expver_ok` now accepts
+  a mix of accepted values (rolling products only in effect; final ERA5
+  accepts one value). Rechecked from staging with `--recheck-bad`: passed.
+- `moves-add.yaml` 2,198 installs (checked: all sources present, no
+  destination existed, all under `data/era5t`). Approved BL 2026-12-17,
+  applied (`moves-add.jsonl`): done=2198, problems=0. Store: 2,200 files,
+  52 GB.
+- Catalog (job 464111): `whoi_era5t` 2,200 files, 76 datasets (32 1hr, 39 +
+  5 monthly), 0 invalid; `check_catalog` all PASS. In the run dir
+  `catalog/`; not promoted (first promotion is Brett's).
+- Install directories came out `blongworth:domain_users` (the era5t root
+  has no setgid); see `todo.md`.
+
 **CDS rename: evaporation -> total_evaporation (2026-12-15).** From
 2026-12-15 every CDS response warned: "Evaporation" is now "Total
 evaporation", API value `total_evaporation`; the data are unchanged;

@@ -231,9 +231,17 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   `auto_install: additions` after two clean manual months.
 - [ ] **ERA5T rolling archive** (`docs/era5t-plan.md`; decided 2026-12-11):
   T1 code done and merged to `main` 2026-12-11. T2 pilot downloaded and
-  checked and installed (`audit-findings.md`, "ERA5T pilot").
-  Next: T3 fill, T4 daily by hand, T5 schedule (`scripts/setup_schedule.py`),
-  T6 site.
+  checked and installed (`audit-findings.md`, "ERA5T pilot"). T3 fill
+  installed 2026-12-17 (2,200 files, 52 GB); `whoi_era5t` built and checked.
+  Next: Brett enables `era5t` in `catalogs.yaml` and runs the first promote;
+  T4 daily by hand, T5 schedule (`scripts/setup_schedule.py`), T6 site.
+- [ ] **`/proj/cmip6/data/era5t` permissions**: the root is
+  `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs
+  are `blongworth:domain_users` 755 (ERA5's are `sg-cmip6-mgr`, `rwxrwsr-x`).
+  Brett: `chgrp -R sg-cmip6-mgr` and `chmod g+ws` on the directories before
+  the service account takes over.
+- [ ] **Merge `era5t` (incl. the `total_evaporation` request-name fix) to
+  `main`** before the next ERA5 monthly plan.
 - [ ] **Service account** for the ERA5 and ERA5T jobs (Brett's account for
   now; move with `scripts/setup_schedule.py --install` / `--remove`).
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr

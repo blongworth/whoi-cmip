@@ -35,7 +35,8 @@ Record each result (date, job id, counts, problems) in
   an expiry problem, a catalog check, a stale store, the time limit) leaves
   that step undone and exits 1, and Slurm mails the account; nothing is
   installed from a run with a failed file. The newest day on the store is
-  6-13 days old.
+  6-13 days old. For now Brett submits the run by hand each week (no
+  scheduler: `scrontab` is disabled on hydra).
 - Jobs run under Brett's account (his `~/.cdsapirc` and `scrontab`) for
   now; a service account later (`scripts/setup_schedule.py` makes the move
   one command on each account).
@@ -71,7 +72,7 @@ Record each result (date, job id, counts, problems) in
 | Run dirs | `/proj/cmip6/updates/era5t/<stamp>/` |
 | Staging | `/proj/cmip6/tmp/staging/era5t/<stamp>/` |
 | Expiry | deletes directly; log `<run dir>/expire.jsonl` |
-| Jobs | `slurm/update_era5t.sbatch`: weekly (Mondays 06:00), `MODE=refresh`, `EXPIRE=execute` |
+| Jobs | `slurm/update_era5t.sbatch`: weekly, submitted by hand (Mondays), `MODE=refresh`, `EXPIRE=execute` |
 | Schedule | `manifests/schedule.yaml` + `scripts/setup_schedule.py` (new) |
 | CDS datasets | the four already licensed for ERA5; same account and `~/.cdsapirc` |
 | HDF5 | `export HDF5_USE_FILE_LOCKING=FALSE` |
@@ -264,14 +265,18 @@ edge; catalog checks pass.
 
 1. Merge to `main`; the main checkout (not a worktree) is clean and on
    `main`.
-2. Dry run, from the main checkout:
+2. Submit the weekly run as an explicit job, each Monday (Brett, 2026-12-17:
+   by hand for now, no chaining; `scrontab` is disabled on hydra and user
+   `crontab` is not allowed). From a checkout on `main`:
 
    ```bash
-   uv run scripts/setup_schedule.py --only era5t-weekly
+   sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
    ```
 
-   Read the preflight and the block. **STOP**: Brett runs it with
-   `--install` (or tells the agent to).
+   Everything inside the run is automatic (installs, expiry, catalog); only
+   the submission is by hand. `manifests/schedule.yaml` and
+   `scripts/setup_schedule.py` stay for a cluster or service account with
+   `scrontab`.
 3. Read `report.md` of each Monday run (`/proj/cmip6/updates/era5t/<ISO
    week>/`) for the first month. It must cover one month turnover (January 1:
    December monthly means about January 6) and the first expiry (October
@@ -290,7 +295,10 @@ Refresh differences: `moves-replace.yaml` (**STOP**, reviewed replace path).
 
 ## Phase T5: unattended
 
-No more reading every report; look at failure mails only. Monitoring as in
+Needs a scheduler: `scrontab` on a cluster or service account that has it
+(`scripts/setup_schedule.py --only era5t-weekly --install`), or a
+self-resubmitting job (tried 2026-12-17, not adopted). Then no more reading
+every report; look at failure mails only. Monitoring as in
 T4: a failure mail, or a report with `**STALE**` (newest day more than 16
 days old).
 

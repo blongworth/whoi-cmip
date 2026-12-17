@@ -19,7 +19,7 @@
 # resumes (plan and staged files reused).
 #
 # EXPIRE=dry (default) or EXPIRE=execute: expire_rolling.py deletes expired
-# ERA5T files only with execute (from T5, set in manifests/schedule.yaml).
+# ERA5T files only with execute (the weekly run passes it).
 #
 # Writes only:
 #   $RUNS/era5t/$STAMP/        plan, fetch manifests, logs, reports, catalog
@@ -29,8 +29,10 @@
 #              deletions by expire_rolling.py with EXPIRE=execute
 #   $CATALOG/live/whoi_era5t.*  after a passing check_catalog.py --previous
 #
-# Submit from the repo root (by hand in T2-T4; then from scrontab, set up
-# with scripts/setup_schedule.py):
+# Submit from the repo root, by hand once a week for now (scrontab is
+# disabled on hydra; docs/era5t-plan.md T4):
+#   sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
+# Other uses:
 #   mkdir -p logs
 #   sbatch --export=ALL,EXPIRE=execute slurm/update_era5t.sbatch
 #   sbatch --export=ALL,MODE=update slurm/update_era5t.sbatch   # no refresh

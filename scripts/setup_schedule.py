@@ -1,6 +1,9 @@
 """Install the scheduled jobs (manifests/schedule.yaml) in this account's scrontab.
 
-Runs on a hydra login node in seconds. Dry run by default: prints the
+Not usable on hydra: scrontab is disabled there (2026-12-17); the ERA5T
+weekly run is submitted by hand. Kept for a cluster or account with scrontab.
+
+Runs on a login node in seconds. Dry run by default: prints the
 preflight, the block it would install and a diff against `scrontab -l`.
 
     uv run scripts/setup_schedule.py                       # dry run, all enabled jobs

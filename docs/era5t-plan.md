@@ -264,25 +264,14 @@ edge; catalog checks pass.
 
 1. Merge to `main`; the main checkout (not a worktree) is clean and on
    `main`.
-2. Start the weekly chain. `scrontab` is disabled on hydra and user
-   `crontab` is not allowed (checked 2026-12-17), so the job schedules itself:
-   with `CHAIN=1` each run first submits next Monday's 06:00 run
-   (`sbatch --begin`, job name `era5t-weekly`; skipped if one is already
-   pending), then refuses to run unless the checkout is on `main` with no local
-   changes to code or manifests. **STOP**: Brett starts it once, from the
-   checkout the runs should use:
+2. Dry run, from the main checkout:
 
    ```bash
-   sbatch -J era5t-weekly --export=ALL,MODE=refresh,EXPIRE=execute,CHAIN=1 slurm/update_era5t.sbatch
-   squeue -u $USER -n era5t-weekly        # one running (or done) + one pending
+   uv run scripts/setup_schedule.py --only era5t-weekly
    ```
 
-   Stop it: `scancel -u $USER -n era5t-weekly -t PENDING`. The checkout must
-   stay on `main`: a run that finds another branch exits 1 (mail) and does
-   nothing, but the chain continues. A separate clone that stays on `main`
-   (`git pull` to update) avoids that. `manifests/schedule.yaml` and
-   `scripts/setup_schedule.py` stay for a cluster or service account with
-   `scrontab`.
+   Read the preflight and the block. **STOP**: Brett runs it with
+   `--install` (or tells the agent to).
 3. Read `report.md` of each Monday run (`/proj/cmip6/updates/era5t/<ISO
    week>/`) for the first month. It must cover one month turnover (January 1:
    December monthly means about January 6) and the first expiry (October
@@ -295,8 +284,6 @@ Gate: four clean weekly reports, one expiry that deleted only what it should.
 When a run mails a failure: read its `report.md`. A run that timed out can be
 resubmitted the same week (the ISO-week `STAMP` resumes it):
 `sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
-If the chain broke (no `era5t-weekly` pending, e.g. Slurm purged it), start
-it again as in step 2.
 Unapproved `moves-add.yaml` (some file failed): review, approve and apply by
 hand, or leave it; the next week's run fetches what is still missing.
 Refresh differences: `moves-replace.yaml` (**STOP**, reviewed replace path).

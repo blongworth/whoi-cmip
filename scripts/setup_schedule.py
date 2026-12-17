@@ -1,10 +1,6 @@
 """Install the scheduled jobs (manifests/schedule.yaml) in this account's scrontab.
 
-Not usable on hydra: scrontab is disabled there (2026-12-17); ERA5T runs as
-a self-resubmitting Slurm chain instead (slurm/update_era5t.sbatch, CHAIN=1).
-Kept for a cluster or account with scrontab.
-
-Runs on a login node in seconds. Dry run by default: prints the
+Runs on a hydra login node in seconds. Dry run by default: prints the
 preflight, the block it would install and a diff against `scrontab -l`.
 
     uv run scripts/setup_schedule.py                       # dry run, all enabled jobs

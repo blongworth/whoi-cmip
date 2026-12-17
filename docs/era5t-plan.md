@@ -1,6 +1,6 @@
 # ERA5T plan: rolling archive of the last 3 months
 
-Working plan for an agent (or person) on hydra. Status: 2026-12-11, T1 done, T2 downloads checked. Read
+Working plan for an agent (or person) on hydra. Status: 2026-12-17, T1-T3 done (window filled, `whoi_era5t` live); weekly and fully automated by decision of 2026-12-17. Read
 `CLAUDE.md` first; its rules win over anything here. Background:
 `docs/era5-plan.md` (ERA5, final data), `docs/audit-runbook.md` "Updating
 ERA5", `docs/audit-findings.md` ERA5 "ERA5T on the store",
@@ -12,8 +12,8 @@ collection, `era5t`, with the preliminary ERA5T data for the months ERA5 does
 not hold yet. Each file is deleted once it is out of the window and final ERA5
 for the same period is on the store.
 
-Phases run in order: T1 code, T2 pilot, T3 fill, T4 daily by hand, T5
-automate, T6 site. Each has a gate; don't start the next until it passes.
+Phases run in order: T1 code, T2 pilot, T3 fill, T4 schedule and watch
+the first runs, T5 unattended, T6 site. Each has a gate; don't start the next until it passes.
 Record each result (date, job id, counts, problems) in
 `docs/audit-findings.md` under ERA5, and tick `docs/todo.md`.
 
@@ -26,6 +26,16 @@ Record each result (date, job id, counts, problems) in
   final ERA5 already on the store). This is the one exception to "never
   delete on `/proj/cmip6`", and only for the expiry step below.
 - Republication check: a weekly sampled refresh.
+- **Weekly, fully automated** (2026-12-17; replaces the daily runs and the
+  two-week trial by hand). One scheduled run each Monday (`MODE=refresh`):
+  new days and month files, the republication sample, install of the
+  additions if every check passed (`auto_install: additions`), expiry with
+  `--execute` (also the first one), catalog rebuild, check and promote.
+  Anything that fails (a download or content check, a refresh difference,
+  an expiry problem, a catalog check, a stale store, the time limit) leaves
+  that step undone and exits 1, and Slurm mails the account; nothing is
+  installed from a run with a failed file. The newest day on the store is
+  6-13 days old.
 - Jobs run under Brett's account (his `~/.cdsapirc` and `scrontab`) for
   now; a service account later (`scripts/setup_schedule.py` makes the move
   one command on each account).
@@ -61,7 +71,7 @@ Record each result (date, job id, counts, problems) in
 | Run dirs | `/proj/cmip6/updates/era5t/<stamp>/` |
 | Staging | `/proj/cmip6/tmp/staging/era5t/<stamp>/` |
 | Expiry | deletes directly; log `<run dir>/expire.jsonl` |
-| Jobs | `slurm/update_era5t.sbatch` (new): daily, and weekly refresh |
+| Jobs | `slurm/update_era5t.sbatch`: weekly (Mondays 06:00), `MODE=refresh`, `EXPIRE=execute` |
 | Schedule | `manifests/schedule.yaml` + `scripts/setup_schedule.py` (new) |
 | CDS datasets | the four already licensed for ERA5; same account and `~/.cdsapirc` |
 | HDF5 | `export HDF5_USE_FILE_LOCKING=FALSE` |
@@ -109,7 +119,7 @@ the 2026 monthly-means year files). Allow about ±15% for the season.
 | Days held | 58 (early in a month) to ~94 (around the 8th, before the oldest month expires) |
 | **On disk** | **~50-80 GB, peak ~80 GB** (no quarantine), plus ≤1 GB/day of staging |
 | CDS traffic | initial fill ~60 GB; then ~25 GB/month plus ~1 GB/week for the refresh |
-| CDS requests | ~32 a day (~1 min each, ~10 min with 4 workers); ~44 monthly-means a month |
+| CDS requests | weekly, with `--month-requests`: ~32-64 for the new days (one per variable and month; edge days separate), 32 refresh days, every monthly-means file in the window (44-88). Queue time, not size, is the limit (T3: hours when the ERA5 backfill shared the account) |
 
 ## Expiry
 
@@ -142,7 +152,7 @@ Safeguards in `expire_rolling.py`:
 ## Republication
 
 The CDS can reissue ERA5T without a flag (it did in January 2025). Weekly
-refresh run (`MODE=refresh`):
+refresh, part of every weekly run (`MODE=refresh`):
 - Re-fetch every monthly-means file in the window (cheap).
 - Re-fetch a sample of 1hr files: one day per variable, rotating through the
   window.
@@ -168,7 +178,7 @@ merge `merra2` first). Offline only, no store access. ERA5 is unchanged:
 | `scripts/compare_refresh.py` | compares re-fetched files with the store; `--differs-out` fetch manifest for `plan_moves.py replace` |
 | `manifests/products/era5t.yaml` | the groups in "What is kept" (variable lists copied from `era5.yaml`; a test keeps them equal); citation wording CONFIRM (Brett) |
 | `manifests/catalogs.yaml` | `era5t` entry, `enabled: false` until T3 |
-| `slurm/update_era5t.sbatch` | plan, download, install additions, replace plan (refresh: only differing files), expire, catalog, freshness check, `report.md`. `MODE=daily\|refresh`, `EXPIRE=dry\|execute` (default dry) |
+| `slurm/update_era5t.sbatch` | plan, download, install additions, replace plan (refresh: only differing files), expire, catalog, freshness check, `report.md`. `MODE=refresh\|update` (default refresh; `daily` = update), `EXPIRE=dry\|execute` (default dry), `--month-requests` by default, `STAMP` = ISO week (a resubmit that week resumes), stale after `STALE_DAYS` (16) |
 | `manifests/schedule.yaml`, `scripts/setup_schedule.py` | scheduled jobs; dry run, `--install`, `--remove`, `--only`; preflight as above |
 | `tests/test_era5t.py` | window dates, month files, expver, edge, expiry (CLI dry/execute/re-check/cap/refusals), refresh, plan CLI, schedule |
 
@@ -231,7 +241,7 @@ Brett approves and applies.
 
 Gate: both files installed under `data/era5t`; headers recorded.
 
-## Phase T3: fill the window
+## Phase T3: fill the window (done 2026-12-17; `audit-findings.md`)
 
 ```bash
 sbatch --export=ALL,STAMP=<stamp> slurm/update_era5t.sbatch
@@ -250,46 +260,39 @@ installed; or by hand as in `era5-plan.md` 1c with `--product era5t`).
 Gate: `plan_product.py` shows no `missing` in the window except the newest
 edge; catalog checks pass.
 
-## Phase T4: daily by hand (about 2 weeks)
+## Phase T4: schedule and watch the first runs
 
-Submit the job by hand each day. Include one month turnover and the ERA5
-monthly run on the 8th. Expiry runs as a dry run. Read its list:
-- it must hold only files ERA5 has as final;
-- nothing from inside the window;
-- nothing under any other tree.
-
-**STOP**: the first time, Brett runs it by hand:
-
-```bash
-uv run scripts/expire_rolling.py --product $P --final manifests/products/era5.yaml \
-    --store-root $STORE --out $R/expire --log $R/expire.jsonl --execute
-```
-
-Run `sbatch --export=ALL,MODE=refresh slurm/update_era5t.sbatch` once and
-check `refresh.md` in its run dir.
-
-Gate: no gaps in the window, catalog checks pass every day, and the expiry
-list was right.
-
-## Phase T5: automate
-
-1. Set `auto_install: additions` in `era5t.yaml` (commit). Expiry deletes
-   from now on: the scheduled entries pass `EXPIRE=execute`
-   (`manifests/schedule.yaml`).
-2. On Brett's account, from the main checkout (not a worktree), run the dry
-   run:
+1. Merge to `main`; the main checkout (not a worktree) is clean and on
+   `main`.
+2. Dry run, from the main checkout:
 
    ```bash
-   uv run scripts/setup_schedule.py --only era5t-daily --only era5t-weekly-refresh
+   uv run scripts/setup_schedule.py --only era5t-weekly
    ```
 
-   Read the preflight and the block. **STOP**: Brett runs the same command
-   with `--install`.
-3. Every run writes `report.md`. Flag a run with failures, a deletion over
-   the cap, a refresh that found differences, or no new day for more than
-   3 days.
+   Read the preflight and the block. **STOP**: Brett runs it with
+   `--install` (or tells the agent to).
+3. Read `report.md` of each Monday run (`/proj/cmip6/updates/era5t/<ISO
+   week>/`) for the first month. It must cover one month turnover (January 1:
+   December monthly means about January 6) and the first expiry (October
+   files, once ERA5's October run is on the store; ERA5's monthly run is still
+   by hand, `docs/era5-plan.md` phase 3). Check `expire.md`: only files ERA5
+   holds as final, nothing inside the window, nothing outside `data/era5t`.
 
-Gate: a week of unattended runs with clean reports.
+Gate: four clean weekly reports, one expiry that deleted only what it should.
+
+When a run mails a failure: read its `report.md`. A run that timed out can be
+resubmitted the same week (the ISO-week `STAMP` resumes it):
+`sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
+Unapproved `moves-add.yaml` (some file failed): review, approve and apply by
+hand, or leave it; the next week's run fetches what is still missing.
+Refresh differences: `moves-replace.yaml` (**STOP**, reviewed replace path).
+
+## Phase T5: unattended
+
+No more reading every report; look at failure mails only. Monitoring as in
+T4: a failure mail, or a report with `**STALE**` (newest day more than 16
+days old).
 
 ## Phase T6: site
 

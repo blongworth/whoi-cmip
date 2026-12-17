@@ -138,9 +138,11 @@ def test_repo_era5t_manifest_matches_era5():
 def test_repo_schedule_and_catalog_entry():
     s = load(REPO / "manifests/schedule.yaml", ScheduleManifest)
     by = {j.name: j for j in s.jobs}
-    assert by["era5t-daily"].enabled and by["era5t-weekly-refresh"].enabled
+    assert by["era5t-weekly"].enabled and by["era5t-weekly"].cron == "0 6 * * 1"
     assert not by["era5-monthly"].enabled
-    assert "MODE=refresh" in by["era5t-weekly-refresh"].command
+    assert "MODE=refresh,EXPIRE=execute" in by["era5t-weekly"].command
+    t = load(REPO / "manifests/products/era5t.yaml", ProductManifest)
+    assert t.source.auto_install == "additions"
     cat = yaml.safe_load((REPO / "manifests/catalogs.yaml").read_text())
     entries = next(v for v in cat.values() if isinstance(v, list))
     e = next(x for x in entries if x["name"] == "era5t")
@@ -325,6 +327,13 @@ def test_check_fetched_final_rejects_mix(tmp_path):
     assert check_fetched(f, _titem("x.nc", d, accept=("0001",))) is not None
     assert not cds.expver_ok(["0001", "0005"], ["0001"])
     assert not cds.expver_ok([], ["0001"])
+
+
+def test_month_key_splits_edge_days():
+    d = [date(2026, 12, k) for k in (1, 2, 3, 4)]
+    items = [_titem(f"x{k}.nc", x, edge=k >= 2) for k, x in enumerate(d)]
+    keys = [cds.month_key(i) for i in items]
+    assert keys[0] == keys[1] != keys[2] == keys[3]
 
 
 # --- edge --------------------------------------------------------------------

@@ -7,16 +7,12 @@ schema_version: 1
 # options of the wrapper job that runs each sbatch line
 scron_options: ["-t 00:05:00"]
 jobs:
-  # ERA5T rolling archive, daily (docs/era5t-plan.md T5): ERA5T is about 5
-  # days behind; expiry deletes files final ERA5 now holds
-  - name: era5t-daily
-    cron: "0 9 * * *"
-    command: sbatch --export=ALL,MODE=daily,EXPIRE=execute slurm/update_era5t.sbatch
-    needs: [cdsapirc]
-    product: manifests/products/era5t.yaml
-  # ERA5T republication check, weekly (Sunday)
-  - name: era5t-weekly-refresh
-    cron: "0 12 * * 0"
+  # ERA5T rolling archive, weekly on Mondays (docs/era5t-plan.md; Brett,
+  # 2026-12-17): new days and month files, the republication check
+  # (MODE=refresh), installs if every check passed, expiry of what final ERA5
+  # now holds, catalog promote. Fully automated; a failure mails the account.
+  - name: era5t-weekly
+    cron: "0 6 * * 1"
     command: sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
     needs: [cdsapirc]
     product: manifests/products/era5t.yaml

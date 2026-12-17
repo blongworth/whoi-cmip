@@ -254,17 +254,18 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   checked and installed (`audit-findings.md`, "ERA5T pilot"). T3 fill
   installed 2026-12-17 (2,200 files, 52 GB); `whoi_era5t` built and checked.
   `era5t` enabled and `whoi_era5t` promoted to live (Brett, 2026-12-17).
-  Next: T4 daily by hand, T5 schedule (`scripts/setup_schedule.py`), T6 site.
+  Weekly and fully automated (Brett, 2026-12-17): one Monday run, installs
+  and expiry unattended unless a check fails (failure mails the account).
+  Next: T4 `setup_schedule.py --only era5t-weekly --install` and watch the
+  first runs; T6 site (includes checking the ERA5T sections of
+  `site/notebooks/era5.ipynb`).
 - [ ] **`/proj/cmip6/data/era5t` permissions**: the root is
   `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs
   are `blongworth:domain_users` 755 (ERA5's are `sg-cmip6-mgr`, `rwxrwsr-x`).
   Brett: `chgrp -R sg-cmip6-mgr` and `chmod g+ws` on the directories before
   the service account takes over.
-- [ ] **Merge `era5t` (incl. the `total_evaporation` request-name fix) to
-  `main`** before the next ERA5 monthly plan.
-  checked (`audit-findings.md`, "ERA5T pilot"); installs wait for approval.
-  Next: T3 fill, T4 daily by hand, T5 schedule (`scripts/setup_schedule.py`),
-  T6 site (includes checking the ERA5T sections of `site/notebooks/era5.ipynb`).
+- [ ] **ERA5 worktree (`era5-updates`)**: `git merge main` before the next
+  ERA5 monthly plan, for the `total_evaporation` request-name fix.
 - [ ] **Service account** for the ERA5 and ERA5T jobs (Brett's account for
   now; move with `scripts/setup_schedule.py --install` / `--remove`).
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr

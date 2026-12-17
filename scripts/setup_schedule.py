@@ -4,7 +4,7 @@ Runs on a hydra login node in seconds. Dry run by default: prints the
 preflight, the block it would install and a diff against `scrontab -l`.
 
     uv run scripts/setup_schedule.py                       # dry run, all enabled jobs
-    uv run scripts/setup_schedule.py --only era5t-daily --only era5t-weekly-refresh
+    uv run scripts/setup_schedule.py --only era5t-weekly
     uv run scripts/setup_schedule.py --install [--only ...]  # write the block
     uv run scripts/setup_schedule.py --remove                # take the block out
 

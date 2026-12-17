@@ -490,12 +490,14 @@ def cdsapi_fetcher() -> Fetcher:
 def month_key(item: FetchItem) -> tuple | None:
     """Items with the same key go in one request: daily items (``day`` in
     the request) of the same dataset, variable, year and month. None (not
-    grouped) for other items, e.g. monthly-means year files."""
+    grouped) for other items, e.g. monthly-means year files. Edge days of a
+    rolling product (maybe not on the CDS yet) get their own request, so a
+    refused edge request cannot fail the settled days of the month."""
     req = item.request or {}
     if "day" not in req or item.cds_dataset is None:
         return None
     rest = {k: v for k, v in req.items() if k != "day"}
-    return (item.cds_dataset, json.dumps(rest, sort_keys=True))
+    return (item.cds_dataset, json.dumps(rest, sort_keys=True), item.edge)
 
 
 def month_item(items: list[FetchItem]) -> FetchItem:

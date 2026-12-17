@@ -43,8 +43,9 @@ source:
   edge_days: 3
   expver: "0005"
   accept_expver: ["0005", "0001"]
-  # "additions" from T5 (docs/era5t-plan.md), after the daily runs by hand
-  auto_install: none
+  # fully automated unless a check fails (Brett, 2026-12-17): additions that
+  # passed every check install themselves; anything else waits for review
+  auto_install: additions
   # CDS API values where the CDS renamed a variable (2026-12-15; old value
   # fails). Store paths, catalog and the name in the files (e) are unchanged.
   request_names:

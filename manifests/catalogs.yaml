@@ -142,11 +142,12 @@ products:
       resolution: "0.25 deg (atmosphere); 0.5 deg (ocean waves)"
       provider: ECMWF / Copernicus Climate Change Service
       url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
-      summary: "Preliminary ERA5 (ERA5T) for the months final ERA5 does not yet cover, about 6 days behind real time; replaced by final ERA5 about 3 months later."
+      summary: "Preliminary ERA5 (ERA5T) for the months final ERA5 does not yet cover, updated weekly (newest day 6-13 days old); replaced by final ERA5 about 3 months later."
       summary_source: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
       years: last 3 months (rolling)
       caveats: >-
-          Preliminary data (ERA5T, expver 0005), about 6 days behind real time.
+          Preliminary data (ERA5T, expver 0005), updated weekly: the newest
+          day is 6-13 days old.
           Rolling window: each day or month is removed once final ERA5 for it is
           in the era5 catalog (about 3 months later). ERA5T can differ from final
           ERA5 and is occasionally republished; cite it as ERA5T. Monthly means

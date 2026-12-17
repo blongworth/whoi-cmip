@@ -1,12 +1,22 @@
 #!/bin/bash
-# Daily update of the ERA5T rolling archive (docs/era5t-plan.md): plan the
+# Weekly update of the ERA5T rolling archive (docs/era5t-plan.md): plan the
 # rolling window, fetch, check, install the additions, expire what final ERA5
 # now holds, rebuild, check and promote the catalog. Separate from ERA5's job
 # (slurm/update_product.sbatch), which is not used here.
 #
-# MODE=daily (default) or MODE=refresh (weekly): refresh also re-fetches every
-# month file in the window and one day per variable and compares them with the
-# store (compare_refresh.py); files that differ get an UNAPPROVED replace plan.
+# MODE=refresh (default; the weekly scheduled run) or MODE=update ("daily" is
+# an alias). Both fetch every missing day and month file in the window;
+# refresh also re-fetches every month file in the window and one day per
+# variable and compares them with the store (compare_refresh.py); files that
+# differ get an UNAPPROVED replace plan and the run exits 1.
+#
+# Fully automated unless something fails (Brett, 2026-12-17): additions are
+# installed only if every file passed (auto_install: additions); otherwise
+# nothing is installed and moves-add.yaml waits for review. Any failure,
+# a refresh difference, an expiry problem, a failed catalog check or a stale
+# store exits 1, so Slurm mails the account (--mail-type FAIL); so does the
+# time limit. The default STAMP is the ISO week: a resubmit in the same week
+# resumes (plan and staged files reused).
 #
 # EXPIRE=dry (default) or EXPIRE=execute: expire_rolling.py deletes expired
 # ERA5T files only with execute (from T5, set in manifests/schedule.yaml).
@@ -22,15 +32,15 @@
 # Submit from the repo root (by hand in T2-T4; then from scrontab, set up
 # with scripts/setup_schedule.py):
 #   mkdir -p logs
-#   sbatch slurm/update_era5t.sbatch
-#   sbatch --export=ALL,MODE=refresh slurm/update_era5t.sbatch
+#   sbatch --export=ALL,EXPIRE=execute slurm/update_era5t.sbatch
+#   sbatch --export=ALL,MODE=update slurm/update_era5t.sbatch   # no refresh
 # Resubmit with the same STAMP to resume (the plan is reused).
 #
 #SBATCH --job-name=update_era5t
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=8G
 #SBATCH --time=12:00:00
-#SBATCH --mail-type=FAIL
+#SBATCH --mail-type=FAIL,TIME_LIMIT
 #SBATCH --output=logs/update_era5t_%j.out
 
 set -euo pipefail
@@ -38,7 +48,8 @@ set -euo pipefail
 PRODUCT=era5t
 SPEC="manifests/products/era5t.yaml"
 FINAL_SPEC="${FINAL_SPEC:-manifests/products/era5.yaml}"
-MODE="${MODE:-daily}"
+MODE="${MODE:-refresh}"
+if [[ $MODE == daily ]]; then MODE=update; fi
 EXPIRE="${EXPIRE:-dry}"
 STORE="${STORE:-/proj/cmip6/data}"
 STAGING="${STAGING:-/proj/cmip6/tmp/staging}"
@@ -47,11 +58,16 @@ RUNS="${RUNS:-/proj/cmip6/updates}"
 CATALOG="${CATALOG:-/proj/cmip6/catalog}"
 CATALOGS_YAML="${CATALOGS_YAML:-manifests/catalogs.yaml}"
 WORKERS="${WORKERS:-4}"
-read -r -a download_args <<< "${DOWNLOAD_ARGS:-}"
-STAMP="${STAMP:-$(date -u +%F)$([[ $MODE == refresh ]] && echo _refresh)}"
+# one CDS request per variable and month (queue time, not size, is the limit)
+read -r -a download_args <<< "${DOWNLOAD_ARGS---month-requests}"
+# stale: newest hourly day older than latency (6) + a week + 3 days
+STALE_DAYS="${STALE_DAYS:-16}"
+suffix=""
+if [[ $MODE == update ]]; then suffix=_update; fi
+STAMP="${STAMP:-$(date -u +%G-W%V)$suffix}"
 OUTPUT="whoi_${PRODUCT}"
 
-case "$MODE" in daily | refresh) ;; *) echo "MODE must be daily or refresh" >&2; exit 2 ;; esac
+case "$MODE" in update | refresh) ;; *) echo "MODE must be refresh or update" >&2; exit 2 ;; esac
 case "$EXPIRE" in dry | execute) ;; *) echo "EXPIRE must be dry or execute" >&2; exit 2 ;; esac
 
 R="$RUNS/$PRODUCT/$STAMP"
@@ -169,7 +185,7 @@ print(max(days) if days else "none")
 EOF
 )
 stale=0
-limit=$(date -u -d "-$((6 + 3)) days" +%F)
+limit=$(date -u -d "-${STALE_DAYS} days" +%F)
 if [[ $newest == none || $newest < $limit ]]; then stale=1; rc=1; fi
 
 # 8. report

@@ -77,9 +77,9 @@ products:
       summary: "Global atmospheric reanalysis from 1980 that replaced the original MERRA; the first long-term global reanalysis to assimilate space-based observations of aerosols."
       summary_source: https://gmao.gsfc.nasa.gov/reanalysis/merra-2/
       caveats: >-
-        Monthly means of 10 variables only. MERRA-2 publishes no 2 m relative
-        humidity (20CRv3's rhum.2m has no counterpart here); use QV2M. On
-        pressure levels (U, V, OMEGA), points below ground are missing values.
+          Monthly means of 10 variables only. MERRA-2 publishes no 2 m relative
+          humidity (20CRv3's rhum.2m has no counterpart here); use QV2M. On
+          pressure levels (U, V, OMEGA), points below ground are missing values.
 
     # --- Non-CMIP6 holdings, catalogued in place (docs/audit-findings.md,
     # "Non-CMIP6 holdings"). Catalogued (enabled): era5, glorys12v1, soda3122
@@ -133,7 +133,7 @@ products:
       builder: reanalysis
       spec: products/era5t.yaml
       output: whoi_era5t
-      enabled: false
+      enabled: true
       description: ECMWF ERA5T preliminary reanalysis, rolling last 3 months (hourly single levels, monthly means)
       years: last 3 months (rolling)
       caveats: >-

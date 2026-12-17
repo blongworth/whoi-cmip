@@ -19,7 +19,7 @@
 # resumes (plan and staged files reused).
 #
 # EXPIRE=dry (default) or EXPIRE=execute: expire_rolling.py deletes expired
-# ERA5T files only with execute (from T5, set in manifests/schedule.yaml).
+# ERA5T files only with execute (the weekly chain runs with execute).
 #
 # Writes only:
 #   $RUNS/era5t/$STAMP/        plan, fetch manifests, logs, reports, catalog
@@ -29,8 +29,10 @@
 #              deletions by expire_rolling.py with EXPIRE=execute
 #   $CATALOG/live/whoi_era5t.*  after a passing check_catalog.py --previous
 #
-# Submit from the repo root (by hand in T2-T4; then from scrontab, set up
-# with scripts/setup_schedule.py):
+# Submit from the repo root. The weekly schedule is a self-resubmitting
+# chain (CHAIN=1, below), started once from the main checkout on main:
+#   sbatch -J era5t-weekly --export=ALL,MODE=refresh,EXPIRE=execute,CHAIN=1 slurm/update_era5t.sbatch
+# By hand:
 #   mkdir -p logs
 #   sbatch --export=ALL,EXPIRE=execute slurm/update_era5t.sbatch
 #   sbatch --export=ALL,MODE=update slurm/update_era5t.sbatch   # no refresh
@@ -75,6 +77,27 @@ S="$STAGING/$PRODUCT/$STAMP"
 F="$R/fetch.yaml"
 
 cd "${SLURM_SUBMIT_DIR:-.}"
+
+# CHAIN=1: the weekly schedule without cron (scrontab and crontab are disabled
+# on hydra). First thing, submit next Monday's run unless one is pending, so a
+# failure or timeout does not break the chain. Stop it with
+#   scancel -u $USER -n era5t-weekly -t PENDING
+# (chain runs are named era5t-weekly; runs by hand stay update_era5t)
+if [[ ${CHAIN:-0} == 1 ]]; then
+    if squeue -h -u "$USER" -n era5t-weekly -t PENDING -o %i | grep -q .; then
+        echo "chain: a run is already pending; not submitting another"
+    else
+        env -u STAMP -u DOWNLOAD_ARGS sbatch -J era5t-weekly --begin="$(date -d 'next monday 06:00' +%FT%T)" \
+            --export=ALL,MODE="$MODE",EXPIRE="$EXPIRE",CHAIN=1 slurm/update_era5t.sbatch
+    fi
+    # scheduled runs use committed code on main only
+    branch=$(git rev-parse --abbrev-ref HEAD)
+    if [[ $branch != main ]] || ! git diff --quiet HEAD -- src scripts slurm manifests; then
+        echo "chain: checkout $PWD is on '$branch' or has local changes; not running" >&2
+        exit 1
+    fi
+fi
+
 mkdir -p "$R"
 export HDF5_USE_FILE_LOCKING=FALSE
 py() { uv run --frozen "$@"; }

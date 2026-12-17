@@ -2,7 +2,9 @@
 # the running account's scrontab by scripts/setup_schedule.py (dry run by
 # default; --install / --remove). The script owns only its marked block.
 # Runs under Brett's account for now; a service account later
-# (docs/era5t-plan.md, "Later: service account").
+# (docs/era5t-plan.md, "Later: service account"). NOTE: scrontab is disabled
+# on hydra (2026-12-17); era5t-weekly runs there as a self-resubmitting Slurm
+# chain instead (slurm/update_era5t.sbatch, CHAIN=1).
 schema_version: 1
 # options of the wrapper job that runs each sbatch line
 scron_options: ["-t 00:05:00"]

@@ -144,9 +144,13 @@ with a module or conda HDF5, which might not crash; the workaround works either
 way. `check_catalog.py` now uses the synchronous scheduler and
 `HDF5_USE_FILE_LOCKING=FALSE`.
 
-Open: `site/catalog.qmd`, `site/browse.qmd` and `quickstart.ipynb` show
+Open: `site/catalog.qmd` and `site/browse.qmd` show
 `to_dataset_dict()`/`to_dask()` with the default scheduler. Document the
-workaround on the site.
+workaround on the site. Done 2026-12-17: the notebooks (`quickstart`,
+`20crv3`, `era5`) pass `threaded=False`, and `slurm/build_site.sbatch` sets
+`ITK_ESM_THREADING=False` (intake-esm's switch for the same thing), after
+`era5.ipynb` failed three of four site builds (jobs 463361, 464153, 464167:
+`NetCDF: Can't open HDF5 attribute` in dask's thread pool).
 
 Engine and worker tests (2026-11-23, Slurm jobs on hydra, 8 cpus, 1,000-file
 EC-Earth3-Veg piControl Amon datasets, locking off; ad hoc scripts, not in

@@ -31,6 +31,9 @@ set -euo pipefail
 export PATH=$HOME/opt/quarto/bin:$PATH
 # HDF5 file locking fails on VAST/NFS ("NetCDF: HDF error"); docs/audit-findings.md.
 export HDF5_USE_FILE_LOCKING=FALSE
+# intake-esm: open a dataset's files one at a time; threaded opens crash
+# netCDF4/HDF5 on hydra (docs/audit-findings.md, "Threaded dataset opens")
+export ITK_ESM_THREADING=False
 cd "${SLURM_SUBMIT_DIR:-.}"
 
 quarto --version

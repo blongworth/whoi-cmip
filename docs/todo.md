@@ -253,8 +253,8 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   T1 code done and merged to `main` 2026-12-11. T2 pilot downloaded and
   checked and installed (`audit-findings.md`, "ERA5T pilot"). T3 fill
   installed 2026-12-17 (2,200 files, 52 GB); `whoi_era5t` built and checked.
-  Next: Brett enables `era5t` in `catalogs.yaml` and runs the first promote;
-  T4 daily by hand, T5 schedule (`scripts/setup_schedule.py`), T6 site.
+  `era5t` enabled and `whoi_era5t` promoted to live (Brett, 2026-12-17).
+  Next: T4 daily by hand, T5 schedule (`scripts/setup_schedule.py`), T6 site.
 - [ ] **`/proj/cmip6/data/era5t` permissions**: the root is
   `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs
   are `blongworth:domain_users` 755 (ERA5's are `sg-cmip6-mgr`, `rwxrwsr-x`).

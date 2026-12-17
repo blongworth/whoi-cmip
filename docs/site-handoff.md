@@ -45,7 +45,7 @@ config), **M.3** (CI checks). Also prepares **5.11** (versioning text and
    footer and on `about.qmd`. The navbar can't be made conditional, so its
    "Old site" entry is a separate, commented line in `_quarto.yml`. Retiring
    the old site (6.3) takes two deletions.
-6. **Navbar grouping.** Left: Browse | Holdings | Data Access | Learn | Blog.
+6. **Navbar grouping.** Left: Browse | Variables | Products (`holdings.qmd`; renamed from Holdings 2026-12-11) | Data Access | Learn | Blog.
    Right: About | Cite | Help | Old site (temporary) | RSS. Data Access holds
    Access, Download guide, Cloud mirrors (a section of `access.qmd`; the old
    `cloud.qmd` was merged in), and Catalog. Learn holds the notebooks and the

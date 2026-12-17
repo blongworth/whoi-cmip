@@ -15,8 +15,11 @@ Only reads the catalogs; writes to --out:
     products.json             with --products: product -> description,
                               citation, license, acknowledgment (dataset
                               page), catalogued, path, years, caveats,
-                              open_kwargs
-                              (holdings page)
+                              open_kwargs, the Products page fields (title,
+                              kind, realm, domain, ...) and, for catalogued
+                              products, stats (datasets, files, GB,
+                              frequencies, years, variables; CMIP6 also
+                              models, experiments, by_model)
     variables.json            store vocabulary rows (--vocab,
                               whoi_cmip_vocabulary.csv) for the variables in
                               the summary (SITE_VOCAB_COLS); the browser joins
@@ -164,18 +167,18 @@ def product_info(
     catalogs_yaml: str | Path, data_root: str = DEFAULT_DATA_ROOT
 ) -> dict[str, dict]:
     """{product: {description, citation, license, acknowledgment, catalogued,
-    path, years, caveats, open_kwargs}} for every non-CMIP6 product in ``catalogs.yaml``
-    (enabled or not) and every ``listed`` holding (``catalogued: false``).
-    A reanalysis spec's citation/license/acknowledgment fill in what the entry
-    leaves out. Keys are the catalog ``product`` facet (the spec's ``product``
-    for reanalysis, the entry ``name`` otherwise). ``path`` is relative to
+    path, years, caveats, open_kwargs, <ProductGuide fields>}} for every
+    product in ``catalogs.yaml`` (enabled or not) and every ``listed``
+    holding (``catalogued: false``). A reanalysis spec's
+    citation/license/acknowledgment fill in what the entry leaves out. Keys
+    are the catalog ``product`` facet (the spec's ``product`` for
+    reanalysis, the entry ``name`` otherwise; ``cmip6`` for the CMIP6
+    collection, whose datasets have no product). ``path`` is relative to
     ``data_root`` (None if the root is outside it)."""
     path = Path(catalogs_yaml)
     m = load(path, CatalogsManifest)
     out = {}
     for p in m.products:
-        if p.builder == "cmip6":
-            continue
         info = {
             "description": p.description,
             "citation": p.citation,
@@ -186,6 +189,7 @@ def product_info(
             "years": p.years,
             "caveats": p.caveats,
             "open_kwargs": p.open_kwargs.kwargs() if p.open_kwargs else None,
+            **p.guide(),
         }
         key = p.name
         if p.spec:
@@ -206,8 +210,96 @@ def product_info(
             "years": h.years,
             "caveats": h.caveats,
             "open_kwargs": None,
+            **h.guide(),
         }
     return out
+
+
+# CMIP6 table_id -> frequency (first match; "6hrPlev" before "hr").
+_TABLE_FREQ = (
+    ("subhr", "subhr"),
+    ("1hr", "1hr"),
+    ("3hr", "3hr"),
+    ("6hr", "6hr"),
+    ("hr", "1hr"),
+    ("day", "day"),
+    ("mon", "mon"),
+    ("dec", "dec"),
+    ("yr", "yr"),
+    ("fx", "fx"),
+)
+
+
+def table_frequency(table_id: str | None) -> str | None:
+    """Frequency of a CMIP6 table (``Amon`` -> ``mon``, ``6hrPlev`` -> ``6hr``,
+    ``Ofx`` -> ``fx``); None if unknown."""
+    t = (table_id or "").lower()
+    return next((f for k, f in _TABLE_FREQ if k in t), None)
+
+
+def product_stats(ds: pl.DataFrame, top: int = 40) -> dict[str, dict]:
+    """Per product (``product``, or ``collection`` for CMIP6) of the dataset
+    summary: datasets, files, GB, frequencies, first and last year, number of
+    variables and the ``top`` most common. CMIP6 also gets models,
+    experiments (most common first) and per-model totals (``by_model``, for
+    the Store contents page). Sums match the summary, so the Products page
+    agrees with Browse."""
+    df = ds.with_columns(
+        key=pl.coalesce("product", "collection"),
+        freq=pl.coalesce(
+            "frequency",
+            pl.col("table_id").map_elements(table_frequency, return_dtype=pl.String),
+        ),
+    )
+    out: dict[str, dict] = {}
+    for (key,), g in df.group_by("key", maintain_order=True):
+        var_n = (
+            g.select(pl.col("variable_id").str.split(","))
+            .explode("variable_id")
+            .drop_nulls()
+            .group_by("variable_id")
+            .len()
+            .sort(["len", "variable_id"], descending=[True, False])
+        )
+        years = (
+            g.select(
+                lo=pl.col("time_start").str.slice(0, 4).cast(pl.Int32, strict=False),
+                hi=pl.col("time_end").str.slice(0, 4).cast(pl.Int32, strict=False),
+            )
+            .select(pl.col("lo").min(), pl.col("hi").max())
+            .row(0)
+        )
+        st = {
+            "n_datasets": g.height,
+            "n_files": int(g["n_files"].sum()),
+            "size_gb": round(float(g["size_gb"].sum()), 3),
+            "frequencies": sorted(g["freq"].drop_nulls().unique().to_list()),
+            "year_start": years[0],
+            "year_end": years[1],
+            "n_variables": var_n.height,
+            "variables": var_n["variable_id"].head(top).to_list(),
+        }
+        if key == "cmip6":
+            st["n_models"] = g["source_id"].n_unique()
+            exp = g.group_by("experiment_id").len()
+            st["n_experiments"] = exp.height
+            st["experiments"] = (
+                exp.sort(["len", "experiment_id"], descending=[True, False])
+                .head(8)["experiment_id"]
+                .to_list()
+            )
+            st["by_model"] = (
+                g.group_by("source_id")
+                .agg(
+                    n_datasets=pl.len(),
+                    n_files=pl.col("n_files").sum(),
+                    size_gb=pl.col("size_gb").sum().round(3),
+                )
+                .sort("source_id")
+                .to_dicts()
+            )
+        out[key] = st
+    return dict(sorted(out.items()))
 
 
 def site_vocabulary(vocab: pl.DataFrame, ds: pl.DataFrame) -> pl.DataFrame:
@@ -238,7 +330,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", default=DEFAULT_DATA_ROOT, help="data root prefix")
     ap.add_argument("--parquet", action="store_true", help="also write parquet")
     ap.add_argument(
-        "--products", help="catalogs.yaml: write products.json for the dataset page"
+        "--products",
+        help="catalogs.yaml: write products.json (dataset and Products pages)",
     )
     ap.add_argument(
         "--vocab", help="whoi_cmip_vocabulary.csv: write variables.json for the site"
@@ -313,9 +406,12 @@ def main(argv: list[str] | None = None) -> int:
     }
     (out / "catalog_stats.json").write_text(json.dumps(stats, indent=2) + "\n")
     if args.products:
-        (out / "products.json").write_text(
-            json.dumps(product_info(args.products, args.root), indent=2) + "\n"
-        )
+        info = product_info(args.products, args.root)
+        # Catalogued products get their totals; one missing from the manifest
+        # (a synthetic sample product) gets a bare entry.
+        for key, st in product_stats(ds).items():
+            info.setdefault(key, {"catalogued": True})["stats"] = st
+        (out / "products.json").write_text(json.dumps(info, indent=2) + "\n")
     voc = pl.DataFrame(schema={c: VOCAB_SCHEMA[c] for c in SITE_VOCAB_COLS})
     if args.vocab:
         voc = site_vocabulary(pl.read_csv(args.vocab, schema=VOCAB_SCHEMA), ds)

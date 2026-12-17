@@ -17,7 +17,7 @@ MIN_LINES=${MIN_LINES:-20}
 WATCH="watch -n 5 'squeue -u \$USER'"
 
 # Inside tmux already: switch to the session instead of nesting one.
-attach() {
+attach_session() {
   if [[ -n ${TMUX:-} ]]; then
     exec tmux switch-client -t "$S"
   else
@@ -26,7 +26,7 @@ attach() {
 }
 
 if tmux has-session -t "$S" 2>/dev/null; then
-  attach
+  attach_session
 fi
 
 cols=$(tput cols)
@@ -47,4 +47,4 @@ else
   tmux select-window -t "$S:main"
 fi
 
-attach
+attach_session

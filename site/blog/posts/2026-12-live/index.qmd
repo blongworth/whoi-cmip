@@ -1,0 +1,31 @@
+---
+title: "The new WHOI CMIP data server is live"
+date: 2026-12-11
+author: Brett Longworth
+categories: [news, site, data]
+---
+
+The new site intake-esm catalogs, and a few new data products are live.
+Here is what changed since the
+[preview](../2026-11-site-preview/index.qmd).
+
+**VAST store** The CMIP6 and reanalysis holdings were audited, repaired and catalogged.  About 14,500 empty files,
+mostly from EC-Earth3-CC, SAM0-UNICON and CAS-ESM2-0, were replaced with fresh
+copies from ESGF. Thirteen reanalysis and ocean products are now catalogued
+alongside CMIP6, including ERA5, GLORYS12V1, ORAS5, BRAN2020, SODA, HYCOM and
+ECCO V5. The 20th Century Reanalysis v3 (20crv3) and MERRA-2 products were added. ERA5 will be kept up to date with monthly downloads, and a separate ERA5T store will have a rotating store of the most recent ERA5 output.
+
+**The site.**
+
+- [Browse](../../../browse.qmd) searches all of these products, not just
+  CMIP6, and gives you Python code or a file list for what you select.
+- [Products](../../../holdings.qmd) describes each product, with its
+  coverage, resolution and caveats, and lets you compare them.
+- [Store contents](../../../store.qmd) shows how much is on the store and how
+  much of it is catalogued.
+- The [example notebooks](../../../notebooks/quickstart.ipynb) can be
+  downloaded and run on HPC.
+- Large transfers can go over [Globus](../../../access.qmd).
+
+The old site at cmip6.whoi.edu stays up for now. If something is missing,
+wrong or hard to find, please [let me know](../../../report.qmd).

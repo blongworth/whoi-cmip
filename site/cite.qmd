@@ -23,7 +23,7 @@ For reanalysis, cite the product's own reference (for ERA5:
 Hersbach et al., 2020, <https://doi.org/10.1002/qj.3803>), and include any
 acknowledgment the provider requests.
 Each non-CMIP6 dataset page shows its product's citation and license;
-products not in the catalog have theirs on [Other holdings](holdings.qmd#other-holdings).
+every product's is also on [Products](holdings.qmd).
 
 ### NOAA-CIRES-DOE Twentieth Century Reanalysis version 3 (20CRv3)
 
@@ -40,6 +40,18 @@ acknowledgments:
 > Environmental Research (BER), by the National Oceanic and Atmospheric
 > Administration Climate Program Office, and by the NOAA Earth System Research
 > Laboratory Physical Sciences Laboratory.
+
+### NASA GMAO MERRA-2
+
+Cite Gelaro, R. et al. (2017) The Modern-Era Retrospective Analysis for
+Research and Applications, Version 2 (MERRA-2). *J. Climate* 30, 5419-5454,
+<https://doi.org/10.1175/JCLI-D-16-0758.1>.
+Each MERRA-2 file collection also has its own citable DOI (GMAO, 2015,
+published by the Goddard Earth Sciences Data and Information Services Center):
+
+- `tavgM_2d_slv_Nx` (T2M, QV2M, SLP): <https://doi.org/10.5067/AP1B0BA5PD2K>
+- `tavgM_2d_flx_Nx` (EFLUX, HFLUX, PRECTOT, PRECTOTCORR): <https://doi.org/10.5067/0JRLVL8YV2Y4>
+- `instM_3d_asm_Np` (U, V, OMEGA): <https://doi.org/10.5067/2E096JV59PK7>
 
 ## Catalog versions
 

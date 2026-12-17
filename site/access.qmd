@@ -102,7 +102,7 @@ and format; check `version` and the dataset attributes before mixing sources.
 Use the WHOI copy of ERA5 first: it is in the
 [browser](browse.html?product=era5) and the [catalog](catalog.qmd), and it
 opens in place on the cluster or the network drive, with no account or
-download. See [Holdings](holdings.qmd) for the variables and years held.
+download. See [Products](holdings.qmd#era5) for the variables and years held.
 
 For ERA5 data that WHOI does not hold, use the source:
 [ERA5 in the Copernicus Climate Data Store](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels)

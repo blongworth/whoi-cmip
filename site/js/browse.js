@@ -757,7 +757,7 @@ function renderIntro(stats, config) {
       el("p", {class: "mb-0"}, "Data sources: ",
         stats.catalogs.map((c, i) => [i ? "; " : "", `${c.name} (${plural(c.n_datasets, "dataset")}`,
           c.synthetic ? [", ", el("strong", {}, "synthetic sample")] : "", ")"]), ". ",
-        "Products not in the catalog are listed on ", el("a", {href: "holdings.html#other-holdings"}, "Other holdings"), "; ",
+        "Every product, including those not in the catalog, is described on ", el("a", {href: "holdings.html"}, "Products"), "; ",
         "variables are defined on ", el("a", {href: "variables.html"}, "Variables"), "."))
   );
 }

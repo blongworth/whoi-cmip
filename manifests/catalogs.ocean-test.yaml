@@ -231,7 +231,7 @@ products:
       PRISM Climate Group, Oregon State University, https://prism.oregonstate.edu.
     license: null   # FILL IN (Brett): PRISM terms of use
 
-# --- Listed only: shown on the site's "Other holdings" page
+# --- Listed only: shown on the site's Products page as "path only"
 # (site/holdings.qmd), never catalogued. path is relative to /proj/cmip6/data.
 # Disabled products above are listed there too, with their years and caveats.
 # Citations are drafts: CONFIRM (Brett).

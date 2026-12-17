@@ -163,7 +163,13 @@ def test_table_scroll_is_visible_and_keyboard_reachable(browser, server, request
     expect(page.locator(".browse-table-wrap")).to_have_class(re.compile("more-below"))
     before = foot.text_content()
     holder.focus()
-    holder.evaluate("e => e.scrollTo(0, e.scrollHeight)")
+    # A redraw right after load (column visibility) can reset the scroll, so
+    # scroll again until the footer follows.
+    for _ in range(20):
+        holder.evaluate("e => e.scrollTo(0, e.scrollHeight)")
+        page.wait_for_timeout(100)
+        if foot.text_content() != before:
+            break
     expect(foot).not_to_have_text(before or "")
     expect(page.locator(".browse-table-wrap")).not_to_have_class(
         re.compile("more-below")

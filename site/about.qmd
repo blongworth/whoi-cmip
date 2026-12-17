@@ -17,6 +17,7 @@ output uses the CMIP Data Reference Syntax (DRS) directory layout:
   cmip6/<activity_id>/<institution_id>/<source_id>/<experiment_id>/<member_id>/<table_id>/<variable_id>/<grid_label>/<version>/
   cmip7/...                      reserved, same scheme
   reanalysis/20crv3/...          e.g. reanalysis/20crv3/Monthlies/2mSI-MO/air.2m.mon.mean.nc
+  reanalysis/merra2/...          e.g. reanalysis/merra2/M2TMNXSLV.5.12.4/T2M/MERRA2.tavgM_2d_slv_Nx.T2M.198001.nc
   era5/reanalysis/...            ERA5
   ocean_reanalysis/<product>/... GLORYS12V1, SODA3.12.2, and others
   cmems/..., prism/...           other products
@@ -25,8 +26,8 @@ output uses the CMIP Data Reference Syntax (DRS) directory layout:
 Non-CMIP6 products keep their provider's own file names and directory layout,
 so files match the product's documentation. The [catalog](catalog.qmd) gives
 every catalogued product the same facets: `product`, `frequency`, `level`,
-`variable_id`, `version`. [Holdings](holdings.qmd) lists every product with
-its path.
+`variable_id`, `version`. [Products](holdings.qmd) describes every product,
+with its path; [Store contents](store.qmd) gives sizes and file counts.
 
 For example:
 

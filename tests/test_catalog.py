@@ -123,6 +123,58 @@ def test_summary_columns_and_counts(sample, summary):
     assert stats["n_datasets"] == s.height
 
 
+def test_products_json_stats_match_summary(sample, tmp_path):
+    """products.json: every manifest product, plus per-product totals that
+    add up to the summary (the Products page agrees with Browse)."""
+    csv = sample / "sample_catalog.csv"
+    argv = ["--catalog", str(csv), "--catalog", str(TCR_CSV), "--out", str(tmp_path)]
+    repo = Path(__file__).parent.parent
+    products = repo / "manifests/catalogs.yaml"
+    assert summarize_catalog.main([*argv, "--products", str(products)]) == 0
+    info = json.loads((tmp_path / "products.json").read_text())
+    s = read_summary(tmp_path)
+    with_stats = {k: v["stats"] for k, v in info.items() if "stats" in v}
+    assert set(with_stats) == set(
+        s.select(pl.coalesce("product", "collection")).to_series()
+    )
+    assert sum(v["n_datasets"] for v in with_stats.values()) == s.height
+    assert sum(v["n_files"] for v in with_stats.values()) == s["n_files"].sum()
+    assert sum(v["size_gb"] for v in with_stats.values()) == pytest.approx(
+        s["size_gb"].sum(), abs=0.01
+    )
+    cm = with_stats["cmip6"]
+    assert cm["n_models"] == s.filter(collection="cmip6")["source_id"].n_unique()
+    assert sum(m["n_datasets"] for m in cm["by_model"]) == cm["n_datasets"]
+    assert set(cm["frequencies"]) <= {"mon", "day", "fx", "3hr", "6hr", "1hr", "yr"}
+    assert "tas" in cm["variables"]
+    assert with_stats["20crv3"]["frequencies"] == ["mon"]
+    # manifest fields for the Products page; listed-only products, no stats
+    assert info["cmip6"]["kind"] == "model-output"
+    assert info["cfsr932"]["catalogued"] is False
+    assert "stats" not in info["cfsr932"]
+
+
+@pytest.mark.parametrize(
+    ("table", "freq"),
+    [
+        ("Amon", "mon"),
+        ("SImon", "mon"),
+        ("day", "day"),
+        ("Oday", "day"),
+        ("6hrPlevPt", "6hr"),
+        ("E1hr", "1hr"),
+        ("AERhr", "1hr"),
+        ("CFsubhr", "subhr"),
+        ("Ofx", "fx"),
+        ("Oyr", "yr"),
+        ("Odec", "dec"),
+        (None, None),
+    ],
+)
+def test_table_frequency(table, freq):
+    assert summarize_catalog.table_frequency(table) == freq
+
+
 def test_summary_has_no_absolute_paths(summary):
     text = (summary / "catalog_summary.json").read_text()
     assert "/proj/" not in text and "/vast/" not in text

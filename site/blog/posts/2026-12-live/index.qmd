@@ -5,15 +5,19 @@ author: Brett Longworth
 categories: [news, site, data]
 ---
 
-The new site intake-esm catalogs, and a few new data products are live.
+The new site intake-esm catalogs and a few new data products are live.
 Here is what changed since the
 [preview](../2026-11-site-preview/index.qmd).
 
-**VAST store** The CMIP6 and reanalysis holdings were audited, repaired and catalogged.  About 14,500 empty files,
+**VAST store**
+- The CMIP6 and reanalysis holdings were audited, repaired and catalogged.  About 14,500 empty files,
 mostly from EC-Earth3-CC, SAM0-UNICON and CAS-ESM2-0, were replaced with fresh
-copies from ESGF. Thirteen reanalysis and ocean products are now catalogued
+copies from ESGF.
+-- Thirteen reanalysis and ocean products are now catalogued
 alongside CMIP6, including ERA5, GLORYS12V1, ORAS5, BRAN2020, SODA, HYCOM and
-ECCO V5. The 20th Century Reanalysis v3 (20crv3) and MERRA-2 products were added. ERA5 will be kept up to date with monthly downloads, and a separate ERA5T store will have a rotating store of the most recent ERA5 output.
+ECCO V5.
+-- The 20th Century Reanalysis v3 (20crv3) and MERRA-2 products were added.
+-- ERA5 will be kept up to date with monthly downloads, and a separate ERA5T store will have a rotating store of the most recent ERA5 output.
 
 **The site.**
 

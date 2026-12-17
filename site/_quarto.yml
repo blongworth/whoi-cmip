@@ -52,6 +52,8 @@ website:
             text: Quickstart
           - href: notebooks/20crv3.ipynb
             text: 20CRv3 monthly means
+          - href: notebooks/era5.ipynb
+            text: ERA5 and ERA5T
           - href: https://ashleylasinsky.github.io/whoi-climate-tutorial_2026/pages/intro.html
             text: WHOI short course on climate model output
       - href: blog/index.qmd

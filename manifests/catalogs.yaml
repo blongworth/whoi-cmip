@@ -135,6 +135,15 @@ products:
       output: whoi_era5t
       enabled: true
       description: ECMWF ERA5T preliminary reanalysis, rolling last 3 months (hourly single levels, monthly means)
+      title: ERA5T preliminary reanalysis (last 3 months)
+      kind: reanalysis
+      realm: [atmosphere, land]
+      domain: global
+      resolution: "0.25 deg (atmosphere); 0.5 deg (ocean waves)"
+      provider: ECMWF / Copernicus Climate Change Service
+      url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
+      summary: "Preliminary ERA5 (ERA5T) for the months final ERA5 does not yet cover, about 6 days behind real time; replaced by final ERA5 about 3 months later."
+      summary_source: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
       years: last 3 months (rolling)
       caveats: >-
           Preliminary data (ERA5T, expver 0005), about 6 days behind real time.

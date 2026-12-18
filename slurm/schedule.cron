@@ -1,0 +1,13 @@
+# Scheduled jobs, installed in the account's crontab by scripts/schedule.sh
+# (dry run by default; --install / --remove). @REPO@ becomes the checkout the
+# script runs from. Each line only submits a Slurm job; cron runs on hydra-l1
+# only (scrontab is disabled on hydra, 2026-12-17). Cron's PATH is minimal,
+# so each line adds ~/.local/bin (uv) for the job (--export=ALL). Escape any
+# % as \%. Output of the submit goes to logs/cron.log.
+
+# ERA5T rolling archive, weekly on Mondays 06:00 (docs/era5t-plan.md T4)
+0 6 * * 1 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
+
+# ERA5 final, monthly on the 8th (docs/era5-plan.md phase 3): uncomment after
+# two clean manual months
+# 0 6 8 * * cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch >> logs/cron.log 2>&1

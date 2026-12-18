@@ -37,15 +37,15 @@ Record each result (date, job id, counts, problems) in
   installed from a run with a failed file. The newest day on the store is
   6-13 days old. Scheduled with cron on hydra-l1 (`scrontab` is disabled on
   hydra).
-- Jobs run under Brett's account (his `~/.cdsapirc` and `scrontab`) for
-  now; a service account later (`scripts/setup_schedule.py` makes the move
+- Jobs run under Brett's account (his `~/.cdsapirc` and crontab) for
+  now; a service account later (`scripts/schedule.sh` makes the move
   one command on each account).
 
 ## Rules for the agent
 
 - **STOP** points (marked below) need the maintainer: approving a move
   manifest, any `apply_moves.py --execute`, `promote_catalog.py --execute`,
-  the first `expire_rolling.py --execute`, `setup_schedule.py --install` or
+  the first `expire_rolling.py --execute`, `schedule.sh --install` or
   `--remove`, creating the store dir, editing `~/.cdsapirc`.
 - Separation from ERA5:
   - `era5t` never writes under `era5/reanalysis`, and the ERA5 job never
@@ -73,7 +73,7 @@ Record each result (date, job id, counts, problems) in
 | Staging | `/proj/cmip6/tmp/staging/era5t/<stamp>/` |
 | Expiry | deletes directly; log `<run dir>/expire.jsonl` |
 | Jobs | `slurm/update_era5t.sbatch`: weekly, Mondays 06:00 from Brett's crontab on hydra-l1, `MODE=refresh`, `EXPIRE=execute` |
-| Schedule | `manifests/schedule.yaml` + `scripts/setup_schedule.py` (new) |
+| Schedule | `slurm/schedule.cron` (the cron lines) + `scripts/schedule.sh` (installs them) |
 | CDS datasets | the four already licensed for ERA5; same account and `~/.cdsapirc` |
 | HDF5 | `export HDF5_USE_FILE_LOCKING=FALSE` |
 
@@ -171,7 +171,7 @@ merge `merra2` first). Offline only, no store access. ERA5 is unchanged:
 
 | Piece | What it does |
 |---|---|
-| `manifest.py` `Source` | `window: final \| rolling`, `latency_days` (6), `edge_days` (3), `accept_expver`; `ProductGroup` allows cds month files (`{date:%Y-%m}`); `FetchItem.accept_expver`, `FetchItem.edge`; `ScheduleManifest` |
+| `manifest.py` `Source` | `window: final \| rolling`, `latency_days` (6), `edge_days` (3), `accept_expver`; `ProductGroup` allows cds month files (`{date:%Y-%m}`); `FetchItem.accept_expver`, `FetchItem.edge` |
 | `cds.py` | `rolling_window`, `window_for`, `edge_from`; month files in `expected()`; `expver_ok` (one accepted expver per file) in `status()` and `check_fetched()`; `rolling_files`, `final_holds`, `expired`; `refresh_rows`, `same_data` |
 | `plan_product.py` | rolling default window, no final-month refusal for rolling; `--refresh`; edge items in the fetch manifest |
 | `download.py`, `moves.py` | a failed edge item is `not_yet_available` (its `.bad` dropped); install marks it `deferred`, which does not block auto-approval |
@@ -180,8 +180,8 @@ merge `merra2` first). Offline only, no store access. ERA5 is unchanged:
 | `manifests/products/era5t.yaml` | the groups in "What is kept" (variable lists copied from `era5.yaml`; a test keeps them equal); citation wording CONFIRM (Brett) |
 | `manifests/catalogs.yaml` | `era5t` entry, `enabled: false` until T3 |
 | `slurm/update_era5t.sbatch` | plan, download, install additions, replace plan (refresh: only differing files), expire, catalog, freshness check, `report.md`. `MODE=refresh\|update` (default refresh; `daily` = update), `EXPIRE=dry\|execute` (default dry), `--month-requests` by default, `STAMP` = ISO week (a resubmit that week resumes), stale after `STALE_DAYS` (16) |
-| `manifests/schedule.yaml`, `scripts/setup_schedule.py` | scheduled jobs; dry run, `--install`, `--remove`, `--only`; preflight as above |
-| `tests/test_era5t.py` | window dates, month files, expver, edge, expiry (CLI dry/execute/re-check/cap/refusals), refresh, plan CLI, schedule |
+| `slurm/schedule.cron`, `scripts/schedule.sh` | the cron lines; the script checks the node and checkout, dry run by default, `--install`, `--remove` (its own marked block only) |
+| `tests/test_era5t.py` | window dates, month files, expver, edge, expiry (CLI dry/execute/re-check/cap/refusals), refresh, plan CLI, the weekly cron line |
 
 The job promotes `whoi_era5t` with `--allow-drop` (the window moves) and only
 once a live copy exists: the first promotion is by hand (T3). A run fails
@@ -190,10 +190,14 @@ a file, a refused cap, a catalog failure, or no new hourly day for 9 days
 (`report.md`: **STALE**).
 
 Schedule notes:
-- Entries are `#SCRON -t 00:05:00` wrapper jobs that run the `sbatch` line
-  with `PATH` set to the directories of `uv` and `sbatch`.
-- `scrontab` options (partition, account) can be added under
-  `scron_options` in `schedule.yaml` if hydra needs them.
+- Each cron line `cd`s to the checkout, adds `~/.local/bin` (uv) to `PATH`
+  and runs the `sbatch` line; the submit's output goes to `logs/cron.log`.
+- `scripts/schedule.sh` (Brett, 2026-12-18: replaced the Python
+  `setup_schedule.py`, which also handled `scrontab`): before `--install` it
+  checks that `crond` runs on this node, the checkout is not a worktree, is
+  on `main` with no uncommitted changes, and `~/.cdsapirc` is mode 600
+  (permissions only, never read). If hydra enables `scrontab` later, the
+  script needs a small change (`scrontab` instead of `crontab`).
 
 ## Phase T2: pilot
 
@@ -269,19 +273,18 @@ edge; catalog checks pass.
    is best practice). `scrontab` is the Slurm way and preferred, but it is
    disabled on hydra; cron is allowed for Brett (`/etc/cron.allow`, from
    2026-12-17) and `crond` runs only on **hydra-l1** (not hydra-l2). So:
-   cron on hydra-l1, one line that only submits the sbatch job.
-   `setup_schedule.py` picks the backend (`--backend auto`: scrontab if
-   Slurm allows it, else cron) and checks `crond` on the node. From the main
-   checkout (on `main`, clean), on hydra-l1:
+   cron on hydra-l1, one line that only submits the sbatch job
+   (`slurm/schedule.cron`). From the main checkout (on `main`, clean), on
+   hydra-l1:
 
    ```bash
    ssh hydra-l1
    cd ~/whoi-cmip
-   uv run scripts/setup_schedule.py --only era5t-weekly            # dry run
+   scripts/schedule.sh            # dry run: checks and the crontab diff
    ```
 
-   Read the preflight and the block. **STOP**: Brett runs it with
-   `--install`. The entry runs Mondays 06:00 (node local time), writes
+   Read the checks and the diff. **STOP**: Brett runs
+   `scripts/schedule.sh --install`, then `crontab -l`. The entry runs Mondays 06:00 (node local time), writes
    `logs/cron.log`; the job's own log is `logs/update_era5t_<id>.out`. If
    hydra-l1 is rebuilt or cron moves, run it again on the node that has
    `crond`. By hand any time:
@@ -323,8 +326,8 @@ days old).
 On the new account:
 1. Set up the CDS account, accept the four licences, write `~/.cdsapirc`
    (`chmod 600`).
-2. Run `scripts/setup_schedule.py` (dry run, then `--install`).
-3. On Brett's account, run `scripts/setup_schedule.py --remove`.
+2. On hydra-l1, run `scripts/schedule.sh` (dry run, then `--install`).
+3. On Brett's account, run `scripts/schedule.sh --remove`.
 4. Check the next `report.md`.
 
-The ERA5 monthly job (`era5-monthly`, once enabled) moves the same way.
+The ERA5 monthly job (commented out in `slurm/schedule.cron` until enabled) moves the same way.

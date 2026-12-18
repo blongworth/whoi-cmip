@@ -282,8 +282,9 @@ files, and the 44 current-year monthly-means files are replaced (reviewed).
    each, **STOP** for approval of additions and replacements, apply,
    rebuild/promote.
 2. After two clean months: the maintainer sets `auto_install: additions` in
-   `era5.yaml` (commit), and adds to `scrontab`:
-   `0 6 8 * * cd <repo> && sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch`
+   `era5.yaml` (commit), uncomments the ERA5 line in `slurm/schedule.cron`
+   (commit), and on hydra-l1 runs `scripts/schedule.sh --install` (cron;
+   `scrontab` is disabled on hydra).
 3. Each month after: read `report.md`; replacements always wait for review.
 
 Open (maintainer): service account for the job; quarantine retention

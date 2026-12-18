@@ -13,7 +13,6 @@ import expire_rolling
 import plan_product
 import polars as pl
 import pytest
-import setup_schedule
 import yaml
 from pydantic import ValidationError
 from test_cds import (
@@ -32,7 +31,6 @@ from whoi_cmip.manifest import (
     FetchItem,
     FetchManifest,
     ProductManifest,
-    ScheduleManifest,
     load,
 )
 from whoi_cmip.moves import auto_approvable, plan_install_moves
@@ -136,11 +134,16 @@ def test_repo_era5t_manifest_matches_era5():
 
 
 def test_repo_schedule_and_catalog_entry():
-    s = load(REPO / "manifests/schedule.yaml", ScheduleManifest)
-    by = {j.name: j for j in s.jobs}
-    assert by["era5t-weekly"].enabled and by["era5t-weekly"].cron == "0 6 * * 1"
-    assert not by["era5-monthly"].enabled
-    assert "MODE=refresh,EXPIRE=execute" in by["era5t-weekly"].command
+    cron = (REPO / "slurm/schedule.cron").read_text().splitlines()
+    active = [ln for ln in cron if ln.strip() and not ln.startswith("#")]
+    assert len(active) == 1  # era5-monthly stays commented out
+    (weekly,) = active
+    assert weekly.startswith("0 6 * * 1 cd @REPO@ && ")
+    assert (
+        "sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch"
+        in weekly
+    )
+    assert "%" not in weekly  # cron would need \\%
     t = load(REPO / "manifests/products/era5t.yaml", ProductManifest)
     assert t.source.auto_install == "additions"
     cat = yaml.safe_load((REPO / "manifests/catalogs.yaml").read_text())
@@ -612,191 +615,6 @@ def test_plan_product_rolling_cli(tspec, fspec, tmp_path, capsys):
             ["--product", str(fspec), "--store-root", str(s), "--out",
              str(out / "p2"), "--refresh", "--today", TODAY.isoformat()]
         )  # fmt: skip
-
-
-# --- schedule ------------------------------------------------------------------
-
-SCHED = {
-    "schema_version": 1,
-    "jobs": [
-        {
-            "name": "era5t-daily",
-            "cron": "0 9 * * *",
-            "command": "sbatch --export=ALL,MODE=daily slurm/update_era5t.sbatch",
-            "needs": ["cdsapirc"],
-        },
-        {
-            "name": "era5-monthly",
-            "cron": "0 6 8 * *",
-            "command": "sbatch slurm/update_product.sbatch",
-            "enabled": False,
-        },
-    ],
-}
-FOREIGN = "# mine\n0 1 * * * echo hello\n"
-
-
-class FakeShell:
-    def __init__(self, current="", clean=True, curl="200"):
-        self.tab, self.clean, self.curl, self.calls = current, clean, curl, []
-
-    def __call__(self, args, input=None):
-        self.calls.append(args)
-        if args[:2] == ["scrontab", "-l"]:
-            return (0, self.tab, "") if self.tab else (1, "", "no crontab for u")
-        if args[0] == "scrontab":
-            self.tab = Path(args[1]).read_text()
-            return 0, "", ""
-        if args[0] == "git":
-            return 0, "" if self.clean else " M x.py\n", ""
-        if args[0] == "curl":
-            return 0, self.curl, ""
-        return 0, "", ""  # uv sync
-
-
-@pytest.fixture
-def repo(tmp_path) -> Path:
-    r = tmp_path / "checkout"
-    (r / "manifests").mkdir(parents=True)
-    (r / "manifests/schedule.yaml").write_text(yaml.safe_dump(SCHED))
-    return r
-
-
-@pytest.fixture
-def home(tmp_path) -> Path:
-    h = tmp_path / "home"
-    h.mkdir()
-    rc = h / ".cdsapirc"
-    rc.write_text("url: x\nkey: not-a-real-key\n")
-    rc.chmod(0o600)
-    return h
-
-
-def _which(t):
-    return f"/opt/{t}/bin/{t}"
-
-
-def _setup(repo, home, shell, *args):
-    return setup_schedule.main(
-        ["--repo", str(repo), *args], runner=shell, which=_which, home=home
-    )
-
-
-def test_schedule_dry_run_writes_nothing(repo, home, capsys):
-    shell = FakeShell(FOREIGN)
-    assert _setup(repo, home, shell) == 0
-    out = capsys.readouterr().out
-    assert "DRY RUN" in out and "era5t-daily" in out and "era5-monthly" not in out
-    assert shell.tab == FOREIGN
-    assert "not-a-real-key" not in out
-
-
-def test_schedule_install_replace_remove(repo, home):
-    shell = FakeShell(FOREIGN)
-    assert _setup(repo, home, shell, "--install") == 0
-    tab = shell.tab
-    assert tab.startswith(FOREIGN)
-    assert setup_schedule.BEGIN in tab and setup_schedule.END in tab
-    line = next(x for x in tab.splitlines() if x.startswith("0 9 * * *"))
-    assert f"cd {repo} && " in line
-    assert (
-        "/opt/sbatch/bin/sbatch --export=ALL,MODE=daily slurm/update_era5t.sbatch"
-        in line
-    )
-    assert "#SCRON --job-name=scron-era5t-daily" in tab
-    assert _setup(repo, home, shell, "--install") == 0  # idempotent
-    assert shell.tab == tab and tab.count(setup_schedule.BEGIN) == 1
-    assert _setup(repo, home, shell, "--remove") == 0
-    assert shell.tab == FOREIGN
-
-
-def test_schedule_preflight_blocks_install(repo, home, capsys):
-    (home / ".cdsapirc").chmod(0o644)
-    shell = FakeShell(FOREIGN)
-    assert _setup(repo, home, shell, "--install") == 1
-    assert shell.tab == FOREIGN
-    assert "[FAIL] ~/.cdsapirc exists, mode 600: mode 644" in capsys.readouterr().out
-    (home / ".cdsapirc").chmod(0o600)
-    dirty = FakeShell(FOREIGN, clean=False)
-    assert _setup(repo, home, dirty, "--install") == 1
-    assert dirty.tab == FOREIGN
-
-
-def test_schedule_refuses_worktree_and_disabled(tmp_path, repo, home):
-    wt = tmp_path / ".worktrees/x"
-    wt.parent.mkdir()
-    repo.rename(wt)
-    shell = FakeShell()
-    assert _setup(wt, home, shell, "--install") == 1
-    assert shell.tab == ""
-    with pytest.raises(SystemExit):
-        _setup(wt, home, shell, "--only", "era5-monthly")
-    with pytest.raises(SystemExit):
-        _setup(wt, home, shell, "--only", "nope")
-
-
-class FakeCronShell(FakeShell):
-    """scrontab disabled (as on hydra); the account's crontab instead."""
-
-    def __init__(self, current="", crond=True, **kw):
-        super().__init__(current, **kw)
-        self.crond = crond
-
-    def __call__(self, args, input=None):
-        self.calls.append(args)
-        if args[0] == "scrontab":
-            return 1, "", "scrontab: fatal: scrontab is disabled on this cluster"
-        if args[0] == "pgrep":
-            return (0, "123\n", "") if self.crond else (1, "", "")
-        if args[:2] == ["crontab", "-l"]:
-            return (0, self.tab, "") if self.tab else (1, "", "no crontab for u")
-        if args[0] == "crontab":
-            self.tab = Path(args[1]).read_text()
-            return 0, "", ""
-        return super().__call__(args, input)
-
-
-def test_schedule_cron_backend_when_scrontab_disabled(repo, home, capsys):
-    shell = FakeCronShell(FOREIGN)
-    assert _setup(repo, home, shell, "--install") == 0
-    assert "backend: cron" in capsys.readouterr().out
-    tab = shell.tab
-    assert tab.startswith(FOREIGN) and tab.count(setup_schedule.BEGIN) == 1
-    assert "#SCRON" not in tab and "# host: " in tab
-    line = next(x for x in tab.splitlines() if x.startswith("0 9 * * *"))
-    assert f"cd {repo} && " in line
-    assert line.endswith(f">> {repo}/logs/cron.log 2>&1")
-    assert ["pgrep", "-x", "crond"] in shell.calls
-    assert _setup(repo, home, shell, "--remove") == 0
-    assert shell.tab == FOREIGN
-
-
-def test_schedule_cron_needs_crond(repo, home, capsys):
-    shell = FakeCronShell(FOREIGN, crond=False)
-    assert _setup(repo, home, shell, "--install") == 1
-    assert "[FAIL] crond running on this node" in capsys.readouterr().out
-    assert shell.tab == FOREIGN
-
-
-def test_render_cron_escapes_percent(repo):
-    sched = ScheduleManifest.model_validate(
-        SCHED
-        | {
-            "jobs": [
-                SCHED["jobs"][0]
-                | {"command": "sbatch --begin=$(date +%F) slurm/update_era5t.sbatch"}
-            ]
-        }
-    )
-    tools = {"sbatch": "/s/sbatch", "uv": "/u/uv"}
-    tab = setup_schedule.render(sched, sched.jobs, repo, tools, "cron", "h1")
-    assert "+\\%F" in tab and "# host: h1" in tab
-    assert "+%F" in setup_schedule.render(sched, sched.jobs, repo, tools)
-
-
-def test_strip_block_needs_end_marker():
-    with pytest.raises(ValueError, match="end marker"):
-        setup_schedule.strip_block(f"{setup_schedule.BEGIN}\n0 1 * * * x\n")
 
 
 def test_reference_from_final_product_and_edge_ignores_window(tspec, fspec, tmp_path):

@@ -247,7 +247,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   L1 one day + one monthly file; L2 ERA5T audit over 2022 on and reviewed
   replacement (44 monthly-means files for 2025, 1hr December 2025);
   L3 backfill (1hr from 2022-11/2023-01; 6hr pressure levels dropped
-  2026-12-04, so the ~44k requests / ~2 TB estimate is high); L4 `scrontab` on the 8th, then
+  2026-12-04, so the ~44k requests / ~2 TB estimate is high); L4 cron on the 8th, then
   `auto_install: additions` after two clean manual months.
 - [ ] **ERA5T rolling archive** (`docs/era5t-plan.md`; decided 2026-12-11):
   T1 code done and merged to `main` 2026-12-11. T2 pilot downloaded and
@@ -257,8 +257,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   Weekly and fully automated (Brett, 2026-12-17): one Monday run, installs
   and expiry unattended unless a check fails (failure mails the account).
   Scheduled with cron on hydra-l1 (`scrontab` disabled on hydra; crond only
-  on l1): `uv run scripts/setup_schedule.py --only era5t-weekly --install`
-  there (Brett). Next: T4 watch the first runs; T6 site (includes checking the ERA5T sections of
+  on l1): `scripts/schedule.sh --install` there (Brett). Next: T4 watch the first runs; T6 site (includes checking the ERA5T sections of
   `site/notebooks/era5.ipynb`).
 - [ ] **`/proj/cmip6/data/era5t` permissions**: the root is
   `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs
@@ -268,7 +267,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
 - [ ] **ERA5 worktree (`era5-updates`)**: `git merge main` before the next
   ERA5 monthly plan, for the `total_evaporation` request-name fix.
 - [ ] **Service account** for the ERA5 and ERA5T jobs (Brett's account for
-  now; move with `scripts/setup_schedule.py --install` / `--remove`).
+  now; move with `scripts/schedule.sh --install` / `--remove`).
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr
   if updated daily. Keep it in the updated group, or drop it from updates.
 - [ ] **ERA5 caveats on the site**: after the backfill, update `years` and

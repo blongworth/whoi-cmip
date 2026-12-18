@@ -283,7 +283,7 @@ files, and the 44 current-year monthly-means files are replaced (reviewed).
    rebuild/promote.
 2. After two clean months: the maintainer sets `auto_install: additions` in
    `era5.yaml` (commit), uncomments the ERA5 line in `slurm/schedule.cron`
-   (the 10th, 03:00 UTC: 4 days after the monthly means usually appear,
+   (the 10th, 00:00 UTC: 4 days after the monthly means usually appear,
    night in Europe; commit), and on hydra-l1 runs `scripts/schedule.sh --install` (cron;
    `scrontab` is disabled on hydra).
 3. Each month after: read `report.md`; replacements always wait for review.

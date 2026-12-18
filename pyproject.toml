@@ -1,7 +1,7 @@
 [project]
 name = "whoi-cmip"
 version = "0.1.0"
-description = "Add your description here"
+description = "Catalog, update and publish the WHOI CMIP6 and reanalysis holdings (cmip.whoi.edu)"
 readme = "README.md"
 authors = [
     { name = "Brett Longworth", email = "blongworth@whoi.edu" }
@@ -19,9 +19,6 @@ dependencies = [
     "requests>=2.34.2",
     "xarray>=2026.9.0",
 ]
-
-[project.scripts]
-whoi-cmip = "whoi_cmip:main"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]

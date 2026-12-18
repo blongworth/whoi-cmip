@@ -138,7 +138,7 @@ def test_repo_schedule_and_catalog_entry():
     active = [ln for ln in cron if ln.strip() and not ln.startswith("#")]
     assert len(active) == 1  # era5-monthly stays commented out
     (weekly,) = active
-    assert weekly.startswith("0 6 * * 1 cd @REPO@ && ")
+    assert weekly.startswith("0 22 * * 6 cd @REPO@ && ")
     assert (
         "sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch"
         in weekly

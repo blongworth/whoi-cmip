@@ -29,7 +29,7 @@
 #              deletions by expire_rolling.py with EXPIRE=execute
 #   $CATALOG/live/whoi_era5t.*  after a passing check_catalog.py --previous
 #
-# Scheduled weekly (Mondays 06:00) from cron on hydra-l1, installed with
+# Scheduled weekly (Saturdays 22:00 US Eastern) from cron on hydra-l1, installed with
 # scripts/schedule.sh from slurm/schedule.cron (docs/era5t-plan.md T4). By hand, from the repo root:
 #   sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
 # Other uses:

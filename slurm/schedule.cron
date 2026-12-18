@@ -5,8 +5,9 @@
 # so each line adds ~/.local/bin (uv) for the job (--export=ALL). Escape any
 # % as \%. Output of the submit goes to logs/cron.log.
 
-# ERA5T rolling archive, weekly on Mondays 06:00 (docs/era5t-plan.md T4)
-0 6 * * 1 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
+# ERA5T rolling archive, weekly on Saturdays 22:00 US Eastern (03:00 UTC
+# Sunday): night in Europe on a weekend, off-peak for the CDS (docs/era5t-plan.md T4)
+0 22 * * 6 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
 
 # ERA5 final, monthly on the 8th (docs/era5-plan.md phase 3): uncomment after
 # two clean manual months

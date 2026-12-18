@@ -254,7 +254,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   checked and installed (`audit-findings.md`, "ERA5T pilot"). T3 fill
   installed 2026-12-17 (2,200 files, 52 GB); `whoi_era5t` built and checked.
   `era5t` enabled and `whoi_era5t` promoted to live (Brett, 2026-12-17).
-  Weekly and fully automated (Brett, 2026-12-17): one Monday run, installs
+  Weekly and fully automated (Brett, 2026-12-17): one Saturday-night run, installs
   and expiry unattended unless a check fails (failure mails the account).
   Scheduled with cron on hydra-l1 (`scrontab` disabled on hydra; crond only
   on l1): `scripts/schedule.sh --install` there (Brett). Next: T4 watch the first runs; T6 site (includes checking the ERA5T sections of

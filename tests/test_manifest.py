@@ -7,8 +7,11 @@ from pydantic import ValidationError
 from whoi_cmip.manifest import (
     CatalogsManifest,
     CoreManifest,
+    FetchManifest,
+    GlobusConfig,
     Move,
     MoveManifest,
+    ProductManifest,
     RepairAction,
     RepairManifest,
     dump,
@@ -22,6 +25,31 @@ NOW = datetime(2026, 11, 6, 12, 0)
 def test_repo_manifests_valid():
     load(REPO / "manifests/core.yaml", CoreManifest)
     load(REPO / "manifests/catalogs.yaml", CatalogsManifest)
+    load(REPO / "manifests/globus.yaml", GlobusConfig)
+
+
+# Every committed manifest still matches its schema, so a schema change that
+# breaks a product spec or a past run's record fails here, not on HPC.
+SCHEMAS = {
+    "products": ProductManifest,
+    "fetch": FetchManifest,
+    "moves": MoveManifest,
+    "repairs": RepairManifest,
+}
+MANIFESTS = [
+    (p, model)
+    for d, model in SCHEMAS.items()
+    for p in sorted((REPO / "manifests" / d).glob("*.yaml"))
+]
+
+
+@pytest.mark.parametrize(
+    ("path", "model"),
+    MANIFESTS,
+    ids=[p.relative_to(REPO).as_posix() for p, _ in MANIFESTS],
+)
+def test_repo_manifest_matches_schema(path, model):
+    load(path, model)
 
 
 def test_core_expand():

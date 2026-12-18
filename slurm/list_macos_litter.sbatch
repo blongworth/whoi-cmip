@@ -36,6 +36,8 @@ mkdir -p "$OUT/parts"
 # find errors go to find.err (checked below), so ignore exit codes here
 find "$ROOT" -mindepth 1 -maxdepth 1 -type f \( -name .DS_Store -o -name '._*' \) \
     > "$OUT/parts/_top" 2>> "$OUT/find.err" || true
+# SC2016: the sh -c script is single-quoted on purpose; it expands its own $1/$2
+# shellcheck disable=SC2016
 find "$ROOT" -mindepth 1 -maxdepth 1 -type d -print0 |
     xargs -0 -P "${SLURM_CPUS_PER_TASK:-8}" -I{} sh -c \
         'find "$1" -type f \( -name .DS_Store -o -name "._*" \) > "$2/parts/$(basename "$1")" 2>> "$2/find.err"' \

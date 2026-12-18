@@ -212,8 +212,7 @@ post-render), `publish_site.sh`, `submit_site_build.sh`, `schedule.sh`,
 personal convenience for long interactive sessions.
 
 `scripts/audit/`: audit and repair tools, run by hand when needed: the
-holdings scan (`scan_holdings`, `summarize_scan`, `du_shard.sh`,
-`du_compare`, `compare_file_list`), gap and problem checks (`find_gaps`,
+holdings scan (`scan_holdings`, `summarize_scan`, `du_shard.sh`), gap and problem checks (`find_gaps`,
 `cmip6_issues`), ESGF repairs and Globus transfers (`check_esgf`, `plan_repairs`,
 `plan_additions`, `download_esgf`, `download_globus`, `verify_checksums`),
 and `extract_archives` (ORAS5).

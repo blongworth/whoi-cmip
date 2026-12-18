@@ -81,7 +81,7 @@ from each catalog's invalid list. CMIP5 adds 18 TB outside `data/`.
 
 ### Disk use and catalog cross-check (2026-11-16; open: VAST physical use)
 `scripts/audit/du_shard.sh` (Slurm job 358247, 26 second-level shards, 0 errors) and
-`scripts/audit/du_compare.py` against the 5 live catalogs. Output:
+`du_compare.py` (removed 2026-12-18; in git history) against the 5 live catalogs. Output:
 `runs/du/358247/compare/`.
 
 - **`/proj/cmip6/data`: 266,870.6 GiB (286.55 TB) apparent, 266,868.8 GiB

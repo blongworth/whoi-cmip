@@ -22,6 +22,3 @@ with the move logs under `runs/` (on HPC), these are the record of every
 change made to `/proj/cmip6`. Nothing reads the old ones; leave them as
 history. The scheduled update jobs write theirs under
 `/proj/cmip6/updates/<product>/<stamp>/` instead.
-
-`catalogs.ocean-test.yaml` is an early test copy of `catalogs.yaml` (it names
-a module that no longer exists); nothing reads it.

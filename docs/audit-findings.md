@@ -866,7 +866,7 @@ Install plan regenerated: 8,735 `planned` (the first plan, 7,094 moves, kept as
 **ERA5T pilot, T2 (2026-12-11)** (`docs/era5t-plan.md`), run dir
 `updates/era5t/2026-12-11_T2-pilot/`, staging
 `tmp/staging/era5t/2026-12-11_T2-pilot-2/`. `/proj/cmip6/data/era5t`
-created by Brett (`blongworth:sg-cmip6-mgr`, 755).
+created by the maintainer's account (`blongworth:sg-cmip6-mgr`, 755).
 - Planning showed two gaps, both fixed (commit `d94f425`). The empty era5t
   tree had no reference file, so units, grid and levels went unchecked: now
   `--reference-product manifests/products/era5.yaml`. A `--window` override
@@ -907,7 +907,7 @@ pilot files were already on the store.
   52 GB.
 - Catalog (job 464111): `whoi_era5t` 2,200 files, 76 datasets (32 1hr, 39 +
   5 monthly), 0 invalid; `check_catalog` all PASS. In the run dir
-  `catalog/`; not promoted (first promotion is Brett's).
+  `catalog/`; not promoted (first promotion is the maintainer's).
 - Install directories came out `blongworth:domain_users` (the era5t root
   has no setgid); see `todo.md`.
 

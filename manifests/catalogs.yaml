@@ -97,7 +97,7 @@ products:
     # invalid with a reason), time_dim (dimension files are joined along).
     # The build fails if one dataset id spans two dirs: add a level rule.
     # Try a disabled one with build_catalog.py --product <name> --include-disabled.
-    # Citations and licences are drafts: CONFIRM (Brett) before enabling.
+    # Citations and licences are drafts: CONFIRM (maintainer) before enabling.
 
     # Tier 2, curated: paths matched against the product manifest.
     - name: era5
@@ -346,7 +346,7 @@ products:
       citation: >-
           Carton, J. A., Chepurin, G. A. and Chen, L. (2018) SODA3: A new ocean
           climate reanalysis. J. Climate 31, 6967-6983, doi:10.1175/JCLI-D-18-0149.1.
-      license: null # FILL IN (Brett)
+      license: null # FILL IN (maintainer)
     - name: hycom_gofs30
       root: /proj/cmip6/data/ocean_reanalysis/HYCOMvGOFS30
       builder: generic
@@ -572,7 +572,7 @@ products:
 # --- Listed only: shown on the site's Products page as "path only"
 # (site/holdings.qmd), never catalogued. path is relative to /proj/cmip6/data.
 # Disabled products above are listed there too, with their years and caveats.
-# Citations are drafts: CONFIRM (Brett).
+# Citations are drafts: CONFIRM (maintainer).
 listed:
     - name: cfsr932
       path: ocean_reanalysis/cfsr932
@@ -593,4 +593,4 @@ listed:
       citation: >-
           Saha, S. et al. (2010) The NCEP Climate Forecast System Reanalysis.
           Bull. Amer. Meteor. Soc. 91, 1015-1057, doi:10.1175/2010BAMS3001.1.
-      license: null # FILL IN (Brett)
+      license: null # FILL IN (maintainer)

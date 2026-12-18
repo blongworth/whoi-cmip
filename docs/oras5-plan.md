@@ -44,7 +44,7 @@ Net change once the archives are deleted: **+3.5 TB**. `/proj` has 40 TB
 free of 319 TB (88% used, 2026-12-08). Working batch by batch keeps the peak
 extra space to one batch until the archives are deleted at the end.
 
-Decision (Brett): **keep the provider's NetCDF3**, or **rewrite as NetCDF4
+Decision: **keep the provider's NetCDF3**, or **rewrite as NetCDF4
 (deflate 1 + shuffle)**. NetCDF4 should land near the archive size (~2.5 TB,
 so no net growth), at the cost of CPU time and files that differ from what
 the provider distributes. The sample job (step 1) measures both.
@@ -73,7 +73,7 @@ One 1995 archive per grid/variable, unpacked to node-local disk on `cn143`
 
 Every write to `/proj/cmip6/data` goes through staging and the reviewed move
 tools (`docs/audit-runbook.md` sections 6-7): `install` and `quarantine` moves
-need `approved_by` / `approved_on` set by Brett, and are logged and can be
+need `approved_by` / `approved_on` set by the maintainer, and are logged and can be
 rolled back. Nothing is deleted until step 7.
 
 0. **Decisions (2026-12-08):** NetCDF4, deflate 1 + shuffle (after step 1;
@@ -104,7 +104,7 @@ rolled back. Nothing is deleted until step 7.
    sbatch --export=ALL,ROOT=$R,LOGDIR=runs/${D}_oras5/extract,SHARD=r1x1/sosaline/opa0 \
        slurm/extract_archives.sbatch
    ```
-4. **Manifest, install, quarantine** (one repair manifest; Brett approves):
+4. **Manifest, install, quarantine** (one repair manifest; the maintainer approves):
    ```bash
    uv run scripts/extract_archives.py manifest --log-dir runs/${D}_oras5/extract \
        --product oras5 --out manifests/repairs/${D}-oras5-r1x1.yaml
@@ -112,7 +112,7 @@ rolled back. Nothing is deleted until step 7.
        --staging-root /proj/cmip6/tmp/staging --quarantine-root /proj/cmip6/tmp/quarantine \
        --store-root /proj/cmip6/data --drs-root /proj/cmip6/data --verify \
        --out manifests/moves/${D}-oras5-r1x1.yaml
-   # Brett: review, set approved_by / approved_on, then dry run and --limit 2
+   # maintainer: review, set approved_by / approved_on, then dry run and --limit 2
    # here; the rest as a Slurm job (thousands of moves: not on the login node,
    # docs/audit-runbook.md section 7)
    M=manifests/moves/${D}-oras5-r1x1.yaml; L=runs/${D}_oras5/moves-r1x1.jsonl
@@ -154,7 +154,7 @@ rolled back. Nothing is deleted until step 7.
 6. **ORCA025:** repeat steps 3-5 by variable (surface fields first, then the
    3-D variables), as an array over that variable's shards (`%8`).
 7. **Delete:** after the catalog has been live for an agreed period (say two
-   weeks) with no problems, Brett deletes the quarantined archives (only
+   weeks) with no problems, the maintainer deletes the quarantined archives (only
    `/proj/cmip6/tmp/quarantine/ocean_reanalysis/ORAS5/`) and records it in
    `manifests/repairs/<date>-oras5.md`. Space is freed here.
 
@@ -168,5 +168,5 @@ rolled back. Nothing is deleted until step 7.
 ## Open questions
 
 - Who uses ORAS5 now (owner `castillotrujillo`)? Tell them before the
-  archives move (draft a note for Brett).
+  archives move (draft a note for the maintainer).
 - How long to keep the quarantined archives before deleting them.

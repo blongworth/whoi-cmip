@@ -52,7 +52,7 @@ schema_version: 1
 product: era5
 title: ECMWF ERA5 reanalysis (WHOI holdings)
 version: v1
-# CONFIRM (Brett): reference to cite, and the dataset DOIs for the site.
+# CONFIRM (maintainer): reference to cite, and the dataset DOIs for the site.
 citation: >-
   Hersbach, H. et al. (2020) The ERA5 global reanalysis. Q. J. R. Meteorol.
   Soc. 146, 1999-2049, doi:10.1002/qj.3803. Datasets: ERA5 hourly data on
@@ -63,7 +63,7 @@ acknowledgment: >-
   Contains modified Copernicus Climate Change Service information. Neither
   the European Commission nor ECMWF is responsible for any use that may be
   made of the Copernicus information or data it contains.
-# CONFIRM (Brett): licence text as currently shown on the CDS dataset pages.
+# CONFIRM (maintainer): licence text as currently shown on the CDS dataset pages.
 license: Licence to use Copernicus Products (Copernicus Climate Change Service)
 store_dir: era5/reanalysis
 source:

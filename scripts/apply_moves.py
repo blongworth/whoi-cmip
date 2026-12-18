@@ -1,6 +1,6 @@
 """Apply a move manifest. DRY RUN unless --execute.
 
---execute needs the manifest's approved_by/approved_on filled in (Brett's
+--execute needs the manifest's approved_by/approved_on filled in (the maintainer's
 written sign-off) and refuses if any move would overwrite or lacks its src.
 Every step goes to the append-only --log; re-running resumes.
 

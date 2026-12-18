@@ -1,8 +1,8 @@
 # Site (Quarto)
 
-Static site for `cmip.whoi.edu`. Plan: `../docs/static-site-plan.md`.
+Static site for `cmip.whoi.edu`. Original plan: `../docs/archive/static-site-plan.md`; operations: `../docs/runbook-site.md`.
 
-- **Quarto 1.10.19** (pinned; install the same version on HPC in project space).
+- **Quarto 1.10.19** (pinned; install the same version on HPC in `~/opt/quarto`, which `slurm/build_site.sbatch` puts on `PATH`).
 - Python environment: the repo's uv project, `site` group (`uv sync --all-groups`).
 
 ```bash

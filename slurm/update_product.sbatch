@@ -14,8 +14,9 @@
 #              check_catalog.py --previous; the old live files are copied to
 #              $RUNS/$PRODUCT/$STAMP/catalog/live-before/ first, for rollback.
 #
-# Submit from the repo root (first runs: by hand; later from scrontab on the
-# 8th, after monthly means are published around the 6th):
+# Submit from the repo root (first runs: by hand; later from cron on the 10th,
+# slurm/schedule.cron, after monthly means are published around the 6th).
+# By hand, add --mail-user=$CMIP_NOTIFY_EMAIL or failure mail reaches no one:
 #   mkdir -p logs
 #   sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch
 # Resubmit with the same STAMP to resume (the plan is reused; finished files

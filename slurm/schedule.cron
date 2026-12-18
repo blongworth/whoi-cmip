@@ -1,9 +1,12 @@
 # Scheduled jobs, installed in the account's crontab by scripts/schedule.sh
 # (dry run by default; --install / --remove). @REPO@ becomes the checkout the
-# script runs from. Each line only submits a Slurm job; cron runs on hydra-l1
+# script runs from; @MAIL@ becomes $CMIP_NOTIFY_EMAIL at install time (Slurm
+# here has no mail domain, so failure mail needs --mail-user; the address is
+# kept out of the repo). Each line only submits a Slurm job; cron runs on hydra-l1
 # only (scrontab is disabled on hydra, 2026-12-17). Cron's PATH is minimal,
 # so each line adds ~/.local/bin (uv) for the job (--export=ALL). Escape any
-# % as \%. Output of the submit goes to logs/cron.log.
+# % as \%. Output of the submit goes to logs/cron.log. --dependency=singleton
+# holds a run until the previous one with the same job name has finished.
 
 # Times below are UTC (cronie's CRON_TZ; it also applies to any line added
 # after this block, so add other entries above it).
@@ -11,9 +14,9 @@ CRON_TZ=UTC
 
 # ERA5T rolling archive, weekly on Mondays 03:00 UTC (Sunday 22:00/23:00 US
 # Eastern): night in Europe, off-peak for the CDS (docs/era5t-plan.md T4)
-0 3 * * 1 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
+0 3 * * 1 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --mail-user=@MAIL@ --dependency=singleton --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
 
 # ERA5 final, monthly on the 10th, 00:00 UTC (docs/era5-plan.md phase 3):
 # monthly means are published around the 6th, so 4 days' slack for a late
 # release; night in Europe. Uncomment after two clean manual months.
-# 0 0 10 * * cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch >> logs/cron.log 2>&1
+# 0 0 10 * * cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --mail-user=@MAIL@ --dependency=singleton --export=ALL,PRODUCT=era5 slurm/update_product.sbatch >> logs/cron.log 2>&1

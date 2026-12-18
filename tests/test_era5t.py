@@ -141,8 +141,8 @@ def test_repo_schedule_and_catalog_entry():
     weekly = active[1]
     assert weekly.startswith("0 3 * * 1 cd @REPO@ && ")
     assert (
-        "sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch"
-        in weekly
+        "sbatch --mail-user=@MAIL@ --dependency=singleton"
+        " --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch" in weekly
     )
     assert "%" not in weekly  # cron would need \\%
     t = load(REPO / "manifests/products/era5t.yaml", ProductManifest)

@@ -33,7 +33,9 @@ Record each result (date, job id, counts, problems) in
   `--execute` (also the first one), catalog rebuild, check and promote.
   Anything that fails (a download or content check, a refresh difference,
   an expiry problem, a catalog check, a stale store, the time limit) leaves
-  that step undone and exits 1, and Slurm mails the account; nothing is
+  that step undone and exits 1, and Slurm mails `$CMIP_NOTIFY_EMAIL`
+  (written into the cron line by `schedule.sh`, which refuses to install
+  without it; 2026-12-18); nothing is
   installed from a run with a failed file. The newest day on the store is
   6-13 days old. Scheduled with cron on hydra-l1 (`scrontab` is disabled on
   hydra).
@@ -280,6 +282,7 @@ edge; catalog checks pass.
    ```bash
    ssh hydra-l1
    cd ~/whoi-cmip
+   echo "$CMIP_NOTIFY_EMAIL"      # failure mail goes here; set it in ~/.bashrc
    scripts/schedule.sh            # dry run: checks and the crontab diff
    ```
 
@@ -330,7 +333,9 @@ days old).
 On the new account:
 1. Set up the CDS account, accept the four licences, write `~/.cdsapirc`
    (`chmod 600`).
-2. On hydra-l1, run `scripts/schedule.sh` (dry run, then `--install`).
+2. Set `export CMIP_NOTIFY_EMAIL=...` in `~/.bashrc` (failure mail; Slurm
+   here has no mail domain), then on hydra-l1 run `scripts/schedule.sh`
+   (dry run, then `--install`).
 3. On Brett's account, run `scripts/schedule.sh --remove`.
 4. Check the next `report.md`.
 

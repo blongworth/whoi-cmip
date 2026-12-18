@@ -44,13 +44,14 @@ else
   check "on branch main" test "$(git -C "$repo" branch --show-current)" == main
   check "no uncommitted changes to tracked files" \
     test -z "$(git -C "$repo" status --porcelain --untracked-files=no)"
+  check "CMIP_NOTIFY_EMAIL set (failure mail)" test -n "${CMIP_NOTIFY_EMAIL:-}"
   # permissions only; the file is never read
-  check "~/.cdsapirc exists, mode 600" test "$(stat -c %a ~/.cdsapirc 2>/dev/null)" == 600
+  check ".cdsapirc in home exists, mode 600" test "$(stat -c %a ~/.cdsapirc 2>/dev/null)" == 600
   block=$(
     echo "$begin"
     echo "# repo: $repo; host: $(hostname -s) (install where crond runs)"
     # the entries: everything after the header paragraph, blank lines dropped
-    awk 'f && NF; /^[[:space:]]*$/ {f = 1}' "$src" | sed "s|@REPO@|$repo|g"
+    awk 'f && NF; /^[[:space:]]*$/ {f = 1}' "$src" | sed -e "s|@REPO@|$repo|g" -e "s|@MAIL@|${CMIP_NOTIFY_EMAIL:-}|g"
     echo "$end"
   )
   new=${rest:+$rest$'\n'}$block

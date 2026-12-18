@@ -14,9 +14,9 @@
 # installed only if every file passed (auto_install: additions); otherwise
 # nothing is installed and moves-add.yaml waits for review. Any failure,
 # a refresh difference, an expiry problem, a failed catalog check or a stale
-# store exits 1, so Slurm mails the account (--mail-type FAIL); so does the
-# time limit. The default STAMP is the ISO week: a resubmit in the same week
-# resumes (plan and staged files reused).
+# store exits 1, so Slurm mails --mail-user (--mail-type FAIL; the cron line
+# passes $CMIP_NOTIFY_EMAIL); so does the time limit. The default STAMP is the
+# ISO week: a resubmit in the same week resumes (plan and staged files reused).
 #
 # EXPIRE=dry (default) or EXPIRE=execute: expire_rolling.py deletes expired
 # ERA5T files only with execute (the weekly run passes it).

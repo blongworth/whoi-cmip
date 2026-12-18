@@ -1,15 +1,16 @@
 # VM specification for cmip.whoi.edu
 
-Status: **draft for Brett to review and send to IT.** Derived from
-`docs/deploy-plan.md` (§3, §5). Items marked **TBD** are open decisions; do
-not fill them with guesses.
+Status: **sent to IT; the VM is built** (VAST mount 2026-11-16, site live;
+`docs/runbook-site.md`). Kept as the reference for the VM's setup
+(`infra/` cites its sections). Derived from `docs/deploy-plan.md` (§3, §5).
+Items marked **TBD** are open decisions; do not fill them with guesses.
 
 ## Purpose
 
 One Linux VM serves a static website (`https://cmip.whoi.edu`) and read-only
 HTTPS downloads of NetCDF files held on VAST. No database, CMS, PHP, or search
-service. The site is built nightly on HPC and copied to the VM; the VM only
-runs Apache and rsync.
+service. The site is built on HPC and published to VAST, and the VM pulls
+it; the VM only runs Apache and rsync.
 
 ## 1. Questions for IT
 

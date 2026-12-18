@@ -17,7 +17,7 @@ the first runs, T5 unattended, T6 site. Each has a gate; don't start the next un
 Record each result (date, job id, counts, problems) in
 `docs/audit-findings.md` under ERA5, and tick `docs/todo.md`.
 
-## Decisions (Brett, 2026-12-11)
+## Decisions (2026-12-11)
 
 - Go ahead. Not waiting on the PI question (`era5-plan.md` 4a); the PI
   message tells them `era5t` is coming.
@@ -39,7 +39,7 @@ Record each result (date, job id, counts, problems) in
   installed from a run with a failed file. The newest day on the store is
   6-13 days old. Scheduled with cron on hydra-l1 (`scrontab` is disabled on
   hydra).
-- Jobs run under Brett's account (his `~/.cdsapirc` and crontab) for
+- Jobs run under the maintainer's account (its `~/.cdsapirc` and crontab) for
   now; a service account later (`scripts/schedule.sh` makes the move
   one command on each account).
 
@@ -74,7 +74,7 @@ Record each result (date, job id, counts, problems) in
 | Run dirs | `/proj/cmip6/updates/era5t/<stamp>/` |
 | Staging | `/proj/cmip6/tmp/staging/era5t/<stamp>/` |
 | Expiry | deletes directly; log `<run dir>/expire.jsonl` |
-| Jobs | `slurm/update_era5t.sbatch`: weekly, Mondays 03:00 UTC (`CRON_TZ=UTC`) from Brett's crontab on hydra-l1, `MODE=refresh`, `EXPIRE=execute` |
+| Jobs | `slurm/update_era5t.sbatch`: weekly, Mondays 03:00 UTC (`CRON_TZ=UTC`) from the maintainer's crontab on hydra-l1, `MODE=refresh`, `EXPIRE=execute` |
 | Schedule | `slurm/schedule.cron` (the cron lines) + `scripts/schedule.sh` (installs them) |
 | CDS datasets | the four already licensed for ERA5; same account and `~/.cdsapirc` |
 | HDF5 | `export HDF5_USE_FILE_LOCKING=FALSE` |
@@ -163,7 +163,7 @@ refresh, part of every weekly run (`MODE=refresh`):
 - A difference triggers a full re-fetch of the affected range. It goes
   through the reviewed replace path (`plan_moves.py replace`, **STOP**).
 
-Brett also checks the Copernicus ERA5 known-issues page once a month.
+The maintainer also checks the Copernicus ERA5 known-issues page once a month.
 
 ## Phase T1: code (done 2026-12-11)
 
@@ -179,7 +179,7 @@ merge `merra2` first). Offline only, no store access. ERA5 is unchanged:
 | `download.py`, `moves.py` | a failed edge item is `not_yet_available` (its `.bad` dropped); install marks it `deferred`, which does not block auto-approval |
 | `scripts/expire_rolling.py` | expiry with the safeguards above; dry run unless `--execute` (needs `--log`); `--max-files` cap |
 | `scripts/compare_refresh.py` | compares re-fetched files with the store; `--differs-out` fetch manifest for `plan_moves.py replace` |
-| `manifests/products/era5t.yaml` | the groups in "What is kept" (variable lists copied from `era5.yaml`; a test keeps them equal); citation wording CONFIRM (Brett) |
+| `manifests/products/era5t.yaml` | the groups in "What is kept" (variable lists copied from `era5.yaml`; a test keeps them equal); citation wording CONFIRM (maintainer) |
 | `manifests/catalogs.yaml` | `era5t` entry, `enabled: false` until T3 |
 | `slurm/update_era5t.sbatch` | plan, download, install additions, replace plan (refresh: only differing files), expire, catalog, freshness check, `report.md`. `MODE=refresh\|update` (default refresh; `daily` = update), `EXPIRE=dry\|execute` (default dry), `--month-requests` by default, `STAMP` = ISO week (a resubmit that week resumes), stale after `STALE_DAYS` (16) |
 | `slurm/schedule.cron`, `scripts/schedule.sh` | the cron lines; the script checks the node and checkout, dry run by default, `--install`, `--remove` (its own marked block only) |
@@ -194,7 +194,7 @@ a file, a refused cap, a catalog failure, or no new hourly day for 9 days
 Schedule notes:
 - Each cron line `cd`s to the checkout, adds `~/.local/bin` (uv) to `PATH`
   and runs the `sbatch` line; the submit's output goes to `logs/cron.log`.
-- `scripts/schedule.sh` (Brett, 2026-12-18: replaced the Python
+- `scripts/schedule.sh` (2026-12-18: replaced the Python
   `setup_schedule.py`, which also handled `scrontab`): before `--install` it
   checks that `crond` runs on this node, the checkout is not a worktree, is
   on `main` with no uncommitted changes, and `~/.cdsapirc` is mode 600
@@ -214,7 +214,7 @@ R=/proj/cmip6/updates/era5t/$STAMP; S=/proj/cmip6/tmp/staging/era5t/$STAMP
 mkdir -p $R
 ```
 
-**STOP**: Brett creates `/proj/cmip6/data/era5t` and sets its group and
+**STOP**: the maintainer creates `/proj/cmip6/data/era5t` and sets its group and
 permissions.
 
 Plan one day and one monthly mean (no network, seconds):
@@ -244,7 +244,7 @@ uv run scripts/download_product.py --fetch $R/fetch-mon.yaml --staging-root $S \
 Expect `downloaded`. With `ncdump -h`, compare each against its ERA5
 neighbor: same variable name, units, grid and `valid_time`, and `expver`
 `0005`. Then plan the installs (`plan_moves.py install`) and **STOP**:
-Brett approves and applies.
+the maintainer approves and applies.
 
 Gate: both files installed under `data/era5t`; headers recorded.
 
@@ -256,12 +256,12 @@ sbatch --export=ALL,STAMP=<stamp> slurm/update_era5t.sbatch
 
 About 32 × ~70 day files plus the monthly means, ~60 GB. Expect every status
 `downloaded` or `not_yet_available` (only at the newest edge). The additions
-stay unapproved (`auto_install: none`). **STOP**: Brett approves and applies
+stay unapproved (`auto_install: none`). **STOP**: the maintainer approves and applies
 `moves-add.yaml`.
 
 Then build and check `whoi_era5t` (the job does it once files are
 installed; or by hand as in `era5-plan.md` 1c with `--product era5t`).
-**STOP**: Brett sets `enabled: true` in `catalogs.yaml` and runs
+**STOP**: the maintainer sets `enabled: true` in `catalogs.yaml` and runs
 `promote_catalog.py --execute`.
 
 Gate: `plan_product.py` shows no `missing` in the window except the newest
@@ -271,9 +271,9 @@ edge; catalog checks pass.
 
 1. Merge to `main`; the main checkout (not a worktree) is clean and on
    `main`.
-2. Schedule the weekly run (Brett, 2026-12-17: cron or scrontab, whichever
+2. Schedule the weekly run (2026-12-17: cron or scrontab, whichever
    is best practice). `scrontab` is the Slurm way and preferred, but it is
-   disabled on hydra; cron is allowed for Brett (`/etc/cron.allow`, from
+   disabled on hydra; cron is allowed for the maintainer's account (`/etc/cron.allow`, from
    2026-12-17) and `crond` runs only on **hydra-l1** (not hydra-l2). So:
    cron on hydra-l1, one line that only submits the sbatch job
    (`slurm/schedule.cron`). From the main checkout (on `main`, clean), on
@@ -286,10 +286,10 @@ edge; catalog checks pass.
    scripts/schedule.sh            # dry run: checks and the crontab diff
    ```
 
-   Read the checks and the diff. **STOP**: Brett runs
+   Read the checks and the diff. **STOP**: the maintainer runs
    `scripts/schedule.sh --install`, then `crontab -l`. The entry runs Mondays 03:00 UTC (`CRON_TZ=UTC` in the block, so
-   no daylight-saving shift; Sunday 22:00 or 23:00 US Eastern). Brett,
-   2026-12-18: night in Europe, off-peak for the CDS (the CDS publishes no
+   no daylight-saving shift; Sunday 22:00 or 23:00 US Eastern). Decision
+   (2026-12-18): night in Europe, off-peak for the CDS (the CDS publishes no
    busy-hours data); our own ERA5 backfill jobs share the account's CDS
    queue, so keep them off Sunday nights too. It writes
    `logs/cron.log`; the job's own log is `logs/update_era5t_<id>.out`. If
@@ -307,7 +307,7 @@ Gate: four clean weekly reports, one expiry that deleted only what it should.
 
 When a run mails a failure: read its `report.md`. A run that timed out can be
 resubmitted the same week (the ISO-week `STAMP` resumes it):
-`sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
+`sbatch --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
 Unapproved `moves-add.yaml` (some file failed): review, approve and apply by
 hand, or leave it; the next week's run fetches what is still missing.
 Refresh differences: `moves-replace.yaml` (**STOP**, reviewed replace path).
@@ -321,8 +321,8 @@ days old).
 
 ## Phase T6: site
 
-1. Add `--catalog $L/whoi_era5t.csv` to the summary step
-   (`CLAUDE.md` Commands, the nightly build).
+1. Add `--catalog $L/whoi_era5t.csv` to the summary command in `CLAUDE.md`
+   (Commands). `slurm/build_site.sbatch` already reads every enabled catalog.
 2. Dataset pages for `era5t` show a "preliminary, rolling 3 months" banner,
    taken from the caveats.
 3. In `docs/era5-variables.md`, move the `era5t` bullet from "Proposed" to
@@ -336,7 +336,7 @@ On the new account:
 2. Set `export CMIP_NOTIFY_EMAIL=...` in `~/.bashrc` (failure mail; Slurm
    here has no mail domain), then on hydra-l1 run `scripts/schedule.sh`
    (dry run, then `--install`).
-3. On Brett's account, run `scripts/schedule.sh --remove`.
+3. On the maintainer's account, run `scripts/schedule.sh --remove`.
 4. Check the next `report.md`.
 
 The ERA5 monthly job (commented out in `slurm/schedule.cron` until enabled) moves the same way.

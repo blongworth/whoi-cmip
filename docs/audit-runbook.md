@@ -46,7 +46,7 @@ export UV_LINK_MODE=copy   # cache and repo on different filesystems: copy, don'
 SH
 source ~/.bashrc && uv --version
 
-git clone <repo url> whoi-cmip && cd whoi-cmip
+git clone https://github.com/blongworth/whoi-cmip.git && cd whoi-cmip
 uv sync          # login node: fetches Python 3.14 and packages into .venv
 ```
 
@@ -97,7 +97,7 @@ Output `nc_status`: ok / empty / not_hdf5_or_nc / truncated / header_error / rea
 uv run scripts/find_gaps.py --scan $R/scan --out $R/gaps    # no --core yet
 ```
 
-`manifests/core.yaml` is empty until Brett writes it from the inventory
+`manifests/core.yaml` is empty until the maintainer writes it from the inventory
 (`datasets.csv`, `partial_coverage`). Until then, time-chunk gaps and
 `partial_coverage` still work; `core_gaps` is skipped. After it is filled in,
 re-run with `--core manifests/core.yaml` (offline, from the existing scan).
@@ -303,13 +303,13 @@ uv run scripts/plan_moves.py repairs --repairs manifests/repairs/<date>.yaml \
     --store-root /proj/cmip6/data --drs-root /proj/cmip6/data/cmip6 --verify \
     --out manifests/moves/<date>-repairs.yaml
 uv run scripts/apply_moves.py --manifest manifests/moves/<date>-repairs.yaml --log $R/moves.jsonl
-# Brett: set approved_by / approved_on in the YAML, then
+# maintainer: set approved_by / approved_on in the YAML, then
 uv run scripts/apply_moves.py ... --execute --limit 2     # one dataset first
 uv run scripts/rollback_moves.py --log $R/moves.jsonl     # dry run; --execute to undo
 ```
 
 Create the quarantine dir once before the first repair move
-(`mkdir /proj/cmip6/tmp/quarantine`; a data-store write, run as Brett's
+(`mkdir /proj/cmip6/tmp/quarantine`; a data-store write, run as the maintainer's
 account). Quarantined files land at `<quarantine>/<path relative to
 /proj/cmip6/data>`.
 
@@ -343,7 +343,7 @@ Moves files that `drs_status` flags as not in their DRS location to
 ```bash
 uv run scripts/plan_moves.py reorg --scan $R/scan --ncinfo $R/ncinfo \
     --drs-root /proj/cmip6/data/cmip6 --out manifests/moves/<date>-reorg.yaml
-# Brett: set approved_by / approved_on, then
+# maintainer: set approved_by / approved_on, then
 uv run scripts/apply_moves.py --manifest manifests/moves/<date>-reorg.yaml --log $R/moves.jsonl
 uv run scripts/apply_moves.py ... --execute --limit 2
 ```
@@ -368,7 +368,7 @@ print(h.with_columns(top=pl.col('rel_path').str.split('/').list.slice(0, 3).list
 uv run scripts/plan_moves.py relocate --scan $S \
     --prefix CMIP/NCAR/LENS --prefix CMIP/NCAR/CESM_HR --prefix CMIP/NCAR/CESM2-LE \
     --dst-root /proj/cmip6/data/cesm --out manifests/moves/$D-cesm.yaml
-# review the .parquet report (all planned); Brett sets approved_by / approved_on
+# review the .parquet report (all planned); the maintainer sets approved_by / approved_on
 uv run scripts/apply_moves.py --manifest manifests/moves/$D-cesm.yaml --log runs/${D}_cesm/moves.jsonl
 uv run scripts/apply_moves.py ... --execute --limit 2     # then the rest
 ```
@@ -508,7 +508,7 @@ squeue --me; tail -f logs/download_product_<jobid>.out
 # 3. Plan the install (writes an UNAPPROVED move manifest; touches no data)
 uv run scripts/plan_moves.py install --fetch $F --staging-root $STAGING \
     --store-root $STORE --out manifests/moves/${D}-20crv3.yaml
-# Brett: review, set approved_by / approved_on, then (dry run, then --execute)
+# maintainer: review, set approved_by / approved_on, then (dry run, then --execute)
 uv run scripts/apply_moves.py --manifest manifests/moves/${D}-20crv3.yaml --log $R/moves.jsonl
 uv run scripts/apply_moves.py --manifest manifests/moves/${D}-20crv3.yaml --log $R/moves.jsonl --execute
 # undo: uv run scripts/rollback_moves.py --log $R/moves.jsonl --execute

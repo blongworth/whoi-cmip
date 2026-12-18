@@ -1,17 +1,20 @@
 # Plan: make cmip.whoi.edu live
 
-Date: 2026-11-06. Status: **in progress; decisions below made 2026-11-16.** Steps 6–8 of
-`docs/static-site-plan.md` (tasks 4.1, 5.7, 5.8, 5.13, 6.2, 6.4).
+Date: 2026-11-06. Status (2026-12-18): **built and serving; open items
+below.** The VM pulls releases from VAST; site and catalog builds are run by
+hand (§2). The nightly job in §1 and §4 is the target design, not built yet.
+Day-to-day operations: `docs/runbook-site.md`. Steps 6–8 of
+`docs/archive/static-site-plan.md` (tasks 4.1, 5.7, 5.8, 5.13, 6.2, 6.4).
 
 **Approved (2026-11-16):** the VM **pulls** each build from VAST instead of HPC
-pushing it over SSH (static-site-plan §2, A.2). No deploy key, no HPC-to-VM
+pushing it over SSH (`docs/archive/static-site-plan.md` §2, A.2). No deploy key, no HPC-to-VM
 connection (IT-10 goes away), and the VM runs only Apache and rsync. The push
 variant is in the appendix; everything else is the same.
 
 ## 1. Overview
 
 ```
-HPC nightly job (service account, fresh checkout of main)
+HPC build job (by hand now; later nightly, service account, fresh checkout of main)
   build_catalog.py -> check_catalog.py -> summarize_catalog.py -> quarto render
   publish_site.sh  -> /proj/cmip6/site/releases/<stamp>/ + BUILD_OK, then LATEST
 
@@ -26,8 +29,8 @@ VM (Ubuntu, Apache), VAST mounted read-only:
 GitHub Actions: checks only.
 ```
 
-Catalogs in the nightly job: the enabled ones, today `cmip6`, `20crv3`,
-`era5`, `glorys12v1` and `soda3122` (`build_catalog.py --manifest`). The other
+Catalogs in the build: the enabled ones in `manifests/catalogs.yaml`
+(`build_catalog.py --manifest`). The other
 non-CMIP6 products are listed only (`docs/audit-runbook.md`, "Non-CMIP6
 trees"); one enabled later in `manifests/catalogs.yaml` needs an HPC build and
 `check_catalog.py` pass first. **How often the non-CMIP6 catalogs are checked
@@ -60,10 +63,11 @@ other products have no update plan yet: `docs/todo.md`, "Data updates".
   the whole `/proj/cmip6` export read-only at `/vast/cmip6`, so there is no
   separate `/vast/cmip-site` mount and no extra fstab line. Apache serves only
   `/vast/cmip6/data`, so `site/` is not web-reachable.
-- **Builder:** Brett's HPC account for now; a service account later.
-- **Manual builds for now:** Brett runs build and publish by hand; no
-  `slurm/nightly.sbatch` or scheduled job yet. The VM pull timer is the only
-  scheduled piece, and it does nothing until a new `LATEST` appears.
+- **Builder:** the maintainer's HPC account for now; a service account later.
+- **Manual builds for now:** the maintainer runs build and publish by hand; no
+  `slurm/nightly.sbatch` or scheduled site job yet. The VM pull timer is the
+  only scheduled piece of the deploy, and it does nothing until a new
+  `LATEST` appears.
 - **Access:** internal (`audience: internal` in `site/_variables.yml`; VAST
   paths shown). `infra/apache/cmip.conf` still has `Require all granted`;
   restrict it to WHOI ranges (**TBD**, ask IT) before announcing or pointing
@@ -100,11 +104,11 @@ on VAST and 7 on the VM.
 | `_variables.yml` placeholders: `github_repo`, `help_email`, `catalog_path`, `https_prefix` (`https://cmip.whoi.edu/download`) | — | Rollout |
 | Snapshot naming (not blocking) | C-12 | — |
 
-## 3. Requests (drafts for Brett to send)
+## 3. Requests (drafts, for the maintainer to send)
 
 - **Storage:** `/proj/cmip6/site/` writable by the HPC account (group-readable).
   The VM already has `/proj/cmip6` read-only.
-- **HPC:** (later; Brett's account until then) a service account for a nightly job (`scrontab` or cron), with
+- **HPC:** (later; the maintainer's account until then) a service account for a nightly job (`scrontab` or cron), with
   outbound HTTPS to GitHub.
 - **IT:** DNS for `cmip.whoi.edu`; firewall 443/80 per PI-4, SSH from admin
   hosts only; TLS certificate; staging name; security review (C-17); VM
@@ -251,20 +255,20 @@ expiry, and that Apache is reloaded after.
 4. IT security review (C-17).
 5. DNS (6.2); production live. `cmip6.whoi.edu` untouched until 6.3.
 6. After two clean weeks, automatic promotion (`HOLD` stops it).
-7. Announcement (draft for Brett).
+7. Announcement (draft for the maintainer).
 
 ## 7. Operations
 
 Full steps: `docs/runbook-site.md`.
 
 - **Rollback:** `pull_site.sh --rollback <stamp>` (sets `HOLD`; remove to resume).
-- **Page edits:** merge to `main`, live next night; urgent: run the job by hand.
+- **Page edits:** merge to `main`, then run the site build (`scripts/submit_site_build.sh`).
 - **Alerts:** Slurm mail on failure; build date older than 48 h (uptime check
   or HPC check); VM pull errors in `journalctl -u cmip-pull`.
 - **Upgrades:** Quarto on HPC and CI together (recheck OJS library versions
   in `browse.qmd`); `vendor_js.py --update`; Ubuntu via unattended-upgrades.
 - **Disk:** tens of MB per release; 14 on VAST, 7 on the VM.
-- **Logs:** usage summaries from Apache logs (static-site-plan §4.9).
+- **Logs:** usage summaries from Apache logs (`docs/archive/static-site-plan.md` §4.9).
 
 ## 8. Go-live checks
 

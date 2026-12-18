@@ -699,7 +699,7 @@ Rollout ladder:
 | L1 | one day (`--group single-levels/1hr --variable 2m_temperature --window 2026-01-01 2026-01-01`) and one 2026 monthly-means file; install by hand | checks pass; header matches the 2025 neighbor |
 | L2 | ERA5T audit: `--window 2022-01-01 <final> --check-expver` (every new-CDS file, not just the job's window); replace the ERA5T files (reviewed) | replacements applied; audit shows no `present_preliminary` |
 | L3 | backfill by group and year with `PLAN_ARGS="--window ... --group ..."` (about 44k requests, ~2 TB), approvals by hand | catalog check passes after each batch |
-| L4 | cron on the 8th of each month (`0 6 8 * *`, `slurm/schedule.cron`, `scripts/schedule.sh` on hydra-l1); set `auto_install: additions` after two clean manual months | monthly `report.md` |
+| L4 | cron on the 10th of each month, 03:00 UTC (`0 3 10 * *`, `slurm/schedule.cron`, `scripts/schedule.sh` on hydra-l1); set `auto_install: additions` after two clean manual months | monthly `report.md` |
 
 The replace path can also fix the known gaps in updated groups (pressure-level
 monthly means 2022 stop in September: the 2022 year file).

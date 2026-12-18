@@ -247,7 +247,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   L1 one day + one monthly file; L2 ERA5T audit over 2022 on and reviewed
   replacement (44 monthly-means files for 2025, 1hr December 2025);
   L3 backfill (1hr from 2022-11/2023-01; 6hr pressure levels dropped
-  2026-12-04, so the ~44k requests / ~2 TB estimate is high); L4 cron on the 8th, then
+  2026-12-04, so the ~44k requests / ~2 TB estimate is high); L4 cron on the 10th (03:00 UTC), then
   `auto_install: additions` after two clean manual months.
 - [ ] **ERA5T rolling archive** (`docs/era5t-plan.md`; decided 2026-12-11):
   T1 code done and merged to `main` 2026-12-11. T2 pilot downloaded and

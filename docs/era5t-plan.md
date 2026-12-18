@@ -117,7 +117,7 @@ the 2026 monthly-means year files). Allow about ±15% for the season.
 |---|---|
 | 1hr | 828 MB per day, all 32 variables (6-49 MB each; the 11 wave variables ~7 MB, 0.5 deg) |
 | Monthly means | ~44 MB/month single levels, ~250 MB/month pressure levels; ≤1 GB held |
-| Days held | 58 (early in a month) to ~94 (around the 8th, before the oldest month expires) |
+| Days held | 58 (early in a month) to ~96 (around the 10th, before the oldest month expires) |
 | **On disk** | **~50-80 GB, peak ~80 GB** (no quarantine), plus ≤1 GB/day of staging |
 | CDS traffic | initial fill ~60 GB; then ~25 GB/month plus ~1 GB/week for the refresh |
 | CDS requests | weekly, with `--month-requests`: ~32-64 for the new days (one per variable and month; edge days separate), 32 refresh days, every monthly-means file in the window (44-88). Queue time, not size, is the limit (T3: hours when the ERA5 backfill shared the account) |
@@ -132,7 +132,7 @@ A file leaves `era5t` only when **both** of these hold:
    final.
 
 Until then the ERA5T file stays. It covers the days after a month turns over
-and before the ERA5 monthly run on the 8th has installed the final data.
+and before the ERA5 monthly run on the 10th has installed the final data.
 
 Safeguards in `expire_rolling.py`:
 - Deletes only paths that resolve under `/proj/cmip6/data/era5t` and match an

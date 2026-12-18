@@ -13,6 +13,7 @@ CRON_TZ=UTC
 # Eastern): night in Europe, off-peak for the CDS (docs/era5t-plan.md T4)
 0 3 * * 1 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
 
-# ERA5 final, monthly on the 8th, 06:00 UTC (docs/era5-plan.md phase 3): uncomment after
-# two clean manual months
-# 0 6 8 * * cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch >> logs/cron.log 2>&1
+# ERA5 final, monthly on the 10th, 03:00 UTC (docs/era5-plan.md phase 3):
+# monthly means are published around the 6th, so 4 days' slack for a late
+# release; night in Europe. Uncomment after two clean manual months.
+# 0 3 10 * * cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch >> logs/cron.log 2>&1

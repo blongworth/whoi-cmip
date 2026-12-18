@@ -5,7 +5,7 @@
 # (plan_moves.py, apply_moves.py).
 #
 # First, on the login node, check every task in the task log is finished:
-#   uv run scripts/download_globus.py status --tasks runs/<date>_G/globus_tasks.parquet
+#   uv run scripts/audit/download_globus.py status --tasks runs/<date>_G/globus_tasks.parquet
 # Then submit from the repo root (MANIFEST_ARG is --repairs or --fetch):
 #   mkdir -p logs
 #   sbatch --export=ALL,MANIFEST_ARG=--repairs,MANIFEST=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=runs/<date>_G/download.parquet \
@@ -31,5 +31,5 @@ cd "${SLURM_SUBMIT_DIR}"
 mkdir -p "$(dirname "$LOG")"
 
 echo "host=$(hostname) job=${SLURM_JOB_ID} manifest=${MANIFEST} staging=${STAGING}"
-uv run --frozen scripts/download_globus.py finalize "$MANIFEST_ARG" "$MANIFEST" \
+uv run --frozen scripts/audit/download_globus.py finalize "$MANIFEST_ARG" "$MANIFEST" \
     --staging-root "$STAGING" --log "$LOG" --ignore-tasks

@@ -31,7 +31,7 @@ jobs:
 
       # shellcheck comes from the dev group (shellcheck-py)
       - name: Shellcheck
-        run: uv run shellcheck scripts/*.sh infra/vm/*.sh infra/apache/*.sh slurm/*.sbatch
+        run: uv run shellcheck scripts/*.sh scripts/audit/*.sh infra/vm/*.sh infra/apache/*.sh slurm/*.sbatch
 
       - name: Validate YAML
         run: >

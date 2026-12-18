@@ -9,11 +9,11 @@ interactive and tokens stay in ~/.globus.
 
 Steps (run from the repo root; plan, submit and status only call the API):
     G="--repairs manifests/repairs/<date>.yaml --staging-root /proj/cmip6/tmp/staging"
-    uv run scripts/download_globus.py login
-    uv run scripts/download_globus.py plan $G --https-out <remainder.yaml>   # dry run
-    uv run scripts/download_globus.py submit $G --tasks $R/globus_tasks.parquet --execute
-    uv run scripts/download_globus.py status --tasks $R/globus_tasks.parquet
-    uv run scripts/download_globus.py finalize $G --tasks $R/globus_tasks.parquet \
+    uv run scripts/audit/download_globus.py login
+    uv run scripts/audit/download_globus.py plan $G --https-out <remainder.yaml>   # dry run
+    uv run scripts/audit/download_globus.py submit $G --tasks $R/globus_tasks.parquet --execute
+    uv run scripts/audit/download_globus.py status --tasks $R/globus_tasks.parquet
+    uv run scripts/audit/download_globus.py finalize $G --tasks $R/globus_tasks.parquet \
         --log $R/download.parquet       # large batches: slurm/finalize_globus.sbatch
 
 Files with no Globus source (the remainder) go through download_esgf.py or

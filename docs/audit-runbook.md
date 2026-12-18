@@ -56,9 +56,9 @@ Run `uv sync` on a login node. Slurm jobs use `uv run --frozen` with the
 ## 1. Scan (read-only)
 
 ```bash
-uv run scripts/scan_holdings.py --root $ROOT --list-shards
-uv run scripts/scan_holdings.py --root $ROOT --out $R/scan --shard CMIP/NCAR/CESM2/historical/r1i1p1f1/Amon/tas
-uv run scripts/summarize_scan.py --scan $R/scan --out $R/inventory --csv
+uv run scripts/audit/scan_holdings.py --root $ROOT --list-shards
+uv run scripts/audit/scan_holdings.py --root $ROOT --out $R/scan --shard CMIP/NCAR/CESM2/historical/r1i1p1f1/Amon/tas
+uv run scripts/audit/summarize_scan.py --scan $R/scan --out $R/inventory --csv
 ```
 
 L4: `slurm/scan_holdings.sbatch` (see its header). `CMIP` is 92% of the files
@@ -68,8 +68,8 @@ shard is one task; the biggest left is about 106k files):
 ```bash
 SPLIT="CMIP:CMIP/EC-Earth-Consortium"; args=(); IFS=: read -ra d <<< "$SPLIT"
 for x in "${d[@]}"; do args+=(--split "$x"); done
-uv run scripts/scan_holdings.py --root $ROOT --list-shards "${args[@]}"   # review
-N=$(uv run scripts/scan_holdings.py --root $ROOT --list-shards "${args[@]}" | wc -l)
+uv run scripts/audit/scan_holdings.py --root $ROOT --list-shards "${args[@]}"   # review
+N=$(uv run scripts/audit/scan_holdings.py --root $ROOT --list-shards "${args[@]}" | wc -l)
 mkdir -p logs
 sbatch --array=0-$((N - 1))%20 --export=ALL,ROOT=$ROOT,OUT=$PWD/$R/scan,SPLIT="$SPLIT" \
     slurm/scan_holdings.sbatch
@@ -94,7 +94,7 @@ Output `nc_status`: ok / empty / not_hdf5_or_nc / truncated / header_error / rea
 ## 3. Gaps (offline)
 
 ```bash
-uv run scripts/find_gaps.py --scan $R/scan --out $R/gaps    # no --core yet
+uv run scripts/audit/find_gaps.py --scan $R/scan --out $R/gaps    # no --core yet
 ```
 
 `manifests/core.yaml` is empty until the maintainer writes it from the inventory
@@ -112,7 +112,7 @@ either end of one, does not); a broken file with a readable same-named copy else
 it in `detail`.
 
 ```bash
-uv run scripts/cmip6_issues.py --scan $R/scan --ncinfo $R/ncinfo --gaps $R/gaps \
+uv run scripts/audit/cmip6_issues.py --scan $R/scan --ncinfo $R/ncinfo --gaps $R/gaps \
     --out runs/$(date +%F)_repair0      # issues.parquet + issues.md
 ```
 
@@ -161,19 +161,19 @@ them.
 
 ```bash
 IDX=https://esgf-node.ornl.gov/esgf-1-5-bridge
-uv run scripts/check_esgf.py --scan $R/scan --out $R/esgf --index-url $IDX --source-id CESM2
+uv run scripts/audit/check_esgf.py --scan $R/scan --out $R/esgf --index-url $IDX --source-id CESM2
 # only datasets with broken or missing files (problem register, 3b); prints
 # progress every 10 datasets. Queries can take ~40 s each: Ctrl-C is safe,
 # the cache is saved and a re-run skips what is done
-uv run scripts/check_esgf.py --scan $R/scan --out $R/esgf --index-url $IDX \
+uv run scripts/audit/check_esgf.py --scan $R/scan --out $R/esgf --index-url $IDX \
     --issues $REG/issues.parquet --source-id CESM2-WACCM
-uv run scripts/check_esgf.py --scan $R/scan --out $R/esgf --compare-only   # offline re-run
+uv run scripts/audit/check_esgf.py --scan $R/scan --out $R/esgf --compare-only   # offline re-run
 ```
 
 ## 5. Checksums (candidate set only)
 
 ```bash
-uv run scripts/verify_checksums.py select --scan $R/scan --ncinfo $R/ncinfo \
+uv run scripts/audit/verify_checksums.py select --scan $R/scan --ncinfo $R/ncinfo \
     --esgf $R/esgf/esgf_compare.parquet --issues <repair0>/issues.parquet \
     --out $R/checksums/candidates.parquet     # --issues adds the suspect files
 ```
@@ -183,12 +183,12 @@ Then `slurm/verify_checksums.sbatch` (see its header).
 ## 6. Repair plan → staging download
 
 ```bash
-uv run scripts/plan_repairs.py --esgf $R/esgf --ncinfo $R/ncinfo \
+uv run scripts/audit/plan_repairs.py --esgf $R/esgf --ncinfo $R/ncinfo \
     --checksums $R/checksums --gaps $R/gaps --out manifests/repairs/<date>.yaml
 # review manifests/repairs/<date>.md
-uv run scripts/download_esgf.py --repairs manifests/repairs/<date>.yaml \
+uv run scripts/audit/download_esgf.py --repairs manifests/repairs/<date>.yaml \
     --staging-root /proj/cmip6/tmp/staging --log $R/download.parquet            # dry run
-uv run scripts/download_esgf.py ... --execute
+uv run scripts/audit/download_esgf.py ... --execute
 ```
 
 Over ~5 GB, submit the `--execute` step instead (same as for products;
@@ -208,7 +208,7 @@ is checked against the same ESGF checksum. A repairs manifest made before
 
 **Globus transfers (built 2026-12-02; not yet run on hydra).** Same
 manifests, same staging, same verification and installs as HTTPS; Globus is
-only the transport (`scripts/download_globus.py`, `src/whoi_cmip/globus.py`).
+only the transport (`scripts/audit/download_globus.py`, `src/whoi_cmip/globus.py`).
 Use it for large batches (EC-Earth3-CC's 14,378 files), new versions and
 new datasets. HTTPS (`download_esgf.py`) stays the fallback: files with no
 Globus source, and small batches such as a pilot.
@@ -253,18 +253,18 @@ Before the first transfer (fill in `manifests/globus.yaml`; don't guess):
 
 ```bash
 G="--repairs manifests/repairs/<date>.yaml --staging-root /proj/cmip6/tmp/staging"
-uv run scripts/download_globus.py login
-uv run scripts/download_globus.py plan $G --https-out manifests/repairs/<date>-https.yaml
+uv run scripts/audit/download_globus.py login
+uv run scripts/audit/download_globus.py plan $G --https-out manifests/repairs/<date>-https.yaml
 # review: files and GB per source collection, the HTTPS remainder and why
-uv run scripts/download_globus.py submit $G --tasks $R/globus_tasks.parquet --execute
-uv run scripts/download_globus.py status --tasks $R/globus_tasks.parquet
+uv run scripts/audit/download_globus.py submit $G --tasks $R/globus_tasks.parquet --execute
+uv run scripts/audit/download_globus.py status --tasks $R/globus_tasks.parquet
 # all tasks SUCCEEDED or FAILED (finalize refuses while one runs):
-uv run scripts/download_globus.py finalize $G --tasks $R/globus_tasks.parquet --log $R/download.parquet
+uv run scripts/audit/download_globus.py finalize $G --tasks $R/globus_tasks.parquet --log $R/download.parquet
 # large batches: check status first, then
 sbatch --export=ALL,MANIFEST_ARG=--repairs,MANIFEST=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=$R/download.parquet \
     slurm/finalize_globus.sbatch
 # the HTTPS remainder, if any, as usual:
-uv run scripts/download_esgf.py --repairs manifests/repairs/<date>-https.yaml ...
+uv run scripts/audit/download_esgf.py --repairs manifests/repairs/<date>-https.yaml ...
 ```
 
 A failed task leaves files without a `.part` or with a partial one; resubmit
@@ -289,7 +289,7 @@ through the same download and section 7 install):
   version of each superseded dataset, into its own `v<date>` dir (reason
   `new_version`). Adds files only; what happens to the old version is a
   separate decision.
-- `scripts/plan_additions.py --core manifests/core.yaml --scan $R/scan
+- `scripts/audit/plan_additions.py --core manifests/core.yaml --scan $R/scan
   --index-url $IDX --work $R/additions --out manifests/repairs/<date>-additions.yaml`:
   datasets that match `core.yaml` and that the store doesn't hold in any
   version. It takes the newest usable version (reason `new_dataset`).
@@ -723,13 +723,13 @@ Ladder (outputs in `runs/<date>_X<level>/`):
 ```bash
 D=/proj/cmip6/data; R=runs/$(date +%F)_X4; mkdir -p $R
 for T in era5 ocean_reanalysis cmems prism; do
-  uv run scripts/scan_holdings.py --root $D/$T --list-shards; done
+  uv run scripts/audit/scan_holdings.py --root $D/$T --list-shards; done
 # era5: split so shards are products; split further if one is slow
-uv run scripts/scan_holdings.py --root $D/era5 --list-shards \
+uv run scripts/audit/scan_holdings.py --root $D/era5 --list-shards \
     --split reanalysis --split reanalysis/single-levels --split reanalysis/pressure-levels
 
 # 1. scan (stat only): one scan dir per tree
-uv run scripts/scan_holdings.py --root $D/prism --out $R/scan_prism --shard netcdf/monthly
+uv run scripts/audit/scan_holdings.py --root $D/prism --out $R/scan_prism --shard netcdf/monthly
 #    arrays: slurm/scan_holdings.sbatch with ROOT=$D/<tree>, OUT=$R/scan_<tree>
 #    (and SPLIT="reanalysis:reanalysis/single-levels:reanalysis/pressure-levels" for era5)
 
@@ -744,7 +744,7 @@ uv run scripts/check_nc.py --scan $R/scan_<tree> --out $R/ncinfo_<tree> --shard 
 #    arrays: slurm/check_nc.sbatch with SCAN=$R/scan_<tree>
 
 # 4. gaps from headers (dataset = dir with year dirs folded to *, + data_vars)
-uv run scripts/find_gaps.py --ncinfo $R/ncinfo_<tree> --out $R/gaps_<tree>
+uv run scripts/audit/find_gaps.py --ncinfo $R/ncinfo_<tree> --out $R/gaps_<tree>
 
 # 5. catalogs: try a disabled product first (--include-disabled, with
 #    --product only); repeat --ncinfo for every tree. Enable it in

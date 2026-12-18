@@ -1,11 +1,11 @@
 #!/bin/bash
 # Extract archives into staging: one array task per shard dir
-# (scripts/extract_archives.py; ORAS5 plan: docs/oras5-plan.md). Reads the
+# (scripts/audit/extract_archives.py; ORAS5 plan: docs/oras5-plan.md). Reads the
 # store, writes only staging and node-local scratch. Resubmit to resume.
 #
 #   mkdir -p logs; D=$(date +%F)
 #   ROOT=/proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5
-#   uv run scripts/extract_archives.py shards --root $ROOT > runs/${D}_oras5/shards.txt
+#   uv run scripts/audit/extract_archives.py shards --root $ROOT > runs/${D}_oras5/shards.txt
 #   N=$(wc -l < runs/${D}_oras5/shards.txt)
 #   sbatch --array=0-$((N - 1))%8 --export=ALL,ROOT=$ROOT,LOGDIR=runs/${D}_oras5/extract \
 #       slurm/extract_archives.sbatch
@@ -40,6 +40,6 @@ fi
 echo "host=$(hostname) task=${SLURM_ARRAY_TASK_ID:-} shard=${SHARD} root=$ROOT"
 df -h "${TMPDIR:-/tmp}" | tail -1
 # shellcheck disable=SC2086 # EXTRA is a list of options
-uv run --frozen scripts/extract_archives.py extract --root "$ROOT" "${sel[@]}" \
+uv run --frozen scripts/audit/extract_archives.py extract --root "$ROOT" "${sel[@]}" \
   --store-root "$STORE" --staging-root "$STAGING" --log-dir "$LOGDIR" \
   --execute ${EXTRA:-}

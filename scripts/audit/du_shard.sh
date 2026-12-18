@@ -1,20 +1,20 @@
 #!/bin/bash
 # Total file sizes under /proj/cmip6/data, one Slurm array task per shard dir.
 # Read-only: runs find, never writes under ROOT. Compare the result with the
-# catalogs using scripts/du_compare.py.
+# catalogs using scripts/audit/du_compare.py.
 #
 # Make the shard list (cheap: one directory listing, not a walk). Shards are
 # paths relative to ROOT; any depth is fine as long as no two overlap, e.g.
 # replace cmip6/CMIP with its cmip6/CMIP/* subdirs if it dominates:
-#   bash scripts/du_shard.sh --list > shards.txt
+#   bash scripts/audit/du_shard.sh --list > shards.txt
 #
 # Submit (logs/ must exist; %16 caps concurrent walkers, tune 8-32;
 # add --partition/--account as the cluster requires):
 #   mkdir -p logs
-#   sbatch --array=1-$(wc -l < shards.txt)%16 scripts/du_shard.sh
+#   sbatch --array=1-$(wc -l < shards.txt)%16 scripts/audit/du_shard.sh
 #
 # Try one shard by hand first:
-#   SLURM_ARRAY_TASK_ID=1 OUT=runs/du/test bash scripts/du_shard.sh
+#   SLURM_ARRAY_TASK_ID=1 OUT=runs/du/test bash scripts/audit/du_shard.sh
 #
 # Output: $OUT/<task>.tsv, one line, no header:
 #   shard files apparent_bytes allocated_bytes nonnc_files nonnc_bytes errors

@@ -82,7 +82,7 @@ rolled back. Nothing is deleted until step 7.
    in the dataset id: `ocean_reanalysis.oras5.mon.ORCA025.opa0.votemper`).
    Version label `ORAS5`.
 1. **Estimate** (done, job 457522): results above.
-2. **Extraction tool** (done): `scripts/extract_archives.py`,
+2. **Extraction tool** (done): `scripts/audit/extract_archives.py`,
    `whoi_cmip/archives.py`, `slurm/extract_archives.sbatch`, tests in
    `tests/test_archives.py`. Per archive it reads the members (regular files
    with safe names only), converts each to NetCDF4 in node-local scratch,
@@ -98,7 +98,7 @@ rolled back. Nothing is deleted until step 7.
    of archives, ~70 GB as NetCDF4), measuring the staging write rate:
    ```bash
    D=2026-12-08; R=/proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5
-   uv run scripts/extract_archives.py extract --root $R --shard r1x1/sosaline/opa0 \
+   uv run scripts/audit/extract_archives.py extract --root $R --shard r1x1/sosaline/opa0 \
        --store-root /proj/cmip6/data --staging-root /proj/cmip6/tmp/staging \
        --log-dir runs/${D}_oras5/extract            # dry run; Slurm for --execute:
    sbatch --export=ALL,ROOT=$R,LOGDIR=runs/${D}_oras5/extract,SHARD=r1x1/sosaline/opa0 \
@@ -106,7 +106,7 @@ rolled back. Nothing is deleted until step 7.
    ```
 4. **Manifest, install, quarantine** (one repair manifest; the maintainer approves):
    ```bash
-   uv run scripts/extract_archives.py manifest --log-dir runs/${D}_oras5/extract \
+   uv run scripts/audit/extract_archives.py manifest --log-dir runs/${D}_oras5/extract \
        --product oras5 --out manifests/repairs/${D}-oras5-r1x1.yaml
    uv run scripts/plan_moves.py repairs --repairs manifests/repairs/${D}-oras5-r1x1.yaml \
        --staging-root /proj/cmip6/tmp/staging --quarantine-root /proj/cmip6/tmp/quarantine \

@@ -49,6 +49,6 @@ if (( ${#first_urls[@]} )); then
     done
     (( ok )) || { echo "no URL of the first item is reachable from $(hostname)" >&2; exit 1; }
 fi
-uv run --frozen scripts/download_esgf.py --repairs "$REPAIRS" \
+uv run --frozen scripts/audit/download_esgf.py --repairs "$REPAIRS" \
     --staging-root "$STAGING" --log "$LOG" --execute \
     ${TIMEOUT:+--timeout "$TIMEOUT"}

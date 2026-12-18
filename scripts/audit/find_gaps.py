@@ -13,8 +13,8 @@ come from the file headers (``gaps.header_gaps``). A dataset is a directory
     header_gap_issues.parquet
 
 Examples:
-    uv run scripts/find_gaps.py --scan scan/ --out gaps/ --core manifests/core.yaml
-    uv run scripts/find_gaps.py --ncinfo ncinfo/ --out gaps/
+    uv run scripts/audit/find_gaps.py --scan scan/ --out gaps/ --core manifests/core.yaml
+    uv run scripts/audit/find_gaps.py --ncinfo ncinfo/ --out gaps/
 """
 
 from __future__ import annotations

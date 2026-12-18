@@ -1,6 +1,6 @@
 #!/bin/bash
 # sha256 of a candidate set (read-only). Select candidates first:
-#   uv run scripts/verify_checksums.py select --scan scan/ --ncinfo ncinfo/ \
+#   uv run scripts/audit/verify_checksums.py select --scan scan/ --ncinfo ncinfo/ \
 #       --esgf esgf/esgf_compare.parquet --out checksums/candidates.parquet
 # Then:
 #   mkdir -p logs; N=10
@@ -24,5 +24,5 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR}"
 mkdir -p "$OUT"
 echo "host=$(hostname) task=${SLURM_ARRAY_TASK_ID}/${N}"
-uv run --frozen scripts/verify_checksums.py hash --candidates "$CANDIDATES" \
+uv run --frozen scripts/audit/verify_checksums.py hash --candidates "$CANDIDATES" \
     --out "$OUT" --n-shards "$N" --shard-index "${SLURM_ARRAY_TASK_ID}"

@@ -136,9 +136,10 @@ def test_repo_era5t_manifest_matches_era5():
 def test_repo_schedule_and_catalog_entry():
     cron = (REPO / "slurm/schedule.cron").read_text().splitlines()
     active = [ln for ln in cron if ln.strip() and not ln.startswith("#")]
-    assert len(active) == 1  # era5-monthly stays commented out
-    (weekly,) = active
-    assert weekly.startswith("0 22 * * 6 cd @REPO@ && ")
+    assert active[0] == "CRON_TZ=UTC"
+    assert len(active) == 2  # era5-monthly stays commented out
+    weekly = active[1]
+    assert weekly.startswith("0 3 * * 1 cd @REPO@ && ")
     assert (
         "sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch"
         in weekly

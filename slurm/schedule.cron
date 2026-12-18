@@ -5,10 +5,14 @@
 # so each line adds ~/.local/bin (uv) for the job (--export=ALL). Escape any
 # % as \%. Output of the submit goes to logs/cron.log.
 
-# ERA5T rolling archive, weekly on Saturdays 22:00 US Eastern (03:00 UTC
-# Sunday): night in Europe on a weekend, off-peak for the CDS (docs/era5t-plan.md T4)
-0 22 * * 6 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
+# Times below are UTC (cronie's CRON_TZ; it also applies to any line added
+# after this block, so add other entries above it).
+CRON_TZ=UTC
 
-# ERA5 final, monthly on the 8th (docs/era5-plan.md phase 3): uncomment after
+# ERA5T rolling archive, weekly on Mondays 03:00 UTC (Sunday 22:00/23:00 US
+# Eastern): night in Europe, off-peak for the CDS (docs/era5t-plan.md T4)
+0 3 * * 1 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
+
+# ERA5 final, monthly on the 8th, 06:00 UTC (docs/era5-plan.md phase 3): uncomment after
 # two clean manual months
 # 0 6 8 * * cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch >> logs/cron.log 2>&1

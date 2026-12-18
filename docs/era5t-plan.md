@@ -27,7 +27,7 @@ Record each result (date, job id, counts, problems) in
   delete on `/proj/cmip6`", and only for the expiry step below.
 - Republication check: a weekly sampled refresh.
 - **Weekly, fully automated** (2026-12-17; replaces the daily runs and the
-  two-week trial by hand). One scheduled run each Saturday night (`MODE=refresh`):
+  two-week trial by hand). One scheduled run each Monday 03:00 UTC (`MODE=refresh`):
   new days and month files, the republication sample, install of the
   additions if every check passed (`auto_install: additions`), expiry with
   `--execute` (also the first one), catalog rebuild, check and promote.
@@ -72,7 +72,7 @@ Record each result (date, job id, counts, problems) in
 | Run dirs | `/proj/cmip6/updates/era5t/<stamp>/` |
 | Staging | `/proj/cmip6/tmp/staging/era5t/<stamp>/` |
 | Expiry | deletes directly; log `<run dir>/expire.jsonl` |
-| Jobs | `slurm/update_era5t.sbatch`: weekly, Saturdays 22:00 US Eastern (03:00 UTC Sunday) from Brett's crontab on hydra-l1, `MODE=refresh`, `EXPIRE=execute` |
+| Jobs | `slurm/update_era5t.sbatch`: weekly, Mondays 03:00 UTC (`CRON_TZ=UTC`) from Brett's crontab on hydra-l1, `MODE=refresh`, `EXPIRE=execute` |
 | Schedule | `slurm/schedule.cron` (the cron lines) + `scripts/schedule.sh` (installs them) |
 | CDS datasets | the four already licensed for ERA5; same account and `~/.cdsapirc` |
 | HDF5 | `export HDF5_USE_FILE_LOCKING=FALSE` |
@@ -284,16 +284,16 @@ edge; catalog checks pass.
    ```
 
    Read the checks and the diff. **STOP**: Brett runs
-   `scripts/schedule.sh --install`, then `crontab -l`. The entry runs Saturdays 22:00 (node local time, US Eastern; 03:00
-   UTC Sunday). Brett, 2026-12-18: run when the CDS is least busy. The CDS
-   publishes no busy-hours data, so this is night in Europe on a weekend;
-   our own ERA5 backfill jobs share the account's CDS queue, so keep them
-   off Saturday nights too. It writes
+   `scripts/schedule.sh --install`, then `crontab -l`. The entry runs Mondays 03:00 UTC (`CRON_TZ=UTC` in the block, so
+   no daylight-saving shift; Sunday 22:00 or 23:00 US Eastern). Brett,
+   2026-12-18: night in Europe, off-peak for the CDS (the CDS publishes no
+   busy-hours data); our own ERA5 backfill jobs share the account's CDS
+   queue, so keep them off Sunday nights too. It writes
    `logs/cron.log`; the job's own log is `logs/update_era5t_<id>.out`. If
    hydra-l1 is rebuilt or cron moves, run it again on the node that has
    `crond`. By hand any time:
    `sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
-3. Read `report.md` of each Saturday run (`/proj/cmip6/updates/era5t/<ISO
+3. Read `report.md` of each Monday run (`/proj/cmip6/updates/era5t/<ISO
    week>/`) for the first month. It must cover one month turnover (January 1:
    December monthly means about January 6) and the first expiry (October
    files, once ERA5's October run is on the store; ERA5's monthly run is still
@@ -305,9 +305,6 @@ Gate: four clean weekly reports, one expiry that deleted only what it should.
 When a run mails a failure: read its `report.md`. A run that timed out can be
 resubmitted the same week (the ISO-week `STAMP` resumes it):
 `sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
-The Saturday run's ISO week ends on Sunday, so to resume it on Monday or
-later pass its stamp: `--export=ALL,MODE=refresh,EXPIRE=execute,STAMP=2026-W52`
-(the run dir's name).
 Unapproved `moves-add.yaml` (some file failed): review, approve and apply by
 hand, or leave it; the next week's run fetches what is still missing.
 Refresh differences: `moves-replace.yaml` (**STOP**, reviewed replace path).

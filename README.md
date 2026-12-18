@@ -1,45 +1,248 @@
 # whoi-cmip
 
-Tools for inventorying and reorganizing the WHOI CMIP6 holdings.
+Code and operations for WHOI's shared climate-data store: the CMIP6 and
+reanalysis holdings on VAST (`/proj/cmip6`), their intake-esm catalogs, and
+the static site at `cmip.whoi.edu` (Quarto, in `site/`).
 
-## Holdings scan (read-only)
+This page is the starting point for a maintainer: what runs where, how to
+set up an account, what to do when something fails, and where the details
+are. Agents also read `CLAUDE.md` (rules for automated work in this repo).
 
-```bash
-# one shard per top-level directory under the CMIP6 root (activities)
-uv run scripts/scan_holdings.py --root /proj/cmip6/data/cmip6 --list-shards
-uv run scripts/scan_holdings.py --root /proj/cmip6/data/cmip6 --out scan/ --shard CMIP
+## How it fits together
 
-# all shards on Slurm (see header of slurm/scan_holdings.sbatch)
-mkdir -p logs
-N=$(uv run scripts/scan_holdings.py --root /proj/cmip6/data/cmip6 --list-shards | wc -l)
-sbatch --array=0-$((N - 1))%20 --export=ALL,ROOT=/proj/cmip6/data/cmip6,OUT=$PWD/scan \
-    slurm/scan_holdings.sbatch
-
-# inventory outputs (totals, datasets, multi-version, DRS conformance, unparsed)
-uv run scripts/summarize_scan.py --scan scan/ --out inventory/ --csv
+```
+providers (ESGF, CDS, PSL, NASA, Globus, ...)
+   │  plan_product → download_product → plan_moves → apply_moves   (HPC)
+   ▼
+/proj/cmip6/data        the store (VAST), CMIP DRS / provider layout
+   │  build_catalog → check_catalog → promote_catalog              (HPC, Slurm)
+   ▼
+/proj/cmip6/catalog/live  intake-esm CSV + JSON, one per product
+   │  summarize_catalog → quarto render → publish_site             (HPC, Slurm)
+   ▼
+/proj/cmip6/site        site releases + LATEST
+   │  pull_site.sh every 15 min                                    (VM)
+   ▼
+https://cmip.whoi.edu   Apache on a WHOI VM; also serves .nc downloads
 ```
 
-`holdings_<shard>.parquet` has one row per file or symlink (symlinks are never
-followed): stats, link info, CMIP6 facets parsed from the filename/path
-(`whoi_cmip.drs`), and `drs_status`, which is the first failing check
-of `not_nc` → `bad_filename` → `wrong_depth` → `bad_version_dir` →
-`path_filename_mismatch` → `ok`.
+Everything that changes the store is planned first, written to a manifest,
+and applied only with `--execute` after review. Data-touching scripts are a
+dry run by default.
 
-## Site
+## Where things run
 
-Quarto site for `cmip.whoi.edu` in `site/` (see `site/README.md`,
-`docs/static-site-plan.md`, `docs/site-handoff.md`). Site data comes from the
-production catalogs:
+| Where | What |
+|---|---|
+| hydra login node | `uv sync`, planning, small downloads, `sbatch` |
+| hydra-l1 | the only node running `crond`: scheduled jobs (`scrontab` is disabled on hydra) |
+| Slurm compute nodes | builds, checks, scans, large downloads; jobs use `uv run --frozen` |
+| hydra DTN | ESGF queries (needs outbound HTTPS) |
+| VM (`cmip.whoi.edu`) | Apache; `/vast/cmip6` is `/proj/cmip6` mounted read-only; `cmip-pull.timer` |
+| GitHub Actions | checks only (`.github/workflows/check.yml`); never deploys |
+
+## What runs, and when
+
+| Job | Trigger | Entry point | Writes | On failure |
+|---|---|---|---|---|
+| ERA5T rolling archive | cron, Mondays 03:00 UTC, hydra-l1 | `slurm/update_era5t.sbatch` (installed by `scripts/schedule.sh` from `slurm/schedule.cron`) | `/proj/cmip6/updates/era5t/<ISO week>/` (incl. `report.md`), `data/era5t`, `catalog/live/whoi_era5t.*` | Slurm mails `$CMIP_NOTIFY_EMAIL`; see `docs/era5t-plan.md`, T4/T5 |
+| ERA5 monthly update | by hand for now (cron line commented out in `slurm/schedule.cron`) | `sbatch --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,PRODUCT=era5 slurm/update_product.sbatch` | `/proj/cmip6/updates/era5/<date>/`, additions in `data/`, `catalog/live/whoi_era5.*` | `docs/era5-plan.md`, `docs/audit-runbook.md` "Updating ERA5" |
+| Catalog rebuild | by hand | `slurm/build_catalog.sbatch`, then `scripts/promote_catalog.py` | `$OUT` (e.g. `runs/<date>_catalog`, see the job header), then `catalog/live` | `docs/audit-runbook.md` 8 |
+| Site build and publish | by hand | `scripts/submit_site_build.sh` (wraps `slurm/build_site.sbatch`) | `/proj/cmip6/site/releases/<stamp>/`, `LATEST` | `docs/runbook-site.md` |
+| Site pull | systemd timer on the VM, every 15 min | `infra/vm/pull_site.sh` | `/srv/cmip/{staging,current}` | `journalctl -u cmip-pull`; `docs/runbook-site.md` |
+
+How often the non-CMIP6 catalogs are rebuilt (on a schedule or on demand) is
+not decided yet (`docs/todo.md`, "Data updates").
+
+Failure mail: Slurm here has no mail domain, so a job mails no one unless it
+is submitted with `--mail-user`. The cron lines and
+`scripts/submit_site_build.sh` add it; for any other `sbatch` by hand, add
+`--mail-user=$CMIP_NOTIFY_EMAIL`.
+
+Cron runs whatever is checked out in the scheduled checkout on hydra-l1
+(clean, on `main`; `scripts/schedule.sh` checks this). After pulling a change
+to `slurm/schedule.cron`, run `scripts/schedule.sh --install` there again.
+ERA5 backfills share the CDS queue with ERA5T: keep them off Sunday nights
+(US Eastern).
+
+## Store layout
+
+```
+/proj/cmip6/data/         holdings: cmip6/ (DRS layout), era5/, era5t/, reanalysis/, ocean_reanalysis/, cmems/, prism/
+/proj/cmip6/catalog/next  built catalogs waiting for promotion
+/proj/cmip6/catalog/live  catalogs in use (read by the site build and by users)
+/proj/cmip6/site/         site releases (14 kept)
+/proj/cmip6/updates/      scheduled-update runs: plans, logs, reports
+/proj/cmip6/tmp/          staging (downloads) and quarantine (files set aside, never deleted by scripts)
+```
+
+Never move, rename or delete on `/proj/cmip6` by hand: changes go through a
+move manifest (`plan_moves.py` → review → `apply_moves.py --execute`,
+undo with `rollback_moves.py`). The one automated deletion is ERA5T expiry
+(`docs/era5t-plan.md`, "Expiry").
+
+## Account setup (once per account)
+
+On a hydra login node (details: `docs/audit-runbook.md`, "HPC setup"):
 
 ```bash
+curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh   # ~/.local/bin/uv
+echo 'export PATH="$HOME/.local/bin:$PATH"; export UV_LINK_MODE=copy' >> ~/.bashrc
+git clone https://github.com/blongworth/whoi-cmip.git && cd whoi-cmip
 uv sync --all-groups
-L=/proj/cmip6/catalog/live   # ~/mnt/cmip6/catalog/live on a mac with the mount
-uv run scripts/summarize_catalog.py --catalog $L/whoi_cmip6.csv --catalog $L/whoi_20crv3.csv --out site/data
-uv run quarto render site
 ```
+
+Then, as needed:
+
+- **Quarto** 1.10.19 in `~/opt/quarto` (same version as CI; `site/README.md`).
+- **Failure mail:** `export CMIP_NOTIFY_EMAIL=<address>` in `~/.bashrc`.
+  Slurm here has no mail domain, so without `--mail-user` failure mail
+  reaches no one. `submit_site_build.sh` and the cron lines use it.
+- **Unix group** `sg-cmip6-mgr` (write access to the store).
+- **cron** on hydra-l1 needs the account in `/etc/cron.allow` (ask HPC).
+
+Credentials, by name only (never in the repo, logs or chat):
+
+| For | Where it lives | Used by |
+|---|---|---|
+| Copernicus CDS (ERA5, ERA5T) | `~/.cdsapirc`, mode 600; the four ERA5 dataset licences accepted on the CDS site | `download_product.py`, the update jobs |
+| NASA Earthdata (MERRA-2) | `$EARTHDATA_TOKEN`, `~/.config/earthdata/token`, or `~/.netrc` | `opendap.py` |
+| Globus (ESGF repairs, large transfers) | `~/.globus` (interactive `download_globus.py login`) | `download_globus.py` |
+| GitHub | your own account | merging to `main` |
+| VM | sudo on the VM (WHOI IT) | `infra/vm/setup.sh`, `pull_site.sh --rollback` |
+
+## Common tasks
+
+- **Change a site page:** `docs/runbook-site.md`, "Change a page".
+- **Rebuild and promote a catalog:** `slurm/build_catalog.sbatch`, then
+  `scripts/promote_catalog.py` (dry run, then `--execute`), then the store
+  vocabulary and a site build: `docs/audit-runbook.md` 8 and 8b.
+- **Add a product:**
+  1. write `manifests/products/<product>.yaml` (copy a similar one);
+  2. `plan_product.py`, review `plan.md`;
+  3. `download_product.py` into staging (Slurm job above 5 GB);
+  4. `plan_moves.py install`, review, fill in `approved_by` / `approved_on`,
+     `apply_moves.py --execute`;
+  5. add or enable the product in `manifests/catalogs.yaml` (citation and
+     licence filled in);
+  6. build, check and promote its catalog;
+  7. build the site.
+
+  Worked example: `docs/audit-runbook.md`, "Adding a reanalysis product".
+- **Repair CMIP6 files from ESGF:** `docs/audit-runbook.md` 3b-7.
+- **Roll back the site:** `docs/runbook-site.md`, "Bad release".
+
+## When something fails
+
+- **ERA5T weekly run:** read `report.md` in
+  `/proj/cmip6/updates/era5t/<ISO week>/` and the job log
+  `logs/update_era5t_<job>.out` in the scheduled checkout on hydra-l1.
+  Resubmitting in the same week resumes:
+  `sbatch --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
+  Files that failed a check are not installed (`moves-add.yaml` waits for
+  review); a refresh difference writes an unapproved `moves-replace.yaml`.
+  Both are in `docs/era5t-plan.md`, T4.
+- **Site build:** nothing changes on the site until a complete release is
+  published. `docs/runbook-site.md`, "A build failed on HPC".
+- **VM refuses a release:** the site stays on the previous one.
+  `docs/runbook-site.md`, "A release failed its checks".
+- **A catalog check fails:** `promote_catalog.py` refuses, and `live` keeps
+  the previous catalog. Read the check report. The update jobs copy the old
+  `live` files to `<run>/catalog/live-before/` for rollback.
+- **Cron itself:** `logs/cron.log` in the scheduled checkout on hydra-l1
+  records each submit; `crontab -l` shows the installed block and the
+  checkout path.
+
+There is no alert yet for a cron job that stops submitting, for VM pull
+failures, or for certificate expiry (`docs/runbook-site.md`, "Alerts and
+checks").
+
+## Handing over to another account
+
+Scheduled jobs, failure mail and the CDS key belong to the account that runs
+them (currently a personal account; a service account is an open item in
+`docs/todo.md`). To move them:
+
+1. On the new account: the setup above, a clean checkout of `main`, CDS
+   licences and `~/.cdsapirc`, `CMIP_NOTIFY_EMAIL`, group membership, and
+   `/etc/cron.allow` on hydra-l1.
+2. On hydra-l1 as the new account: `scripts/schedule.sh` (dry run), then
+   `--install`.
+3. On the old account: `scripts/schedule.sh --remove`.
+4. Check the next ERA5T `report.md`.
+
+Also hand over:
+
+- the GitHub repository: it is under a personal account; transfer it (or
+  move it to a WHOI organization) and update `github_repo` in
+  `site/_variables.yml`, the navbar link in `site/_quarto.yml`, and the HPC
+  checkout's remote;
+- the CDS and Earthdata accounts, if they are personal;
+- the VM contacts at IT (patching, certificate renewal: `docs/runbook-site.md`,
+  "Upgrades");
+- the open decisions in `docs/audit-findings.md` ("Summary", "Owners") and
+  `docs/todo.md`.
+
+## Repository
+
+```
+src/whoi_cmip/   library: drs.py (DRS facets), catalog_schema.py (catalog and site
+                 columns), manifest.py (all YAML schemas), cds/opendap/products
+                 (fetch backends), moves/movelog (store changes), catalog/ (builders)
+scripts/         command-line tools (below)
+slurm/           sbatch jobs; each file's header says how to submit it
+manifests/       YAML inputs: catalogs.yaml (enabled catalogs), products/ (what to
+                 fetch), core.yaml, globus.yaml; moves/, repairs/, fetch/ are the
+                 reviewed manifests of past runs (audit trail, not inputs)
+vocab/           variable-definition sources for the store vocabulary
+site/            Quarto site (site/README.md)
+infra/           VM: Apache config, pull timer, setup script
+tests/           pytest; fixtures in tests/fixtures/
+docs/            runbooks, plans, findings (index below)
+```
+
+Scripts used in the regular pipelines: `plan_product`, `download_product`,
+`plan_moves`, `apply_moves`, `rollback_moves`, `compare_refresh`,
+`expire_rolling`, `build_catalog`, `check_catalog`, `promote_catalog`,
+`enabled_catalogs`, `summarize_catalog`, `write_site_config`,
+`localize_site_scripts` (Quarto post-render), `publish_site.sh`,
+`submit_site_build.sh`, `schedule.sh`, `build_vocab`, `scan_var_attrs`.
+
+The rest are audit and repair tools, run by hand when needed: the holdings
+scan (`scan_holdings`, `summarize_scan`, `summarize_other`, `du_*`),
+NetCDF and gap checks (`check_nc`, `find_gaps`, `cmip6_issues`), ESGF and
+Globus repairs (`check_esgf`, `plan_repairs`, `plan_additions`,
+`download_esgf`, `download_globus`, `verify_checksums`), `extract_archives`
+(ORAS5), `make_sample_catalog`, `compare_file_list`, `fetch_vocab_sources`,
+`vendor_js`. `tmux-cmip.sh` is a personal convenience for long interactive
+sessions.
+
+## Docs
+
+| Doc | What it is |
+|---|---|
+| `docs/runbook-site.md` | site operations (live) |
+| `docs/audit-runbook.md` | commands for every HPC step: scan, check, repair, moves, catalogs, vocabulary, adding and updating products |
+| `docs/era5t-plan.md` | ERA5T rolling archive: decisions, phases, operations (scheduled since 2026-12) |
+| `docs/era5-plan.md` | ERA5 repair, backfill and monthly updates (in progress; its phase 4 is superseded by `era5t-plan.md`) |
+| `docs/oras5-plan.md` | ORAS5 archive extraction (in progress) |
+| `docs/js-conversion-plan.md` | moving the OJS pages to plain JavaScript (in progress) |
+| `docs/deploy-plan.md` | hosting design: pull deploy (built), VM, decisions and open items; its nightly job is target design, not built |
+| `docs/vm-spec.md` | the VM as requested from IT (built) |
+| `docs/audit-findings.md` | what the audit found; start with "Summary" for open decisions |
+| `docs/todo.md` | open items |
+| `docs/era5-variables.md` | ERA5 variables on the store (rendered to PDF with Quarto) |
+| `docs/pipeline-flowchart.html` | interactive overview (as of 2026-11-18; predates ERA5T and the schedule) |
+| `docs/archive/` | finished plans and first-session notes, kept for history |
 
 ## Development
 
 ```bash
+uv sync --all-groups
 uv run ruff check --fix && uv run ruff format && uv run pytest
+uv run quarto preview site        # local site preview (site/README.md)
 ```
+
+CI runs the same checks plus shellcheck, a site render from test fixtures,
+browser tests, a link check and an Apache config test. HPC jobs run
+committed code from `main`: merge, then `git pull` in the HPC checkout.

@@ -10,7 +10,7 @@
 # variable and compares them with the store (compare_refresh.py); files that
 # differ get an UNAPPROVED replace plan and the run exits 1.
 #
-# Fully automated unless something fails (Brett, 2026-12-17): additions are
+# Fully automated unless something fails (2026-12-17): additions are
 # installed only if every file passed (auto_install: additions); otherwise
 # nothing is installed and moves-add.yaml waits for review. Any failure,
 # a refresh difference, an expiry problem, a failed catalog check or a stale

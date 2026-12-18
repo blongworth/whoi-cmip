@@ -13,7 +13,7 @@
 # local names drop it, and the fetch manifest keeps the granule. Product tools
 # take --store-root /proj/cmip6/data.
 #
-# Same variables as 20crv3 (Brett, 2026-12-10), monthly means only:
+# Same variables as 20crv3 (2026-12-10), monthly means only:
 #   air.2m -> T2M, shum.2m -> QV2M, prmsl -> SLP (tavgM_2d_slv_Nx)
 #   lhtfl -> EFLUX, shtfl -> HFLUX, prate -> PRECTOT and PRECTOTCORR (both;
 #     PRECTOTCORR is the observation-corrected one) (tavgM_2d_flx_Nx)

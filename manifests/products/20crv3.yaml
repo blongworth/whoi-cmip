@@ -16,7 +16,7 @@
 #   is present and the size matches. Units are never converted.
 # - PSL publishes no checksums; sizes come from HEAD.
 #
-# Variable choices (Brett, 2026-11-10): T/q/RH at 2m; u, v, omega on pressure
+# Variable choices (2026-11-10): T/q/RH at 2m; u, v, omega on pressure
 # levels; precipitation as rate (prate), not accumulation (apcp).
 # Pressure-level files are large (omega ~11 GB, uwnd ~12 GB, vwnd ~13 GB).
 schema_version: 1

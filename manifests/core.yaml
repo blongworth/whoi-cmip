@@ -4,7 +4,7 @@
 # out match anything. find_gaps.py --core reports every expanded combination
 # with the number of matching files on disk.
 #
-# Empty on purpose: the list is Brett's call (task 1.x core list). Example:
+# Empty on purpose: the list is the maintainer's call (task 1.x core list). Example:
 #
 # requirements:
 #   - name: historical-ssp-atmos

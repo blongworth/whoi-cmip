@@ -1,6 +1,6 @@
 """Write a move manifest for review (touches no data files).
 
-The manifest is written UNAPPROVED. After review, Brett fills in approved_by
+The manifest is written UNAPPROVED. After review, the maintainer fills in approved_by
 and approved_on by hand; only then will apply_moves.py --execute run it. A
 report parquet (same name, .parquet) lists every candidate with its status
 (planned, unmappable, collision, ...).

@@ -7,7 +7,7 @@
 # newest final month (final_lag_months, as ERA5) to latency_days ago: the
 # current month and the two before it. A file is deleted
 # (scripts/expire_rolling.py) once it is before the window and ERA5 holds the
-# period as final (expver 0001); no quarantine (Brett, 2026-12-11).
+# period as final (expver 0001); no quarantine (2026-12-11).
 #
 # Kept: the ERA5 groups that are updated, same variables (a test checks):
 # hourly single levels (minus geopotential, frozen in ERA5) as daily files,
@@ -21,7 +21,7 @@ schema_version: 1
 product: era5t
 title: ECMWF ERA5T preliminary reanalysis, last 3 months (WHOI rolling archive)
 version: v1
-# CONFIRM (Brett): wording for preliminary data.
+# CONFIRM (maintainer): wording for preliminary data.
 citation: >-
   Hersbach, H. et al. (2020) The ERA5 global reanalysis. Q. J. R. Meteorol.
   Soc. 146, 1999-2049, doi:10.1002/qj.3803. Preliminary (ERA5T) data from the
@@ -43,7 +43,7 @@ source:
   edge_days: 3
   expver: "0005"
   accept_expver: ["0005", "0001"]
-  # fully automated unless a check fails (Brett, 2026-12-17): additions that
+  # fully automated unless a check fails (2026-12-17): additions that
   # passed every check install themselves; anything else waits for review
   auto_install: additions
   # CDS API values where the CDS renamed a variable (2026-12-15; old value

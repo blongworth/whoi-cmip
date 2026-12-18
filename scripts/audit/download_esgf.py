@@ -8,9 +8,9 @@ read), and are never written into the live store; installing them is a reviewed 
 (plan_moves.py --repairs, then apply_moves.py).
 
 Example:
-    uv run scripts/download_esgf.py --repairs manifests/repairs/2026-11-20.yaml \
+    uv run scripts/audit/download_esgf.py --repairs manifests/repairs/2026-11-20.yaml \
         --staging-root <STAGING_ROOT> --log runs/dl.parquet            # dry run
-    uv run scripts/download_esgf.py ... --execute
+    uv run scripts/audit/download_esgf.py ... --execute
 """
 
 from __future__ import annotations

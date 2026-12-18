@@ -230,7 +230,7 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
 - [ ] **CMIP6**: `check_esgf.py` and the repair path cover new versions and
   retractions of datasets already held. Built 2026-12-02:
   `plan_repairs.py --fetch-new-versions` (latest version of superseded
-  datasets, added alongside) and `scripts/plan_additions.py` (new datasets
+  datasets, added alongside) and `scripts/audit/plan_additions.py` (new datasets
   from `core.yaml`). Still needed: requirements in `manifests/core.yaml`,
   and a decision on what happens to superseded versions once the new one is
   installed.
@@ -251,7 +251,7 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
 Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 (tooling done 2026-11-30: `esgf.compare` version map and `local_dir`,
 `plan_repairs` in-place paths and `version_unknown` reports,
-`scripts/cmip6_issues.py`).
+`scripts/audit/cmip6_issues.py`).
 
 - [ ] Check whether `/proj/cmip6/tmp/cmip6/nc-file-list.txt` records sizes
   or versions (second source for the version map; were the empties ever

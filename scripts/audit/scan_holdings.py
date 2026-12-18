@@ -2,18 +2,18 @@
 
 Examples:
     # list shards (one per top-level directory)
-    uv run scripts/scan_holdings.py --root /proj/cmip6 --list-shards
+    uv run scripts/audit/scan_holdings.py --root /proj/cmip6 --list-shards
 
     # scan one shard by name or index (index defaults to $SLURM_ARRAY_TASK_ID)
-    uv run scripts/scan_holdings.py --root /proj/cmip6 --out scan/ --shard CMIP
-    uv run scripts/scan_holdings.py --root /proj/cmip6 --out scan/ --shard-index 3
+    uv run scripts/audit/scan_holdings.py --root /proj/cmip6 --out scan/ --shard CMIP
+    uv run scripts/audit/scan_holdings.py --root /proj/cmip6 --out scan/ --shard-index 3
 
     # small test: a nested directory (paths stay relative to --root)
-    uv run scripts/scan_holdings.py --root /proj/cmip6 --out scan/ \
+    uv run scripts/audit/scan_holdings.py --root /proj/cmip6 --out scan/ \
         --shard CMIP/NCAR/CESM2/historical
 
     # no shard and no $SLURM_ARRAY_TASK_ID: scan the whole tree as shard "all"
-    uv run scripts/scan_holdings.py --root tests/fixture --out scan/
+    uv run scripts/audit/scan_holdings.py --root tests/fixture --out scan/
 """
 
 from __future__ import annotations

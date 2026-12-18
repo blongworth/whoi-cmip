@@ -80,8 +80,8 @@ from each catalog's invalid list. CMIP5 adds 18 TB outside `data/`.
   `reorg` candidate and would match ESGF. Decide: rename?
 
 ### Disk use and catalog cross-check (2026-11-16; open: VAST physical use)
-`scripts/du_shard.sh` (Slurm job 358247, 26 second-level shards, 0 errors) and
-`scripts/du_compare.py` against the 5 live catalogs. Output:
+`scripts/audit/du_shard.sh` (Slurm job 358247, 26 second-level shards, 0 errors) and
+`scripts/audit/du_compare.py` against the 5 live catalogs. Output:
 `runs/du/358247/compare/`.
 
 - **`/proj/cmip6/data`: 266,870.6 GiB (286.55 TB) apparent, 266,868.8 GiB

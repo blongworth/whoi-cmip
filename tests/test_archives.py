@@ -1,4 +1,4 @@
-"""Archive extraction (whoi_cmip.archives, scripts/extract_archives.py) on a
+"""Archive extraction (whoi_cmip.archives, scripts/audit/extract_archives.py) on a
 tiny ORAS5-shaped store: <grid>/<var>/<member>/<var>_ORAS5_1m_<year>.tar.gz
 holding 12 NetCDF3 monthly files with a ``time_counter`` axis."""
 

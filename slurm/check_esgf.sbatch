@@ -37,4 +37,4 @@ for s in "${sids[@]}"; do args+=(--source-id "$s"); done
 echo "host=$(hostname) job=${SLURM_JOB_ID} out=${OUT} classes=${ISSUE_CLASS:-default} sources=${SOURCE_IDS:-all}"
 # Fail fast if this node can't reach the index
 curl -sS --max-time 30 -o /dev/null "${INDEX_URL}/search?limit=0&format=application%2Fsolr%2Bjson"
-uv run --frozen scripts/check_esgf.py "${args[@]}"
+uv run --frozen scripts/audit/check_esgf.py "${args[@]}"

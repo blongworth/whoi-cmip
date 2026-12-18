@@ -11,7 +11,7 @@ Writes to --out:
     errors.parquet                 all scan errors concatenated
 
 Example:
-    uv run scripts/summarize_scan.py --scan scan/ --out inventory/ --csv
+    uv run scripts/audit/summarize_scan.py --scan scan/ --out inventory/ --csv
 """
 
 from __future__ import annotations

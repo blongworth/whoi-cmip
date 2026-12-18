@@ -8,7 +8,7 @@ Writes to --out:
 
 Example (HPC, L4 outputs):
     R=runs/2026-11-12_L4
-    uv run scripts/cmip6_issues.py --scan $R/scan --ncinfo $R/ncinfo \
+    uv run scripts/audit/cmip6_issues.py --scan $R/scan --ncinfo $R/ncinfo \
         --gaps $R/gaps --out runs/$(date +%F)_repair0
 """
 

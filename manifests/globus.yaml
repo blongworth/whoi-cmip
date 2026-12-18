@@ -1,5 +1,5 @@
 # Globus collections (schema: whoi_cmip.manifest.GlobusConfig).
-# Used by scripts/download_globus.py. Collection ids are not secrets; tokens
+# Used by scripts/audit/download_globus.py. Collection ids are not secrets; tokens
 # never go here (the Globus SDK keeps them under ~/.globus).
 #
 # FILL IN before first use (docs/audit-runbook.md 6, "Globus transfers"):

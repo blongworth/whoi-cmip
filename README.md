@@ -189,11 +189,10 @@ Also hand over:
 src/whoi_cmip/   library: drs.py (DRS facets), catalog_schema.py (catalog and site
                  columns), manifest.py (all YAML schemas), cds/opendap/products
                  (fetch backends), moves/movelog (store changes), catalog/ (builders)
-scripts/         command-line tools (below)
+scripts/         pipeline tools; scripts/audit/ audit and repair tools (below)
 slurm/           sbatch jobs; each file's header says how to submit it
-manifests/       YAML inputs: catalogs.yaml (enabled catalogs), products/ (what to
-                 fetch), core.yaml, globus.yaml; moves/, repairs/, fetch/ are the
-                 reviewed manifests of past runs (audit trail, not inputs)
+manifests/       YAML: catalogs.yaml, products/, core.yaml, globus.yaml (inputs);
+                 moves/, repairs/, fetch/ (per-run manifests; manifests/README.md)
 vocab/           variable-definition sources for the store vocabulary
 site/            Quarto site (site/README.md)
 infra/           VM: Apache config, pull timer, setup script
@@ -201,21 +200,23 @@ tests/           pytest; fixtures in tests/fixtures/
 docs/            runbooks, plans, findings (index below)
 ```
 
-Scripts used in the regular pipelines: `plan_product`, `download_product`,
-`plan_moves`, `apply_moves`, `rollback_moves`, `compare_refresh`,
-`expire_rolling`, `build_catalog`, `check_catalog`, `promote_catalog`,
-`enabled_catalogs`, `summarize_catalog`, `write_site_config`,
-`localize_site_scripts` (Quarto post-render), `publish_site.sh`,
-`submit_site_build.sh`, `schedule.sh`, `build_vocab`, `scan_var_attrs`.
+`scripts/`: the pipelines and their tools: `plan_product`,
+`download_product`, `plan_moves`, `apply_moves`, `rollback_moves`,
+`compare_refresh`, `expire_rolling`, `check_nc` (ncinfo for generic
+catalogs), `build_catalog`, `check_catalog`, `promote_catalog`,
+`enabled_catalogs`, `summarize_catalog`, `summarize_other` (site
+`holdings.json`), `write_site_config`, `localize_site_scripts` (Quarto
+post-render), `publish_site.sh`, `submit_site_build.sh`, `schedule.sh`,
+`build_vocab`, `scan_var_attrs`, `fetch_vocab_sources`, `vendor_js`, and
+`make_sample_catalog` (small catalog for development). `tmux-cmip.sh` is a
+personal convenience for long interactive sessions.
 
-The rest are audit and repair tools, run by hand when needed: the holdings
-scan (`scan_holdings`, `summarize_scan`, `summarize_other`, `du_*`),
-NetCDF and gap checks (`check_nc`, `find_gaps`, `cmip6_issues`), ESGF and
-Globus repairs (`check_esgf`, `plan_repairs`, `plan_additions`,
-`download_esgf`, `download_globus`, `verify_checksums`), `extract_archives`
-(ORAS5), `make_sample_catalog`, `compare_file_list`, `fetch_vocab_sources`,
-`vendor_js`. `tmux-cmip.sh` is a personal convenience for long interactive
-sessions.
+`scripts/audit/`: audit and repair tools, run by hand when needed: the
+holdings scan (`scan_holdings`, `summarize_scan`, `du_shard.sh`,
+`du_compare`, `compare_file_list`), gap and problem checks (`find_gaps`,
+`cmip6_issues`), ESGF repairs and Globus transfers (`check_esgf`, `plan_repairs`,
+`plan_additions`, `download_esgf`, `download_globus`, `verify_checksums`),
+and `extract_archives` (ORAS5).
 
 ## Docs
 

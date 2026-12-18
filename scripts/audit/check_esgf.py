@@ -17,15 +17,15 @@ re-queries everything.
 
 Examples:
     # pilot: one source_id
-    uv run scripts/check_esgf.py --scan scan/ --out esgf/ \
+    uv run scripts/audit/check_esgf.py --scan scan/ --out esgf/ \
         --index-url https://esgf-node.ornl.gov/esgf-1-5-bridge --source-id CESM2
 
     # only datasets with broken or missing files (from cmip6_issues.py)
-    uv run scripts/check_esgf.py --scan scan/ --out esgf/ --index-url <URL> \
+    uv run scripts/audit/check_esgf.py --scan scan/ --out esgf/ --index-url <URL> \
         --issues repair0/issues.parquet --source-id CESM2-WACCM
 
     # recompute the comparison from cached results only (no network)
-    uv run scripts/check_esgf.py --scan scan/ --out esgf/ --compare-only
+    uv run scripts/audit/check_esgf.py --scan scan/ --out esgf/ --compare-only
 """
 
 from __future__ import annotations

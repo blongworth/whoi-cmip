@@ -1,12 +1,12 @@
 """sha256 for a candidate set of files (read-only; never modifies files).
 
 Step 1, select (login node; parquet only):
-    uv run scripts/verify_checksums.py select --scan scan/ \
+    uv run scripts/audit/verify_checksums.py select --scan scan/ \
         --ncinfo ncinfo/ --esgf esgf/esgf_compare.parquet \
         --sample-per-source 20 --out checksums/candidates.parquet
 
 Step 2, hash (Slurm array; task i of N takes every N-th candidate):
-    uv run scripts/verify_checksums.py hash \
+    uv run scripts/audit/verify_checksums.py hash \
         --candidates checksums/candidates.parquet --out checksums/ \
         --n-shards 10 --shard-index 3
 

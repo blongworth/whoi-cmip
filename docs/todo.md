@@ -1,20 +1,12 @@
 # To do
 
-Open items as of 2026-11-15, after the non-CMIP6 audit (X1-X4) and the first
-three non-CMIP6 catalogs (`era5`, `glorys12v1`, `soda3122`). Details and
-numbers: `docs/audit-findings.md`. Nothing here moves, renames, or deletes
+Open items only; done items are removed (last pruned 2026-12-18; git
+history has them). Details and numbers: `docs/audit-findings.md`. Nothing here moves, renames, or deletes
 anything on `/proj/cmip6`; cleanup items are proposals that go through plan,
-approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
+approval, apply (`docs/audit-runbook.md`). Remove an item when it is done.
 
 ## Catalogs and site
 
-- [x] **Copy the new catalogs to `/proj/cmip6/catalog/live`** (HPC, Brett;
-  done 2026-11-15). `whoi_era5`, `whoi_glorys12v1` and `whoi_soda3122` (csv,
-  `_invalid.parquet`, json) are in `live`.
-- [x] **Write `scripts/promote_catalog.py`** (2026-11-20): dry run unless
-  `--execute`; refuses without a passing check report newer than the build,
-  or on a dataset drop over 5% vs `live` (`--allow-drop`); temp-and-rename
-  copy, JSON last. Dry run against the mounted store checked.
 - [ ] **Re-run the site summary and render** with every enabled catalog
   (`sbatch slurm/build_site.sbatch` now uses all enabled catalogs by default;
   summary checked locally 2026-11-17: five catalogs, 31,162 datasets), on HPC
@@ -28,63 +20,21 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   CONFIRM): licence for `soda3122`, `bran2020`, `hycom_gofs30/31`, `eccov5`,
   `prism`, `oras5`, `cfsr932`; confirm the draft citations and the ERA5 DOIs
   and licence text.
-- [x] **Self-host plotly.js for the notebook figures** (2026-11-20). Quarto
-  adds require.js and jQuery for any HTML cell output, and plotly adds
-  plotly.js and MathJax, all from CDNs, which the CSP blocks. They are now in
-  `site/vendor/` (`vendor.yml`, with the injected URLs as `aliases`), and the
-  post-render step `scripts/localize_site_scripts.py` points the pages at
-  them and fails the render if any other external script remains. Both
-  notebooks executed locally draw their figures with the production CSP and
-  no violations. Also: the blog listing no longer loads MathJax (`html-math-method:
-  plain`), `catalog.qmd` loads `htl` from `vendor/`, and `infra/apache/cmip.conf`
-  allows `data:` fonts (the OJS runtime's icon font). Installed on the VM
-  with `infra/vm/setup.sh`, then rebuilt, published and pulled (2026-12-01).
 - [ ] **Quickstart notebook: set `HDF5_USE_FILE_LOCKING=FALSE`** (and the
   synchronous Dask scheduler for multi-file datasets) in the setup cell, as
   `20crv3.ipynb` does; users on hydra hit "NetCDF: HDF error" otherwise
   (`docs/audit-findings.md`, "HDF5 file locking on VAST").
-- [x] Show a product's `caveats` (and `open_kwargs`) on its dataset page
-  (2026-11-20; rendered, not yet checked in a browser).
 - [ ] Optional: `check_nc.py --deep` (reads the last time step of every file)
   on the catalogued products.
-- [x] Fix the flaky `tests/test_checksums.py::test_select_and_hash`
-  (2026-11-24: the sample now takes healthy files only, ranked by `rel_path`,
-  so it no longer depends on the mount point or pytest's temp dir).
 
-- [x] **Catalog the remaining generic products** (tooling done 2026-11-18:
-  `exclude`, `time_dim`, `start`/`end` rules, repeated `--ncinfo`,
-  `--include-disabled`, the dataset-dir collision check; manifest entries
-  written). On HPC, per product in this order: `glorys12v1_statics`,
-  `grep_monthly`, `glorys12v1_monthly`, `bran2020`, `grep_daily`,
-  `hycom_gofs30`, `hycom_gofs31`, `eccov5`: build with `--include-disabled`, then
-  `check_catalog.py --sample-datasets 10`. Gates: catalog + invalid rows = X4
-  `.nc` count; invalid reasons are only damaged or excluded; check passes;
-  datasets match `find_gaps.py`. Rebuild `glorys12v1` and `soda3122` and diff
-  them against `live` (should be identical). Then enable, promote, render.
-  Done 2026-11-20: all eight promoted to `live` and enabled (`bran2020`
-  after opening all 14 datasets in a Slurm array); `glorys12v1` and
-  `soda3122` rebuilt identical to `live`.
 - [ ] Re-run the site summary and render with the 13 enabled catalogs
   (`sbatch slurm/build_site.sbatch`); check a HYCOM or ECCO dataset page
   shows the Notes block with the open options. Rendered and published
   2026-12-07 (release `20261207T221423Z`); page check still to do.
-- [x] Decided 2026-11-18: catalog `eccov5` (alpha, no final V5 exists);
-  keep `prism` listed (no coordinates, intake-esm cannot join it).
-- [x] `eccov5`: the latlon one-step files load in date order with
-  `decode_times=False` (HPC 2026-11-20).
-- [x] HPC builds 2026-11-20: `glorys12v1_statics`, `grep_monthly`,
-  `glorys12v1_monthly`, `bran2020`, `grep_daily` pass every gate.
-- [x] `hycom_gofs30`, `hycom_gofs31` and `eccov5` load with their
-  `open_kwargs` (HYCOM `tau`, ECCO lat-lon `months since`; HPC 2026-11-20).
 - [ ] Repair proposals: move the complete nested ECCO `THETA_1992.nc` over
   the truncated one (done 2026-12-07, `manifests/moves/2026-12-07-ecco-theta1992.yaml`); ~~quarantine HYCOM `1999/1992/` stray file~~ (done
   2026-12-07).
 
-- [x] **Build the store vocabulary on HPC** (live 2026-11-23;
-  `docs/audit-runbook.md` 8b). All ERA5 variables matched the ECMWF
-  database: by long name, `GRIB_paramId`, short name, or the
-  `p<param>.<table>` names of GRIB1 parameters with no short name
-  (`p71.162` = 162071), so no parameter ids are needed in `era5.yaml`.
 - [ ] **Vocabulary in the build pipeline.** For now it is a by-hand step of
   catalog promotion (`docs/audit-runbook.md` 8, "Promoting a catalog").
   Make it part of the pipeline: run the vocabulary scan and build after each
@@ -104,17 +54,6 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   CSV. Keep CSV as the published default until users can be told a minimum
   intake-esm version; `summarize_catalog.py`, `check_catalog.py`,
   `build_vocab.py` and the docs read `.csv` today.
-- [x] **ERA5 variables load as coordinates** (2026-12-10). intake-esm keeps
-  as data only the names in the catalog's variable column, which was
-  `variable_id` (the CDS name, `2m_temperature`); the files hold `t2m`, so
-  every multi-file ERA5 dataset loaded its variable as a coordinate and
-  failed `data_vars`. New catalog column `nc_name` (the name inside the
-  files; `variable_id` elsewhere, the `nc_names` table in `era5.yaml` for
-  ERA5) is now `variable_column_name`; `normalize_cds` also renames the
-  old-CDS GRIB codes (`p71.162` -> `viwve`). Every catalog needs one
-  rebuild and promote to get the column; `read_catalog` fills it from
-  `variable_id` for catalogs built before. Multi-variable files still fail
-  `data_vars` (next item); `--accept-failed data_vars` stays for them.
 - [ ] **`nc_name` (was `variable_id`) as a list column for multi-variable products** (found
   2026-11-24; GLORYS, GREP, HYCOM, SODA). The generic builder joins a file's
   variables with `,` (`so,thetao,zos`). intake-esm takes that as one variable
@@ -184,20 +123,6 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
   picker on the site, so one search leads to the matching variable in each
   product.
 
-- [x] **Browse page redesign** (2026-11-23): search box, collection chooser,
-  filter chips, checkbox facets with counts ordered by use (variables and CF
-  standard names from the store vocabulary; multi-variable datasets listed
-  per variable), picks kept across searches, sticky Get data bar. Plain JS
-  (`site/js/`), not OJS; same URLs, Python snippet and `urls.txt` as before
-  (compared on synthetic data). **Check after the next HPC render** with the
-  13 catalogs and `--vocab`: facet sizes, page load time, and that the
-  Variables page's "Datasets" links open the right datasets.
-- [x] **Browse page UI pass 2** (2026-12-10): full-width layout; filters and
-  table as two bordered panes the height of the viewport, ending above the
-  Get data bar (visible scrollbars, fades, "Rows a–b of n" line,
-  keyboard-scrollable table); applied filters right above the results; Get
-  data shows no code or paths until a search, filter or pick. Check on a
-  real Mac trackpad and with the full catalog after the next HPC render.
 - [ ] **Access page user comments** (2026-12-10, done on the site): SMB
   explained as "network drive", HTTPS meant for up to `https_large_gb`
   (10 GB) with warnings in the browser and on dataset pages, Windows
@@ -228,20 +153,15 @@ approval, apply (`docs/audit-runbook.md`). Tick items off and date them.
 ## Data updates (needs a plan)
 
 Found 2026-11-18: the plans cover a one-time fill and catalog rebuilds, not
-getting new data into the store. Only the pieces below exist; the rest needs
-planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
+getting new data into the store. What runs today is in `README.md` ("What
+runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
+`docs/audit-runbook.md` first.
 
 - [ ] **Decide the update policy per product**: which products get updates,
   how often (regular or on demand), who runs them. ERA5 decided 2026-11-18:
   monthly, final ERA5 only (`docs/audit-runbook.md`, "Updating ERA5").
 - [ ] **Decide how often catalogs are checked and rebuilt** (regular or on
   demand, per product). Nothing in the docs assumes a nightly rebuild.
-- [x] **ERA5 fetch path** (code done 2026-11-19, tested offline only): `cds`
-  source in `era5.yaml`, `plan_product.py --window/--check-expver`,
-  `download_product.py` with `cdsapi` (key in `~/.cdsapirc` only),
-  `plan_moves.py install --auto-approve` / `replace`,
-  `slurm/update_product.sbatch`. New files are new-CDS format
-  (`valid_time`), like 2023 on; the catalog recipe already handles both.
 - [ ] **ERA5 rollout** (`docs/audit-runbook.md`, "Updating ERA5"): L0 CDS
   account, licences, `~/.cdsapirc`, reachability from login/compute nodes;
   L1 one day + one monthly file; L2 ERA5T audit over 2022 on and reviewed
@@ -253,20 +173,20 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   T1 code done and merged to `main` 2026-12-11. T2 pilot downloaded and
   checked and installed (`audit-findings.md`, "ERA5T pilot"). T3 fill
   installed 2026-12-17 (2,200 files, 52 GB); `whoi_era5t` built and checked.
-  `era5t` enabled and `whoi_era5t` promoted to live (Brett, 2026-12-17).
-  Weekly and fully automated (Brett, 2026-12-17): one run Mondays 03:00 UTC, installs
+  `era5t` enabled and `whoi_era5t` promoted to live (2026-12-17).
+  Weekly and fully automated (2026-12-17): one run Mondays 03:00 UTC, installs
   and expiry unattended unless a check fails (failure mails the account).
   Scheduled with cron on hydra-l1 (`scrontab` disabled on hydra; crond only
-  on l1): `scripts/schedule.sh --install` there (Brett). Next: T4 watch the first runs; T6 site (includes checking the ERA5T sections of
+  on l1): `scripts/schedule.sh --install` there (maintainer). Next: T4 watch the first runs; T6 site (includes checking the ERA5T sections of
   `site/notebooks/era5.ipynb`).
 - [ ] **`/proj/cmip6/data/era5t` permissions**: the root is
   `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs
   are `blongworth:domain_users` 755 (ERA5's are `sg-cmip6-mgr`, `rwxrwsr-x`).
-  Brett: `chgrp -R sg-cmip6-mgr` and `chmod g+ws` on the directories before
+  maintainer: `chgrp -R sg-cmip6-mgr` and `chmod g+ws` on the directories before
   the service account takes over.
 - [ ] **ERA5 worktree (`era5-updates`)**: `git merge main` before the next
   ERA5 monthly plan, for the `total_evaporation` request-name fix.
-- [ ] **Service account** for the ERA5 and ERA5T jobs (Brett's account for
+- [ ] **Service account** for the ERA5 and ERA5T jobs (the maintainer's account for
   now; move with `scripts/schedule.sh --install` / `--remove`).
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr
   if updated daily. Keep it in the updated group, or drop it from updates.
@@ -283,7 +203,7 @@ planning in `docs/deploy-plan.md` and `docs/audit-runbook.md` first.
   "Adding a reanalysis product"): monthly means, same variables as 20CRv3
   (T2M, QV2M, SLP, EFLUX, HFLUX, PRECTOT, PRECTOTCORR, U, V, OMEGA; no 2 m
   RH in MERRA-2). Downloaded and installed 2026-12-11. Steps:
-  1. Brett: Earthdata Login account, authorize "NASA GESDISC DATA ARCHIVE",
+  1. maintainer: Earthdata Login account, authorize "NASA GESDISC DATA ARCHIVE",
      token in `~/.config/earthdata/token` on HPC (runbook). Tokens last about
      60 days: renewing is a recurring chore for whoever runs updates.
      Optional: ask WHOI IT whether a service account is allowed for
@@ -337,63 +257,18 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   or versions (second source for the version map; were the empties ever
   non-empty?).
 - [ ] Julian-calendar datasets (3,728 files): confirm their gaps are real.
-- [x] ESGF `--index-url`: ORNL bridge
-  `https://esgf-node.ornl.gov/esgf-1-5-bridge`, used from hydra login nodes
-  and compute nodes (2026-11-30, runbook 4).
-- [x] Problem register run (2026-11-30, job 439584; `audit-findings.md`
-  "Problem register"). 124 of 129 empty-file datasets are all empty.
-- [x] All-empty dirs are refilled from the latest ESGF version in place
-  (`all_empty` map status; 2026-11-30).
 - [ ] Deep-read and checksum the 169 `suspect` files (148 KACE-1-0-G).
-- [x] `check_esgf.py` pilot `CESM2-WACCM` (2026-11-30): plan correct, but
-  the 3 `Ofx` files 404 at UCAR with no replica (`audit-findings.md`, "ESGF
-  pilot"). Empties left in place.
-- [x] The 3 CESM2-WACCM `Ofx` empties (no reachable copy): quarantined
-  without a replacement (decision 2026-12-06, applied 2026-12-07;
-  `manifests/moves/2026-12-06-cesm2-waccm-ofx.yaml`); empty dirs removed.
-- [x] `CAS-ESM2-0` repaired in place (2026-11-30): 33 empties re-downloaded,
-  quarantined and replaced; `check_nc` 33/33 ok (`audit-findings.md`).
-- [x] `whoi_cmip6` rebuilt and promoted after the CESM2-WACCM `Ofx`
-  quarantine (2026-12-07; invalid 2,304 -> 2,301, datasets unchanged).
-- [x] `whoi_cmip6` rebuilt, checked and promoted with the repaired
-  CAS-ESM2-0 and SAM0-UNICON files, site rebuilt (2026-12-02). Post-repair
-  ncinfo passed after the L4 ncinfo (last dir wins); no rescan needed.
-- [x] `SAM0-UNICON` repaired (2026-11-30): 44 empties replaced, 71 missing
-  files added (piControl `tasmax`, 1pctCO2 `sos`) via ORNL/ANL replicas;
-  `check_nc` 14,623/14,623 ok (`audit-findings.md`).
-- [x] `check_esgf.py --issues` on `EC-Earth3-CC` (2026-12-02).
 - [ ] Next `check_esgf.py --issues`: the gap source_ids (`--issue-class
   missing`) and overlap source_ids (`--issue-class duplicated`) done
   2026-12-08; still to do: the whole store (version map for every `1/` dir).
-- [x] Commit the repair manifests from hydra (2026-12-03): CAS-ESM2-0,
-  SAM0-UNICON, the CESM2-WACCM pilot and the EC-Earth3-CC batches
-  (`manifests/repairs/2026-1*-*.yaml`, `manifests/moves/2026-1*-*.yaml`).
-- [x] Replica URL fallback in `download_esgf` (built 2026-11-30, after the
-  SAM0-UNICON batch failed on an unreachable SNU data node): `urls` in
-  `esgf_files`, `mirrors` in redownload actions, tried in order, a host that
-  can't connect is skipped for the rest of the run, `url` in the log.
 - [ ] Checksums on a candidate set: bulk-event files, overlap and gap
   datasets, a 0.1% random sample.
-- [x] `plan_repairs.py` → review → download to staging for the empty-file
-  batches (CAS-ESM2-0 and SAM0-UNICON over HTTPS, EC-Earth3-CC over Globus;
-  2026-11-30 to 2026-12-03).
-- [x] Globus downloads into staging (built 2026-12-02; runbook 6, "Globus
-  transfers"): `scripts/download_globus.py` (plan, login, submit, status,
-  finalize), `src/whoi_cmip/globus.py`, `manifests/globus.yaml`,
-  `slurm/finalize_globus.sbatch`; `globus:` URLs kept in
-  `esgf_files.globus_urls` and `RepairAction.globus`.
 - [ ] **Globus setup** (`manifests/globus.yaml`, runbook 6). Done
   2026-12-02: native app `client_id` (`whoi-cmip`); VAST destination
   (mapped collection, `/cmip6/tmp/staging`, writes owned by the signed-in
   account); the ORNL bridge returns `globus:` URLs in File records (ANL
   `eagle.alcf.anl.gov` and ORNL collections, ids in `globus.yaml`). Left:
   GDEX collection id and ds633.x terms.
-- [x] Globus rollout ladder G0-G3 (runbook 6) and the EC-Earth3-CC repair
-  over Globus: G0-G2b passed 2026-12-02, G3 (14,212 files) done 2026-12-03;
-  all 14,378 placeholders replaced, `whoi_cmip6` promoted
-  (`audit-findings.md`, "ESGF repair over Globus: EC-Earth3-CC"). For later
-  batches, decide Globus or HTTPS from `plan` (files and GB per source
-  collection).
 - [ ] Clean up staging: the G1 trial copy in `/proj/cmip6/tmp/staging/g0`
   and the empty `CMIP/NCAR/CESM2-WACCM/` dirs left by the pilot.
 - [ ] `plan_moves.py --verify`: print progress (hashing a large batch is
@@ -401,31 +276,6 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 - [ ] Later: an unattended Globus identity (client credentials) for
   scheduled updates, with IT and HPC sign-off; the secret goes in a file
   only root can read on HPC, never the repo.
-- [x] Empties replaced in place, with SAM0-UNICON's missing files (incl.
-  the `tasmax` 9): CAS-ESM2-0, SAM0-UNICON (2026-11-30), EC-Earth3-CC
-  (2026-12-03); 14,455 of 14,462 fixed, `whoi_cmip6` promoted. Left:
-  KACE-1-0-G 4 (after its label decision). CESM2-WACCM 3 (no copy)
-  quarantined 2026-12-07.
-- [x] Apply the gap batch (written approval per manifest, `--limit 2`
-  first): missing files into `single` dirs. `check_nc` on touched dirs,
-  rebuild, check and promote `whoi_cmip6`. 2026-12-08: `check_esgf.py
-  --issues --issue-class missing` (Slurm 458190, `runs/2026-12-08_esgf_gaps/`,
-  new `slurm/check_esgf.sbatch`): of 108 gap dirs, 13 fillable, 83 missing
-  upstream too (incl. GISS lig127k 3000-3099, TaiESM1, CNRM-CM6-1-HR,
-  NorESM2-LM), 5 `mixed` (CIESM, IPSL), 6 `none` (CESM2 ssp585 day
-  tasmax/tasmin, GISS-E2-1-G-CC), 1 not on ESGF (IITM-ESM); per dir in
-  `gap_outcomes.parquet`. Manifest `manifests/repairs/2026-12-08-gaps.yaml`
-  (hand-edited: EC-Earth3-CC and KACE removed): 104 redownloads (49 GB;
-  FGOALS-g3 59 incl. 3 truncated, E3SM-1-0 45), 3 quarantines. Download
-  to staging done (Slurm 458194, all checksums ok). Moves
-  `manifests/moves/2026-12-08-gaps.yaml` (107: 3 quarantine, 104 install;
-  `--verify` passed, dry run clean) applied 2026-12-08; ncinfo of the 104
-  installed files all ok. `whoi_cmip6` rebuilt in `catalog/next` (Slurm
-  458352): 730,079 files (+178), 31,148 datasets (+25), invalid 2,301 ->
-  2,224; promoted 2026-12-08. The build's NCINFO now lists every post-repair
-  dir (L4, CAS, SAM0, EC-Earth3-CC, gaps): the 2026-12-03 and 2026-12-07
-  builds had left out CAS and SAM0, so their 77 repaired files showed as
-  `excluded` in live.
 - [ ] Overlaps: `check_esgf.py --issues --issue-class duplicated` 2026-12-08
   (Slurm 458563, `runs/2026-12-08_esgf_overlaps/`, `overlap_outcomes.parquet`):
   379 dirs: 191 single version + files in no ESGF version, 95 `mixed`, 39
@@ -473,10 +323,6 @@ Re-fetch from the source (repair plan):
 - [ ] ERA5: pressure-level monthly means 2022 stop in September
   (`geopotential`, `specific_humidity`, `temperature`). (6hr
   `volumetric_soil_water_layer_4` `1998-11`: moot if the 6hr data is deleted.)
-- [x] ERA5: the 2022 monthly-means files of the 11 wave variables hold ERA5T
-  (old-CDS, `expver` dim 1/5; L2 audit 2026-12-04). Left out of the L2 repair
-  (maintainer, 2026-12-04). Re-fetched and replaced 2026-12-07
-  (`updates/era5/2026-12-07_L2-wave2022/`).
 - [ ] GREP daily gaps (longest 1999-06-26 to 2001-06-30), or list as incomplete.
   2026-12-07: CMEMS no longer serves GREP v2 (only `202311`: 3 members, FOAM
   dropped), so the 12 truncated files and the gaps have no like-for-like
@@ -484,21 +330,6 @@ Re-fetch from the source (repair plan):
   truncated files), and/or add `202311` as a separate product (~17 TB daily).
 
 Set aside after a checksum pass (quarantine, never delete):
-- [x] GLORYS12V1 monthly: 36 `_(1).nc` copies (about 46 GB). sha256
-  2026-12-07 (`runs/2026-12-07_glorys_ecco/`): all 36 pairs identical.
-  Quarantine moves `manifests/moves/2026-12-07-glorys-dups.yaml` (from
-  `manifests/repairs/2026-12-07-glorys-dups.yaml`) applied 2026-12-07.
-  `whoi_glorys12v1_monthly` rebuilt: 373 files, invalid 36 -> 0.
-- [x] HYCOM: 363 files of `GOFS30/1993` copied to `GOFS31/global/1994` (1.05 TB).
-  sha256 2026-12-07 (`runs/2026-12-07_hycom_cleanup/`): all 363 pairs identical.
-  Quarantined 2026-12-07 (`manifests/moves/2026-12-07-hycom-dups.yaml`, from
-  `manifests/repairs/2026-12-07-hycom-dups.yaml`). The other 325 files in
-  `GOFS31/global/1994` stay. Space is freed only when the quarantine is
-  emptied (same filesystem).
-- [x] Rebuilt, checked and promoted `whoi_hycom_gofs30` and `whoi_hycom_gofs31`
-  after the cleanup and duplicate quarantines (2026-12-07,
-  `runs/2026-12-07_hycom_cleanup/catalog_*`): files unchanged (9,381; 20,945),
-  invalid 1 -> 0 and 363 -> 0, datasets unchanged (3; 4).
 - [ ] ERA5: `monthly-means/evaporation/x.nc`,
   `1hr/evaporation/1993-05-03_evaporation_corrupted.nc`, and the 21 yearly 1hr
   files for 2023-2025 (redundant with the daily files; catalog-invalid).
@@ -516,16 +347,10 @@ Delete (need approval):
   deletions".
 
 Decide what to do with:
-- [x] `ORAS5` yearly `.tar.gz` archives: extracted to NetCDF4, installed and
-  verified (2026-12-08/09), catalogued (`oras5` enabled); archives deleted
-  2026-12-10 (2.5 TB). Record: `manifests/repairs/2026-12-10-oras5.md`.
 - [ ] `cfsr932` (which files are the product; `.gz` and wget scripts).
 - [ ] `emu` (leave under `ocean_reanalysis`, or move out of the data tree).
 
-## Messages for Brett to send (drafts, not sent)
+## Messages to send (drafts, not sent)
 
 - [ ] The owner questions in `docs/audit-findings.md`, "Owners" (1-9), now
-  including the ECCOv5 `THETA_1992.nc` question. Claude drafts; Brett sends.
-- [x] PI question on ERA5T: no longer a gate; Brett decided to go ahead
-  (2026-12-11). The PI message mentions `era5t` as coming
-  (`docs/era5t-plan.md`).
+  including the ECCOv5 `THETA_1992.nc` question. Claude drafts; the maintainer sends.

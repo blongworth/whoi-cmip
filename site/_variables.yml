@@ -3,7 +3,7 @@
 # (scripts/write_site_config.py) generates from this file.
 #
 # Values ending in _TBD are placeholders for open questions. Do not replace
-# them with guesses; see docs/site-handoff.md.
+# them with guesses; see docs/archive/site-handoff.md.
 
 site_url: https://cmip.whoi.edu
 site_title: WHOI CMIP Data Server

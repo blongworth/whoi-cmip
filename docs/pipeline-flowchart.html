@@ -122,7 +122,7 @@ const KINDS = {
 const D = (t, h) => ({ t, h });
 const RUN = "audit-runbook.md";
 const DEP = "deploy-plan.md";
-const SITE = "static-site-plan.md";
+const SITE = "archive/static-site-plan.md";
 
 const NODES = {
   scan: {
@@ -332,7 +332,7 @@ const NODES = {
     files: ["site/browse.qmd", "site/dataset.qmd", "site/access.qmd", "site/download-guide.qmd", "site/_variables.yml (prefixes, audience)"],
     flags: [],
     safety: "What the Get data panel shows depends on the audience setting: internal for now (2026-11-16); external access is still open. Large external requests should go to Globus once it exists.",
-    docs: [D("static-site-plan: 4.8 downloads", SITE + "#48-download-access-for-users-without-vast-access"), D("site-handoff: open questions", "site-handoff.md#open-questions--proposed-decisions")],
+    docs: [D("static-site-plan: 4.8 downloads", SITE + "#48-download-access-for-users-without-vast-access"), D("site-handoff: open questions", "archive/site-handoff.md#open-questions--proposed-decisions")],
   },
   actions: {
     label: ["GitHub Actions"], sub: "checks only", col: 10, y: 545, kind: "ro",

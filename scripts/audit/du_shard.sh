@@ -1,7 +1,7 @@
 #!/bin/bash
 # Total file sizes under /proj/cmip6/data, one Slurm array task per shard dir.
-# Read-only: runs find, never writes under ROOT. Compare the result with the
-# catalogs using scripts/audit/du_compare.py.
+# Read-only: runs find, never writes under ROOT. The comparison with the
+# catalogs (du_compare.py) was removed 2026-12-18; it is in git history.
 #
 # Make the shard list (cheap: one directory listing, not a walk). Shards are
 # paths relative to ROOT; any depth is fine as long as no two overlap, e.g.

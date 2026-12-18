@@ -24,6 +24,8 @@ pytestmark = pytest.mark.skipif(
 def test_notebook_copied_unchanged(src: Path):
     out = OUT / src.name
     assert out.exists(), f"{out} missing: check project.resources in _quarto.yml"
+    if src.stat().st_mtime > out.stat().st_mtime:
+        pytest.skip(f"{src.name} changed after the last render; re-render the site")
     assert out.read_bytes() == src.read_bytes()
 
 

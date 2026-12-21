@@ -12,7 +12,9 @@ approval, apply (`docs/audit-runbook.md`). Remove an item when it is done.
   summary checked locally 2026-11-17: five catalogs, 31,162 datasets), on HPC
   where the notebooks can execute. Check that
   the Products page lists every product (listed-only ones as "path only") with
-  their citations, and that Store contents totals look right.
+  their citations, that Store contents totals look right, and that a HYCOM or
+  ECCO dataset page shows the Notes block with the open options (last
+  release `20261207T221423Z`; page check still to do).
 - [ ] **Generate `site/data/holdings.json`** (file counts of the uncatalogued products on Products and Store contents):
   `summarize_other.py --products manifests/catalogs.yaml --site-json
   site/data/holdings.json` on the X4 scans (`runs/2026-11-14_X4`), then commit.
@@ -20,20 +22,13 @@ approval, apply (`docs/audit-runbook.md`). Remove an item when it is done.
   CONFIRM): licence for `soda3122`, `bran2020`, `hycom_gofs30/31`, `eccov5`,
   `prism`, `oras5`, `cfsr932`; confirm the draft citations and the ERA5 DOIs
   and licence text.
-- [ ] **Quickstart notebook: set `HDF5_USE_FILE_LOCKING=FALSE`** (and the
-  synchronous Dask scheduler for multi-file datasets) in the setup cell, as
-  `20crv3.ipynb` does; users on hydra hit "NetCDF: HDF error" otherwise
-  (`docs/audit-findings.md`, "HDF5 file locking on VAST").
+- [ ] **Quickstart notebook: synchronous Dask scheduler** for multi-file
+  datasets in the setup cell (`docs/audit-findings.md`, "Threaded dataset
+  opens segfault on hydra"). No notebook sets it yet.
+  `HDF5_USE_FILE_LOCKING=FALSE` is already set in quickstart, 20crv3 and
+  era5.
 - [ ] Optional: `check_nc.py --deep` (reads the last time step of every file)
   on the catalogued products.
-
-- [ ] Re-run the site summary and render with the 13 enabled catalogs
-  (`sbatch slurm/build_site.sbatch`); check a HYCOM or ECCO dataset page
-  shows the Notes block with the open options. Rendered and published
-  2026-12-07 (release `20261207T221423Z`); page check still to do.
-- [ ] Repair proposals: move the complete nested ECCO `THETA_1992.nc` over
-  the truncated one (done 2026-12-07, `manifests/moves/2026-12-07-ecco-theta1992.yaml`); ~~quarantine HYCOM `1999/1992/` stray file~~ (done
-  2026-12-07).
 
 - [ ] **Vocabulary in the build pipeline.** For now it is a by-hand step of
   catalog promotion (`docs/audit-runbook.md` 8, "Promoting a catalog").
@@ -303,18 +298,9 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 ## Cleanup proposals (need approval)
 
 Re-fetch from the source (repair plan):
-- [ ] 36 damaged files: GREP daily 12 truncated, HYCOM 15 + 4 empty and 4
-  truncated, ECCOv5 `THETA_1992.nc` (list in "X4 check_nc: 36 damaged files").
-  HYCOM done 2026-12-07: 22 re-fetched; `analysis/` 2013-08-02 (no source)
-  quarantined without a replacement
-  (`manifests/moves/2026-12-07-hycom-cleanup.yaml`, applied 2026-12-07).
-  Left: GREP (no like-for-like source) and ECCOv5 `THETA_1992.nc`. ECCO
-  2026-12-07: the nested complete copy reads ok (deep read, 12 months of
-  1992; sha256 in `runs/2026-12-07_glorys_ecco/`). Moves
-  `manifests/moves/2026-12-07-ecco-theta1992.yaml` (quarantine the truncated
-  file, move the copy into its place) applied 2026-12-07, nested dirs
-  removed, `catalogs.yaml` exclude rule dropped. `whoi_eccov5` rebuilt:
-  10,797 files (THETA nctiles 25 -> 26 years), invalid 2 -> 0.
+- [ ] Damaged files (list in "X4 check_nc: 36 damaged files"): only the 12
+  truncated GREP daily files are left, with no like-for-like source (see the
+  GREP item below). HYCOM and ECCOv5 were repaired 2026-12-07.
 - [ ] HYCOM `analysis/`: 44 files whose time is the previous day's. Check
   whether they are NCSS nearest-time substitutes (time not on the upstream
   axis) and relabel or list them.

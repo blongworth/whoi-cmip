@@ -99,6 +99,10 @@ def script(name: str, a: list[str]) -> int:
         return env_int("STUB_CHECK_RC", 0)
     if name == "promote_catalog.py":
         return env_int("STUB_PROMOTE_RC", 0)
+    if name == "rolling_newest.py":
+        week_ago = (date.today() - timedelta(days=7)).isoformat()
+        print(os.environ.get("STUB_NEWEST", week_ago))
+        return 0
     print(f"stub: unexpected script {name}", file=sys.stderr)
     return 99
 
@@ -108,14 +112,6 @@ def uv(argv: list[str]) -> int:
     target, a = argv[2], argv[3:]
     with open(os.environ["STUB_LOG"], "a") as log:
         log.write(json.dumps([Path(target).name, *a]) + "\n")
-    if target == "python":  # the job's inline freshness check
-        sys.stdin.read()
-        print(
-            os.environ.get(
-                "STUB_NEWEST", (date.today() - timedelta(days=7)).isoformat()
-            )
-        )
-        return 0
     return script(Path(target).name, a)
 
 

@@ -206,8 +206,8 @@ docs/            runbooks, plans, findings (index below)
 
 `scripts/`: the pipelines and their tools: `plan_product`,
 `download_product`, `plan_moves`, `apply_moves`, `rollback_moves`,
-`compare_refresh`, `expire_rolling`, `check_nc` (ncinfo for generic
-catalogs), `build_catalog`, `check_catalog`, `promote_catalog`,
+`compare_refresh`, `expire_rolling`, `rolling_newest`, `check_nc` (ncinfo
+for generic catalogs), `build_catalog`, `check_catalog`, `promote_catalog`,
 `enabled_catalogs`, `summarize_catalog`, `summarize_other` (site
 `holdings.json`), `write_site_config`, `localize_site_scripts` (Quarto
 post-render), `publish_site.sh`, `submit_site_build.sh`, `schedule.sh`,

@@ -1,7 +1,7 @@
 """Delete expired files of a rolling CDS product (ERA5T).
 
 A file is expired when its period is before the rolling window AND the final
-product (ERA5) holds the whole period with final expver (cds.expired). The
+product (ERA5) holds the whole period with final expver (rolling.expired). The
 only deletion on /proj/cmip6 allowed outside a reviewed move manifest
 (CLAUDE.md; docs/runbook-era5t.md, "Expiry"). Dry run unless --execute.
 
@@ -32,7 +32,7 @@ from pathlib import Path
 
 import polars as pl
 
-from whoi_cmip import cds
+from whoi_cmip import rolling
 from whoi_cmip.manifest import ProductManifest, load
 
 # 40 days x 38 hourly variables + 3 months x 47 monthly-means variables
@@ -106,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     today = args.today or date.today()
     root = Path(args.store_root) / m.store_prefix
     try:
-        df = cds.expired(m, mf, args.store_root, today)
+        df = rolling.expired(m, mf, args.store_root, today)
     except (OSError, ValueError) as exc:  # e.g. the mount is gone: delete nothing
         print(f"expiry check failed, nothing deleted: {exc}", file=sys.stderr)
         return 1
@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         with open(args.log, "a") as log:
             for r in due.iter_rows(named=True):
                 p = Path(r["path"])
-                held, fp, why = cds.final_holds(
+                held, fp, why = rolling.final_holds(
                     mf, args.store_root, r["group"], r["variable_id"], r["period"]
                 )
                 safe = p.is_file() and not p.is_symlink() and _inside(p, root)

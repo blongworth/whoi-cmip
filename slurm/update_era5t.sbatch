@@ -175,17 +175,7 @@ if ((installed || deleted)); then
 fi
 
 # 7. freshness: the newest hourly day on the store
-newest=$(py python - "$SPEC" "$STORE" <<'EOF'
-import sys
-from datetime import date
-from whoi_cmip import cds
-from whoi_cmip.manifest import ProductManifest, load
-m = load(sys.argv[1], ProductManifest)
-days = [f["period"] for f in cds.rolling_files(m, sys.argv[2])
-        if f["known"] and f["period"] and len(f["period"]) == 10]
-print(max(days) if days else "none")
-EOF
-)
+newest=$(py scripts/rolling_newest.py --product "$SPEC" --store-root "$STORE")
 stale=0
 limit=$(date -u -d "-${STALE_DAYS} days" +%F)
 if [[ $newest == none || $newest < $limit ]]; then stale=1; rc=1; fi

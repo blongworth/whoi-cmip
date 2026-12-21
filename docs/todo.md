@@ -189,7 +189,8 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
 - [ ] **ERA5T after the variable change** (2026-12-21, `docs/runbook-era5t.md`,
   "Changing variables"): quarantine the four ERA5T files of the dropped variables
   (`single-levels/monthly-means/{instantaneous_surface_sensible_heat_flux,land_sea_mask}/2026-1{0,1}_*.nc`);
-  check the first weekly run fetched the new variables.
+  expiry never lists them, so no report will remind you. Check the first
+  weekly run fetched the new variables.
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr
   if updated daily. Keep it in the updated group, or drop it from updates.
 - [ ] **ERA5 variable changes** (decided 2026-12-11; `docs/era5-plan.md`,

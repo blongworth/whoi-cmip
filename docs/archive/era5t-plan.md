@@ -93,11 +93,12 @@ The ERA5 groups that are updated (the ones with a `cds` block in
 Decision (2026-12-21): ERA5T follows the ERA5 variable changes
 (`docs/era5-plan.md`, "Variable changes"): added surface and TOA net
 radiation, turbulent surface stress, and hourly `sshf`; monthly `ishf` and
-`land_sea_mask` dropped. Their four stored ERA5T files (2026-10, 2026-11) no
-longer match a group: expiry lists them as `unknown_file` and never deletes
-them; quarantine them by hand. New-variable files leave the window as
-`keep_no_final` until the ERA5 backfill has them. The size and request
-figures below are from the 32-variable set.
+`land_sea_mask` dropped. Their four stored ERA5T files (2026-10, 2026-11)
+belong to no group: expiry lists only the folders of manifest variables, so
+it never sees (or deletes) them, and no report mentions them; quarantine
+them by hand. New-variable files leave the window as `keep_no_final` until
+the ERA5 backfill has them. The size and request figures below are from
+the 32-variable set.
 
 Monthly means are one file per month, not ERA5's year files: files don't
 grow, nothing needs replacing, and expiry works a month at a time.
@@ -183,16 +184,19 @@ merge `merra2` first). Offline only, no store access. ERA5 is unchanged:
 | Piece | What it does |
 |---|---|
 | `manifest.py` `Source` | `window: final \| rolling`, `latency_days` (6), `edge_days` (3), `accept_expver`; `ProductGroup` allows cds month files (`{date:%Y-%m}`); `FetchItem.accept_expver`, `FetchItem.edge` |
-| `cds.py` | `rolling_window`, `window_for`, `edge_from`; month files in `expected()`; `expver_ok` (one accepted expver per file) in `status()` and `check_fetched()`; `rolling_files`, `final_holds`, `expired`; `refresh_rows`, `same_data` |
+| `cds.py` | `rolling_window`, `window_for`, `edge_from`; month files in `expected()`; `expver_ok` (one accepted expver per file) in `status()` and `check_fetched()` |
+| `rolling.py` | `rolling_files`, `final_holds`, `expired`; `refresh_rows`, `same_data`; `newest_day` (freshness) |
 | `plan_product.py` | rolling default window, no final-month refusal for rolling; `--refresh`; edge items in the fetch manifest |
 | `download.py`, `moves.py` | a failed edge item is `not_yet_available` (its `.bad` dropped); install marks it `deferred`, which does not block auto-approval |
 | `scripts/expire_rolling.py` | expiry with the safeguards above; dry run unless `--execute` (needs `--log`); `--max-files` cap |
 | `scripts/compare_refresh.py` | compares re-fetched files with the store; `--differs-out` fetch manifest for `plan_moves.py replace` |
+| `scripts/rolling_newest.py` | newest daily file on the store, for the job's stale check |
 | `manifests/products/era5t.yaml` | the groups in "What is kept" (variable lists copied from `era5.yaml`; a test keeps them equal); citation wording CONFIRM (maintainer) |
 | `manifests/catalogs.yaml` | `era5t` entry, `enabled: false` until T3 |
 | `slurm/update_era5t.sbatch` | plan, download, install additions, replace plan (refresh: only differing files), expire, catalog, freshness check, `report.md`. `MODE=refresh\|update` (default refresh; `daily` = update), `EXPIRE=dry\|execute` (default dry), `--month-requests` by default, `STAMP` = ISO week (a resubmit that week resumes), stale after `STALE_DAYS` (16) |
 | `slurm/schedule.cron`, `scripts/schedule.sh` | the cron lines; the script checks the node and checkout, dry run by default, `--install`, `--remove` (its own marked block only) |
-| `tests/test_era5t.py` | window dates, month files, expver, edge, expiry (CLI dry/execute/re-check/cap/refusals), refresh, plan CLI, the weekly cron line |
+| `tests/test_era5t.py` | window dates, month files, expver, edge, expiry (CLI dry/execute/re-check/cap/refusals), refresh, newest day, plan CLI, the weekly cron line |
+| `tests/test_update_jobs.py` | the job itself, every Python step stubbed: steps, flags, exit codes, `report.md` |
 
 The job promotes `whoi_era5t` with `--allow-drop` (the window moves) and only
 once a live copy exists: the first promotion is by hand (T3). A run fails

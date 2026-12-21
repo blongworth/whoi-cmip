@@ -21,7 +21,7 @@ from pathlib import Path
 
 import polars as pl
 
-from whoi_cmip import cds
+from whoi_cmip import rolling
 from whoi_cmip.manifest import FetchManifest, dump, load
 
 SCHEMA = {"rel_path": pl.String, "status": pl.String, "detail": pl.String}
@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
             rows.append({"rel_path": it.rel_path, "status": "live_missing"})
             continue
         try:
-            why = cds.same_data(staged, live)
+            why = rolling.same_data(staged, live)
         except (OSError, RuntimeError, ValueError, KeyError) as exc:
             rows.append(
                 {"rel_path": it.rel_path, "status": "unreadable", "detail": str(exc)}

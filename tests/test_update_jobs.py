@@ -113,7 +113,7 @@ def test_era5t_weekly_run(tmp_path):
         "build_catalog.py",
         "check_catalog.py",
         "promote_catalog.py",
-        "python",
+        "rolling_newest.py",
     ]
     assert "--refresh" in r.args("plan_product.py")
     assert "--month-requests" in r.args("download_product.py")
@@ -154,7 +154,7 @@ def test_era5t_update_mode_skips_refresh(tmp_path):
 def test_era5t_nothing_planned(tmp_path):
     r = run_job(tmp_path, ERA5T, STUB_ITEMS="0")
     assert r.rc == 0, r.out
-    assert r.steps == ["plan_product.py", "expire_rolling.py", "python"]
+    assert r.steps == ["plan_product.py", "expire_rolling.py", "rolling_newest.py"]
     assert "- catalog promoted: 0" in r.report
 
 

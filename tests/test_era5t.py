@@ -13,6 +13,7 @@ import expire_rolling
 import plan_product
 import polars as pl
 import pytest
+import rolling_newest
 import yaml
 from pydantic import ValidationError
 from test_cds import (
@@ -25,7 +26,7 @@ from test_cds import (
     write_cds_nc,
 )
 
-from whoi_cmip import cds
+from whoi_cmip import cds, rolling
 from whoi_cmip.download import run
 from whoi_cmip.manifest import (
     FetchItem,
@@ -430,7 +431,7 @@ def estore(tmp_path) -> Path:
 
 
 def test_expired(mt, mf, estore):
-    df = cds.expired(mt, mf, estore, TODAY)
+    df = rolling.expired(mt, mf, estore, TODAY)
     by = dict(zip(df["rel_path"], df["status"]))
     assert by == {
         TDAY.format("2026-09-28"): "keep_no_final",
@@ -446,14 +447,32 @@ def test_expired(mt, mf, estore):
     assert "missing" in detail[TDAY.format("2026-09-28")]
     assert "expver" in detail[TDAY.format("2026-09-30")]
     with pytest.raises(ValueError, match="not a rolling"):
-        cds.expired(mf, mf, estore, TODAY)
+        rolling.expired(mf, mf, estore, TODAY)
 
 
 def test_final_holds_month_needs_that_month(mf, estore):
-    held, _, why = cds.final_holds(
+    held, _, why = rolling.final_holds(
         mf, estore, "single-levels/monthly-means", "2m_temperature", "2026-10"
     )
     assert not held and "0 steps" in why
+
+
+def test_newest_day(mt, estore, tmp_path):
+    # daily files only (month files and the symlink are not days)
+    assert rolling.newest_day(mt, estore) == "2026-10-02"
+    assert rolling.newest_day(mt, tmp_path / "empty") is None
+
+
+def test_rolling_newest_cli(tspec, fspec, estore, tmp_path, capsys):
+    assert (
+        rolling_newest.main(["--product", str(tspec), "--store-root", str(estore)]) == 0
+    )
+    assert capsys.readouterr().out.strip() == "2026-10-02"
+    empty = ["--product", str(tspec), "--store-root", str(tmp_path / "empty")]
+    assert rolling_newest.main(empty) == 0
+    assert capsys.readouterr().out.strip() == "none"
+    with pytest.raises(SystemExit):
+        rolling_newest.main(["--product", str(fspec), "--store-root", str(estore)])
 
 
 def _expire(tspec, fspec, estore, tmp_path, *extra):
@@ -499,10 +518,10 @@ def test_expire_cli_rechecks_before_deleting(
     tspec, fspec, estore, tmp_path, monkeypatch
 ):
     monkeypatch.setattr(
-        cds, "final_holds", lambda *a: (False, None, "final file missing")
+        rolling, "final_holds", lambda *a: (False, None, "final file missing")
     )
     monkeypatch.setattr(
-        cds,
+        rolling,
         "expired",
         lambda m, mf, s, t: pl.DataFrame(
             [
@@ -518,7 +537,7 @@ def test_expire_cli_rechecks_before_deleting(
                     "detail": None,
                 }
             ],
-            schema=cds.EXPIRY_SCHEMA,
+            schema=rolling.EXPIRY_SCHEMA,
         ),
     )
     assert _expire(tspec, fspec, estore, tmp_path, "--execute") == 1
@@ -552,7 +571,7 @@ def test_refresh_rows_rotate(mt, tmp_path):
     st = cds.status(exp, mt, s)
     picks = set()
     for k in range(3):
-        r = cds.refresh_rows(st, date(2026, 12, 11 + 7 * k))
+        r = rolling.refresh_rows(st, date(2026, 12, 11 + 7 * k))
         ref = r.filter(status="refresh")["rel_path"].to_list()
         assert TMON.format("2026-10") in ref and len(ref) == 2
         picks |= set(ref)
@@ -566,8 +585,10 @@ def test_compare_refresh(tmp_path, mt):
         write_cds_nc(root / TDAY.format(a), day_times(a), "0005")
     write_cds_nc(s / TDAY.format(b), day_times(b), "0005")
     write_cds_nc(stage / TDAY.format(b), day_times(b), "0005", value=281.0)
-    assert cds.same_data(stage / TDAY.format(a), s / TDAY.format(a)) is None
-    assert "values differ" in cds.same_data(stage / TDAY.format(b), s / TDAY.format(b))
+    assert rolling.same_data(stage / TDAY.format(a), s / TDAY.format(a)) is None
+    assert "values differ" in rolling.same_data(
+        stage / TDAY.format(b), s / TDAY.format(b)
+    )
     items = [
         _titem(TDAY.format(d), d).model_copy(
             update={"replaces": True, "reason": "refresh"}

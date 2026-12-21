@@ -82,7 +82,7 @@ import polars as pl
 # HDF5 loads (netCDF4 is imported lazily).
 os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")
 
-from whoi_cmip import cds, opendap, products
+from whoi_cmip import cds, opendap, products, rolling
 from whoi_cmip.manifest import (
     FetchManifest,
     GlobusConfig,
@@ -178,11 +178,11 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
     if args.offline or args.scan or args.years:
         ap.error("cds products take --window, not --offline/--scan/--years")
     today = args.today or date.today()
-    rolling = m.source.window == "rolling"
-    if args.refresh and not rolling:
+    is_rolling = m.source.window == "rolling"
+    if args.refresh and not is_rolling:
         ap.error("--refresh is for rolling products (ERA5T)")
     start, end = args.window or cds.window_for(m, today)
-    if not rolling:
+    if not is_rolling:
         final = cds.final_through(today, m.source.final_lag_months)
         if end > final:
             ap.error(f"window ends {end}, after the newest final month ({final})")
@@ -199,7 +199,7 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
         ref = load(args.reference_product, ProductManifest)
         status = cds.fill_references(status, ref, args.store_root)
     if args.refresh:
-        status = cds.refresh_rows(status, today)
+        status = rolling.refresh_rows(status, today)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -6,7 +6,8 @@ Code for reorganizing and cataloguing the WHOI CMIP6 holdings on VAST
 - Start with `README.md`: what runs where, schedule, setup, credentials,
   failure handling, docs index.
 - Library: `src/whoi_cmip/` (`drs.py` is the DRS/facet source of
-  truth; `catalog_schema.py` defines catalog and site-summary columns).
+  truth; `catalog_schema.py` defines catalog and site-summary columns;
+  `paths.py` holds the store locations, which sbatch defaults must match).
 - Scripts: `scripts/` (pipeline and audit tools; `README.md` lists which is
   which). Slurm jobs: `slurm/`, each with usage in its header.
 - Site: `site/` is its own Quarto project (`site/README.md`). Hosting design

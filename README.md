@@ -76,6 +76,10 @@ ERA5 backfills share the CDS queue with ERA5T: keep them off Sunday nights
 /proj/cmip6/tmp/          staging (downloads) and quarantine (files set aside, never deleted by scripts)
 ```
 
+These locations are defined once in `src/whoi_cmip/paths.py`. The sbatch
+and shell defaults repeat them, and `tests/test_paths.py` fails if the two
+disagree, so a move of the store means editing both.
+
 Never move, rename or delete on `/proj/cmip6` by hand: changes go through a
 move manifest (`plan_moves.py` → review → `apply_moves.py --execute`,
 undo with `rollback_moves.py`). The one automated deletion is ERA5T expiry

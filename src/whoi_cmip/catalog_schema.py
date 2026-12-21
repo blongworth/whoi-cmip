@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import polars as pl
 
-from whoi_cmip import drs
+from whoi_cmip import drs, paths
 
 COLLECTIONS = ("cmip6", "reanalysis", "ocean_reanalysis", "observations")
 
@@ -138,7 +138,7 @@ SUMMARY_SCHEMA = {
 
 # Default data root; the catalog's ``path`` column starts with this. Notebooks
 # and the site swap it for another prefix (HTTPS, a local copy).
-DEFAULT_DATA_ROOT = "/proj/cmip6/data"
+DEFAULT_DATA_ROOT = str(paths.DATA)
 
 # Store vocabulary, one row per catalogued variable: whoi_cmip_vocabulary.csv,
 # shipped next to the catalogs (``vocab.py``). Keys match catalog rows:

@@ -33,7 +33,8 @@ from pathlib import Path
 
 import polars as pl
 
-CATALOG_ROOT = Path("/proj/cmip6/catalog")
+from whoi_cmip import paths
+
 # Copy order: the JSON points at the CSV, so it goes last.
 SUFFIXES = (".csv", "_invalid.parquet", ".json")
 # A report must include these checks (check_catalog.py run_checks).
@@ -155,8 +156,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--report", required=True, type=Path, help="check_catalog.py --report JSON"
     )
-    ap.add_argument("--next", type=Path, default=CATALOG_ROOT / "next", dest="next_dir")
-    ap.add_argument("--live", type=Path, default=CATALOG_ROOT / "live", dest="live_dir")
+    ap.add_argument("--next", type=Path, default=Path(paths.NEXT), dest="next_dir")
+    ap.add_argument("--live", type=Path, default=Path(paths.LIVE), dest="live_dir")
     ap.add_argument("--max-drop", type=float, default=0.05)
     ap.add_argument(
         "--allow-drop", action="store_true", help="skip the dataset-count gate"

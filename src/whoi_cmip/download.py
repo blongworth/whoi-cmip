@@ -46,6 +46,7 @@ from pathlib import Path, PurePosixPath
 from typing import Protocol
 from urllib.parse import urlsplit
 
+from whoi_cmip import paths
 from whoi_cmip.checksums import sha256_file
 from whoi_cmip.manifest import FetchManifest, RepairManifest
 
@@ -54,7 +55,7 @@ CHUNK = 8 * 1024 * 1024
 # The live data tree. Staging may sit elsewhere under /proj/cmip6 (e.g.
 # /proj/cmip6/tmp/staging, same filesystem so installs can hard-link), but
 # never inside this, nor above it.
-DEFAULT_PROTECTED = "/proj/cmip6/data"
+DEFAULT_PROTECTED = str(paths.DATA)
 
 # opener(url, start) -> (chunks, resumed). ``resumed`` False means the server
 # ignored the Range request and is sending the whole file from byte 0.

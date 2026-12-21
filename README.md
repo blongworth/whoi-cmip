@@ -248,5 +248,9 @@ uv run quarto preview site        # local site preview (site/README.md)
 ```
 
 CI runs the same checks plus shellcheck, a site render from test fixtures,
-browser tests, a link check and an Apache config test. HPC jobs run
-committed code from `main`: merge, then `git pull` in the HPC checkout.
+browser tests, a link check and an Apache config test.
+`tests/test_update_jobs.py` runs both update jobs with every Python step
+stubbed (`tests/update_job_stub.py`): change a job and its test together. It
+needs bash >= 4.4, so it is skipped with macOS's `/bin/bash` and runs in CI.
+HPC jobs run committed code from `main`: merge, then `git pull` in the HPC
+checkout.

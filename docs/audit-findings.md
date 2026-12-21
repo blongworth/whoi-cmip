@@ -723,7 +723,9 @@ the incomplete files were re-fetched and the old ones set aside; nothing in the
 quarantine is needed. Proposal: delete after the owner confirms. Outside the
 catalog root.
 
-**Proposed deletions** (decided 2026-12-04; open: approval). Stop updating
+**Proposed deletions** (decided 2026-12-04; **dropped 2026-12-11** after a
+PI review: the 1 deg and 6hr data are kept, except 6hr soil water and the
+1 deg `Z` on 3 levels; see `docs/era5-plan.md`, "Variable changes"). Stop updating
 the 1 deg and 6-hourly data and delete it from the store. Updates to
 `pressure-levels/6hr` were dropped from `products/era5.yaml` (no `cds` block);
 the other sets were already frozen. Sizes from the X4 scan:

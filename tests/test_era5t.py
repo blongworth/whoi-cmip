@@ -128,7 +128,7 @@ def test_repo_era5t_manifest_matches_era5():
     upd = {g.remote_dir: g.cds_variables for g in f.groups if g.cds is not None}
     got = {g.remote_dir: g.cds_variables for g in t.groups}
     assert got == upd  # the updated ERA5 groups, same variables
-    assert len(got["single-levels/1hr"]) == 32
+    assert len(got["single-levels/1hr"]) == 38
     for g in t.groups:
         fg = next(x for x in f.groups if x.remote_dir == g.remote_dir)
         assert g.cds.dataset == fg.cds.dataset

@@ -179,12 +179,19 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
   are `blongworth:domain_users` 755 (ERA5's are `sg-cmip6-mgr`, `rwxrwsr-x`).
   maintainer: `chgrp -R sg-cmip6-mgr` and `chmod g+ws` on the directories before
   the service account takes over.
-- [ ] **ERA5 worktree (`era5-updates`)**: `git merge main` before the next
-  ERA5 monthly plan, for the `total_evaporation` request-name fix.
 - [ ] **Service account** for the ERA5 and ERA5T jobs (the maintainer's account for
   now; move with `scripts/schedule.sh --install` / `--remove`).
+- [ ] **ERA5T after the variable change** (2026-12-21, `docs/era5t-plan.md`,
+  "What is kept"): quarantine the four ERA5T files of the dropped variables
+  (`single-levels/monthly-means/{instantaneous_surface_sensible_heat_flux,land_sea_mask}/2026-1{0,1}_*.nc`);
+  check the first weekly run fetched the new variables.
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr
   if updated daily. Keep it in the updated group, or drop it from updates.
+- [ ] **ERA5 variable changes** (decided 2026-12-11; `docs/era5-plan.md`,
+  "Variable changes"): manifest updated and `plan_moves.py quarantine`
+  added. To do: pilot the new variables, backfill (1hr ~3.5 TB, monthly
+  small), quarantine the dropped files (6hr soil water, 1 deg `Z`, monthly
+  `ishf`, 47 land-sea masks), rebuild and promote the catalog.
 - [ ] **ERA5 caveats on the site**: after the backfill, update `years` and
   `caveats` for `era5` in `manifests/catalogs.yaml` ("final ERA5 through
   <date>, updated monthly").
@@ -308,7 +315,7 @@ Re-fetch from the source (repair plan):
   `north_temp_2000_085`, `north_temp_2003_229`).
 - [ ] ERA5: pressure-level monthly means 2022 stop in September
   (`geopotential`, `specific_humidity`, `temperature`). (6hr
-  `volumetric_soil_water_layer_4` `1998-11`: moot if the 6hr data is deleted.)
+  `volumetric_soil_water_layer_4` `1998-11`: moot, 6hr soil water is dropped.)
 - [ ] GREP daily gaps (longest 1999-06-26 to 2001-06-30), or list as incomplete.
   2026-12-07: CMEMS no longer serves GREP v2 (only `202311`: 3 members, FOAM
   dropped), so the 12 truncated files and the gaps have no like-for-like
@@ -325,12 +332,6 @@ Set aside after a checksum pass (quarantine, never delete):
   HYCOM part (12 `wget-log*`, `GOFS30/1995/index.html`, and a saved FTP
   listing named U+F021 in `HYCOMvGOFS30/`) quarantined 2026-12-07 (cleanup
   moves); `HYCOMvGOFS30/1999/1992/` removed. The rest of the store is left.
-
-Delete (need approval):
-- [ ] ERA5 1 deg and 6-hourly sets: `single-levels/3hr`, `single-levels/6hr`,
-  `pressure-levels/3hr`, `pressure-levels/6hr` (incl. `Z`); 97,834 files,
-  ~15.1 TB. Decided 2026-12-04; `docs/audit-findings.md`, ERA5, "Proposed
-  deletions".
 
 Decide what to do with:
 - [ ] `cfsr932` (which files are the product; `.gz` and wget scripts).

@@ -86,9 +86,18 @@ The ERA5 groups that are updated (the ones with a `cds` block in
 
 | Group | Variables | File | Per |
 |---|---|---|---|
-| `single-levels/1hr` | 32 (the 33 in `era5.yaml` minus frozen `geopotential`) | `{date:%Y-%m-%d}_{variable}.nc`, 24 hours | variable, day |
-| `single-levels/monthly-means` | 39 | `{date:%Y-%m}_{variable}.nc` | variable, month |
+| `single-levels/1hr` | 38 (the 39 in `era5.yaml` minus frozen `geopotential`) | `{date:%Y-%m-%d}_{variable}.nc`, 24 hours | variable, day |
+| `single-levels/monthly-means` | 42 | `{date:%Y-%m}_{variable}.nc` | variable, month |
 | `pressure-levels/monthly-means` | 5, 37 levels | `{date:%Y-%m}_{variable}.nc` | variable, month |
+
+Decision (2026-12-21): ERA5T follows the ERA5 variable changes
+(`docs/era5-plan.md`, "Variable changes"): added surface and TOA net
+radiation, turbulent surface stress, and hourly `sshf`; monthly `ishf` and
+`land_sea_mask` dropped. Their four stored ERA5T files (2026-10, 2026-11) no
+longer match a group: expiry lists them as `unknown_file` and never deletes
+them; quarantine them by hand. New-variable files leave the window as
+`keep_no_final` until the ERA5 backfill has them. The size and request
+figures below are from the 32-variable set.
 
 Monthly means are one file per month, not ERA5's year files: files don't
 grow, nothing needs replacing, and expiry works a month at a time.
@@ -149,7 +158,7 @@ Safeguards in `expire_rolling.py`:
 - Dry run by default; `--execute` deletes.
 - Each deletion is logged to `expire.jsonl` (path, size, period, and the ERA5
   file that justified it) and summarised in `report.md`.
-- Per-run cap (40 days × 32 variables plus the monthly means). Above it, the
+- Per-run cap (40 days × 38 variables plus the monthly means). Above it, the
   script stops and reports instead of deleting.
 
 ## Republication

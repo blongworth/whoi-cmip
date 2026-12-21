@@ -72,10 +72,18 @@ python -c "import polars as pl; print(pl.read_csv('/proj/cmip6/catalog/live/whoi
   monthly means (single and pressure levels) are extended monthly, about
   three months behind real time. Downloads with any ERA5T time steps are
   rejected.
-- **Delete the 1° and 6-hourly data** (~15.1 TB, 97,834 files): all 1° sets
-  and the 0.25° 6-hourly single and pressure levels. They are no longer
-  updated and stay in the catalog until removed. Afterwards the only
-  pressure-level ERA5 is the monthly means.
+- **Variable changes** (decided 2026-12-11, after a PI review):
+  - Remove 6-hourly volumetric soil water (layers 1–4); 1° 6-hourly
+    geopotential on 200/500/850 hPa; instantaneous surface sensible heat flux
+    from the monthly means (they keep the accumulated surface sensible heat
+    flux); 47 of the 48 identical yearly land-sea masks (one kept as a static
+    field).
+  - Add at hourly and monthly, 1979 on: surface sensible heat flux (hourly;
+    monthly has it), surface net solar and net thermal radiation, TOA net
+    solar radiation (TOA net = TOA net solar + TOA net thermal), eastward and
+    northward turbulent surface stress.
+  - The other 1° and 6-hourly data are kept (frozen); the earlier proposal to
+    delete them is dropped.
 - **Daily surface latent heat flux** (2022–2023) stays as it is.
 - **Replace the ERA5T files** listed above with final ERA5.
 - **Optional `era5t` collection** (undecided): recent months only, kept

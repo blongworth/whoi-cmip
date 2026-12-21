@@ -33,6 +33,12 @@ Examples:
         --staging-root $STAGING --store-root /proj/cmip6/data \
         --quarantine-root /proj/cmip6/tmp/quarantine --out $R/moves-replace.yaml
 
+    # drop data from the store: listed files, or all files under a listed dir
+    # (one absolute path per line; # comments), into <quarantine-root>/<stamp>/
+    uv run scripts/plan_moves.py quarantine --paths $R/drop.txt \
+        --store-root /proj/cmip6/data --quarantine-root /proj/cmip6/tmp/quarantine \
+        --note "era5: variables no longer held" --out $R/moves-drop.yaml
+
     # reorganization: non-DRS files into the DRS layout
     uv run scripts/plan_moves.py reorg --scan scan/ --ncinfo ncinfo/ \
         --drs-root /proj/cmip6/data/cmip6 --out manifests/moves/2026-12-01-reorg.yaml
@@ -59,6 +65,7 @@ from whoi_cmip.manifest import (
 from whoi_cmip.moves import (
     auto_approvable,
     plan_install_moves,
+    plan_quarantine,
     plan_relocate,
     plan_reorg,
     plan_repair_moves,
@@ -108,7 +115,17 @@ def main(argv: list[str] | None = None) -> int:
         help="subtree, relative to the scan root (repeatable)",
     )
     x.add_argument("--dst-root", required=True, help="new parent dir")
-    for p in (r, g, i, x, q):
+    d = sub.add_parser("quarantine")
+    d.add_argument(
+        "--paths",
+        required=True,
+        help="file of absolute paths, one per line (# comments); a dir means "
+        "every file under it",
+    )
+    d.add_argument("--store-root", required=True)
+    d.add_argument("--quarantine-root", required=True)
+    d.add_argument("--note", help="why (kept on each move)")
+    for p in (r, g, i, x, q, d):
         p.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     approved_by = approved_on = None
@@ -155,6 +172,19 @@ def main(argv: list[str] | None = None) -> int:
         holdings = pl.read_parquet(sorted(Path(args.scan).glob("holdings_*.parquet")))
         moves, report = plan_relocate(holdings, args.prefix, args.dst_root)
         desc = f"Relocate {', '.join(args.prefix)} to {args.dst_root}"
+    elif args.cmd == "quarantine":
+        lines = Path(args.paths).read_text().splitlines()
+        paths = [
+            ln.strip() for ln in lines if ln.strip() and not ln.lstrip().startswith("#")
+        ]
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        moves, report = plan_quarantine(
+            paths, args.store_root, args.quarantine_root, stamp, args.note
+        )
+        desc = (
+            f"Quarantine {len(moves)} files from {args.paths} into "
+            f"{args.quarantine_root}/{stamp}" + (f": {args.note}" if args.note else "")
+        )
     else:
         holdings = pl.read_parquet(sorted(Path(args.scan).glob("holdings_*.parquet")))
         nci = None

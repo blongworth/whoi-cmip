@@ -56,10 +56,10 @@ nc_names:
   10m_v_component_of_wind: v10
   2m_dewpoint_temperature: d2m
   2m_temperature: t2m
+  eastward_turbulent_surface_stress: ewss
   evaporation: e
   geopotential: z
   instantaneous_surface_sensible_heat_flux: ishf
-  land_sea_mask: lsm
   mean_direction_of_total_swell: mdts
   mean_direction_of_wind_waves: mdww
   mean_period_of_total_swell: mpts
@@ -68,6 +68,7 @@ nc_names:
   mean_wave_direction: mwd
   mean_wave_period: mwp
   mean_zero_crossing_wave_period: mp2
+  northward_turbulent_surface_stress: nsss
   peak_wave_period: pp1d
   sea_surface_temperature: sst
   significant_height_of_combined_wind_waves_and_swell: swh
@@ -75,9 +76,12 @@ nc_names:
   significant_height_of_wind_waves: shww
   specific_humidity: q
   surface_latent_heat_flux: slhf
+  surface_net_solar_radiation: ssr
+  surface_net_thermal_radiation: str
   surface_pressure: sp
   surface_sensible_heat_flux: sshf
   temperature: t
+  top_net_solar_radiation: tsr
   top_net_thermal_radiation: ttr
   total_column_rain_water: tcrw
   total_column_water_vapour: tcwv
@@ -113,6 +117,7 @@ groups:
     - 10m_v_component_of_wind
     - 2m_dewpoint_temperature
     - 2m_temperature
+    - eastward_turbulent_surface_stress
     - evaporation
     - instantaneous_surface_sensible_heat_flux
     - mean_direction_of_total_swell
@@ -123,13 +128,18 @@ groups:
     - mean_wave_direction
     - mean_wave_period
     - mean_zero_crossing_wave_period
+    - northward_turbulent_surface_stress
     - peak_wave_period
     - sea_surface_temperature
     - significant_height_of_combined_wind_waves_and_swell
     - significant_height_of_total_swell
     - significant_height_of_wind_waves
     - surface_latent_heat_flux
+    - surface_net_solar_radiation
+    - surface_net_thermal_radiation
     - surface_pressure
+    - surface_sensible_heat_flux
+    - top_net_solar_radiation
     - top_net_thermal_radiation
     - total_column_rain_water
     - total_column_water_vapour
@@ -158,10 +168,9 @@ groups:
     - 10m_v_component_of_wind
     - 2m_dewpoint_temperature
     - 2m_temperature
+    - eastward_turbulent_surface_stress
     - evaporation
     - geopotential
-    - instantaneous_surface_sensible_heat_flux
-    - land_sea_mask
     - mean_direction_of_total_swell
     - mean_direction_of_wind_waves
     - mean_period_of_total_swell
@@ -170,14 +179,18 @@ groups:
     - mean_wave_direction
     - mean_wave_period
     - mean_zero_crossing_wave_period
+    - northward_turbulent_surface_stress
     - peak_wave_period
     - sea_surface_temperature
     - significant_height_of_combined_wind_waves_and_swell
     - significant_height_of_total_swell
     - significant_height_of_wind_waves
     - surface_latent_heat_flux
+    - surface_net_solar_radiation
+    - surface_net_thermal_radiation
     - surface_pressure
     - surface_sensible_heat_flux
+    - top_net_solar_radiation
     - top_net_thermal_radiation
     - total_column_rain_water
     - total_column_water_vapour

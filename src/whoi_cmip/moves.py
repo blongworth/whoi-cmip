@@ -26,6 +26,11 @@ deleted), then the staged file -> the live path. ``stamp`` is the fetch
 manifest's creation time, so a year file replaced every month gets a new
 quarantine path each time.
 
+``plan_quarantine``: listed files, or every file under a listed directory,
+-> ``<quarantine_root>/<stamp>/<path relative to store_root>`` (kept, never
+deleted; deleting quarantine is a separate decision). Used to drop data from
+the store (e.g. ERA5 variables no longer held).
+
 ``auto_approvable``: whether an install manifest may be approved without a
 person (a product's ``auto_install: additions``): additions only, every
 candidate planned, and a clean download log.
@@ -342,6 +347,59 @@ def plan_replace_moves(
                 Move(src=str(staged), dst=str(live), kind="install", note=note)
             )
             report("planned")
+    return moves, pl.DataFrame(rows, schema=REPORT_SCHEMA)
+
+
+def plan_quarantine(
+    paths: list[str],
+    store_root: str,
+    quarantine_root: str,
+    stamp: str,
+    note: str | None = None,
+) -> tuple[list[Move], pl.DataFrame]:
+    """Quarantine moves for ``paths`` (absolute; a directory stands for every
+    file and symlink under it, sorted).
+
+    Report statuses: planned / missing / outside_store /
+    quarantine_occupied / duplicate.
+    """
+    store = Path(store_root.rstrip("/"))
+    qroot = Path(quarantine_root) / stamp
+    rows = []
+    files: list[str] = []
+    for p in paths:
+        p = p.rstrip("/")
+        if os.path.isdir(p) and not os.path.islink(p):
+            for d, dirs, names in os.walk(p):
+                dirs.sort()
+                files += [os.path.join(d, n) for n in sorted(names)]
+                # symlinked dirs are listed by walk as dirs; move them as links
+                files += [
+                    os.path.join(d, n)
+                    for n in dirs
+                    if os.path.islink(os.path.join(d, n))
+                ]
+        else:
+            files.append(p)
+    moves: list[Move] = []
+    seen: set[str] = set()
+    for f in files:
+        src = Path(f)
+        if not src.is_absolute() or not src.is_relative_to(store):
+            rows.append({"src": f, "dst": None, "status": "outside_store"})
+            continue
+        dst = qroot / src.relative_to(store)
+        if f in seen:
+            status = "duplicate"
+        elif not os.path.lexists(src):
+            status = "missing"
+        elif os.path.lexists(dst):
+            status = "quarantine_occupied"
+        else:
+            status = "planned"
+            moves.append(Move(src=f, dst=str(dst), kind="quarantine", note=note))
+        seen.add(f)
+        rows.append({"src": f, "dst": str(dst), "status": status})
     return moves, pl.DataFrame(rows, schema=REPORT_SCHEMA)
 
 

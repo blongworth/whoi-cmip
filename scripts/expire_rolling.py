@@ -35,8 +35,8 @@ import polars as pl
 from whoi_cmip import cds
 from whoi_cmip.manifest import ProductManifest, load
 
-# 40 days x 32 hourly variables + 3 months x 44 monthly-means variables
-MAX_FILES = 40 * 32 + 3 * 44
+# 40 days x 38 hourly variables + 3 months x 47 monthly-means variables
+MAX_FILES = 40 * 38 + 3 * 47
 
 
 def _inside(path: Path, root: Path) -> bool:

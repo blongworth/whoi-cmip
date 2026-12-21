@@ -79,7 +79,7 @@ if (( n_items > 0 )); then
     py scripts/plan_moves.py install --fetch "$F" --staging-root "$S" \
         --store-root "$STORE" --download-log "$R/download.parquet" \
         --auto-approve --out "$R/moves-add.yaml"
-    if grep -q '^approved_by: auto' "$R/moves-add.yaml"; then
+    if grep -Eq "^approved_by: [\"']?auto" "$R/moves-add.yaml"; then
         py scripts/apply_moves.py --manifest "$R/moves-add.yaml" \
             --log "$R/moves-add.jsonl" --execute
         installed=1

@@ -30,7 +30,10 @@ from whoi_cmip.download import run
 from whoi_cmip.manifest import (
     FetchItem,
     FetchManifest,
+    Move,
+    MoveManifest,
     ProductManifest,
+    dump,
     load,
 )
 from whoi_cmip.moves import auto_approvable, plan_install_moves
@@ -680,3 +683,34 @@ def test_setup_error_is_not_relabelled(tmp_path):
     )
     res = run(fm, tmp_path / "s", None, execute=True, check=check_fetched)
     assert [r.status for r in res] == ["error"]
+
+
+@pytest.mark.parametrize(
+    "script", ["slurm/update_era5t.sbatch", "slurm/update_product.sbatch"]
+)
+def test_job_auto_approval_check_matches_dumped_manifest(tmp_path, script):
+    """The job's grep must see an auto-approval as plan_moves.py writes it
+    (yaml quotes the value because it contains ': ')."""
+    import re
+    import subprocess
+
+    text = (REPO / script).read_text()
+    (check,) = re.findall(r"if (grep [^;]*\"\$R/moves-add\.yaml\"); then", text)
+    move = Move(src="/s/a.nc", dst="/d/a.nc", kind="install")
+
+    def approved(approved_by):
+        m = MoveManifest(
+            created=datetime.now(UTC),
+            created_by="test",
+            description="test",
+            approved_by=approved_by,
+            approved_on=date(2026, 12, 20) if approved_by else None,
+            moves=[move],
+        )
+        dump(m, tmp_path / "moves-add.yaml")
+        r = subprocess.run(["bash", "-c", check], env={"R": str(tmp_path)}, check=False)
+        return r.returncode == 0
+
+    assert approved("auto (auto_install: additions; someone)")
+    assert not approved(None)
+    assert not approved("BL")

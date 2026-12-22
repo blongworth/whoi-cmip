@@ -10,7 +10,7 @@ have a ``cds`` block, one variable per request, one request per store file:
   and replaced (``present_incomplete``);
 - month files of monthly means (``{date:%Y-%m}``, ERA5T): one month each.
 
-Rolling products (``source.window: rolling``, ERA5T; docs/era5t-plan.md)
+Rolling products (``source.window: rolling``, ERA5T; docs/runbook-era5t.md)
 plan from the day after the newest final month to ``latency_days`` ago,
 accept the expvers in ``accept_expver``, and are expired (``expired``,
 scripts/expire_rolling.py) once the final product holds the period.

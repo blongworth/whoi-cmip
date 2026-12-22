@@ -4,7 +4,7 @@ Some holdings are stored as archives (ORAS5: one ``.tar.gz`` per variable,
 member and year, 12 monthly NetCDF3 files each). This module unpacks them
 into the staging tree, next to where the files will be installed, and checks
 every file, so the reviewed move tools can install them and quarantine the
-archives (``docs/oras5-plan.md``).
+archives (``docs/archive/oras5-plan.md``).
 
 Per archive (``extract_archive``):
 

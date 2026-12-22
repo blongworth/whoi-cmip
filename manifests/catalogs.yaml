@@ -126,7 +126,7 @@ products:
           Pressure-level monthly means for 2022 stop in September (geopotential,
           specific_humidity, temperature).
 
-    # ERA5T rolling archive (docs/era5t-plan.md): separate tree and catalog,
+    # ERA5T rolling archive (docs/runbook-era5t.md): separate tree and catalog,
     # never mixed into era5. Enable after the T3 build passes check_catalog.py.
     - name: era5t
       root: /proj/cmip6/data/era5t
@@ -526,7 +526,7 @@ products:
       collection: ocean_reanalysis
       output: whoi_oras5
       # Being extracted from the yearly .tar.gz archives into NetCDF4
-      # (docs/oras5-plan.md; pilot r1x1/sosaline/opa0 installed 2026-12-08).
+      # (docs/archive/oras5-plan.md; pilot r1x1/sosaline/opa0 installed 2026-12-08).
       # Enable once every shard is extracted and the build and check pass.
       enabled: true
       version: ORAS5

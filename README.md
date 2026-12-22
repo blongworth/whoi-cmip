@@ -45,7 +45,7 @@ dry run by default.
 
 | Job | Trigger | Entry point | Writes | On failure |
 |---|---|---|---|---|
-| ERA5T rolling archive | cron, Mondays 03:00 UTC, hydra-l1 | `slurm/update_era5t.sbatch` (installed by `scripts/schedule.sh` from `slurm/schedule.cron`) | `/proj/cmip6/updates/era5t/<ISO week>/` (incl. `report.md`), `data/era5t`, `catalog/live/whoi_era5t.*` | Slurm mails `$CMIP_NOTIFY_EMAIL`; see `docs/era5t-plan.md`, T4/T5 |
+| ERA5T rolling archive | cron, Mondays 03:00 UTC, hydra-l1 | `slurm/update_era5t.sbatch` (installed by `scripts/schedule.sh` from `slurm/schedule.cron`) | `/proj/cmip6/updates/era5t/<ISO week>/` (incl. `report.md`), `data/era5t`, `catalog/live/whoi_era5t.*` | Slurm mails `$CMIP_NOTIFY_EMAIL`; see `docs/runbook-era5t.md` |
 | ERA5 monthly update | by hand for now (cron line commented out in `slurm/schedule.cron`) | `sbatch --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,PRODUCT=era5 slurm/update_product.sbatch` | `/proj/cmip6/updates/era5/<date>/`, additions in `data/`, `catalog/live/whoi_era5.*` | `docs/era5-plan.md`, `docs/audit-runbook.md` "Updating ERA5" |
 | Catalog rebuild | by hand | `slurm/build_catalog.sbatch`, then `scripts/promote_catalog.py` | `$OUT` (e.g. `runs/<date>_catalog`, see the job header), then `catalog/live` | `docs/audit-runbook.md` 8 |
 | Site build and publish | by hand | `scripts/submit_site_build.sh` (wraps `slurm/build_site.sbatch`) | `/proj/cmip6/site/releases/<stamp>/`, `LATEST` | `docs/runbook-site.md` |
@@ -83,7 +83,7 @@ disagree, so a move of the store means editing both.
 Never move, rename or delete on `/proj/cmip6` by hand: changes go through a
 move manifest (`plan_moves.py` → review → `apply_moves.py --execute`,
 undo with `rollback_moves.py`). The one automated deletion is ERA5T expiry
-(`docs/era5t-plan.md`, "Expiry").
+(`docs/runbook-era5t.md`, "Expiry").
 
 ## Account setup (once per account)
 
@@ -145,7 +145,7 @@ Credentials, by name only (never in the repo, logs or chat):
   `sbatch --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
   Files that failed a check are not installed (`moves-add.yaml` waits for
   review); a refresh difference writes an unapproved `moves-replace.yaml`.
-  Both are in `docs/era5t-plan.md`, T4.
+  Both are in `docs/runbook-era5t.md`.
 - **Site build:** nothing changes on the site until a complete release is
   published. `docs/runbook-site.md`, "A build failed on HPC".
 - **VM refuses a release:** the site stays on the previous one.
@@ -223,21 +223,33 @@ and `extract_archives` (ORAS5).
 
 ## Docs
 
+Operations (how to run and fix what exists):
+
 | Doc | What it is |
 |---|---|
-| `docs/runbook-site.md` | site operations (live) |
-| `docs/audit-runbook.md` | commands for every HPC step: scan, check, repair, moves, catalogs, vocabulary, adding and updating products |
-| `docs/era5t-plan.md` | ERA5T rolling archive: decisions, phases, operations (scheduled since 2026-12) |
-| `docs/era5-plan.md` | ERA5 repair, backfill and monthly updates (in progress; its phase 4 is superseded by `era5t-plan.md`) |
-| `docs/oras5-plan.md` | ORAS5 archive extraction (in progress) |
-| `docs/js-conversion-plan.md` | moving the OJS pages to plain JavaScript (in progress) |
-| `docs/deploy-plan.md` | hosting design: pull deploy (built), VM, decisions and open items; its nightly job is target design, not built |
-| `docs/vm-spec.md` | the VM as requested from IT (built) |
-| `docs/audit-findings.md` | what the audit found; start with "Summary" for open decisions |
-| `docs/todo.md` | open items |
-| `docs/era5-variables.md` | ERA5 variables on the store (rendered to PDF with Quarto) |
-| `docs/pipeline-flowchart.html` | interactive overview (as of 2026-11-18; predates ERA5T and the schedule) |
-| `docs/archive/` | finished plans and first-session notes, kept for history |
+| [`docs/runbook-era5t.md`](docs/runbook-era5t.md) | the weekly ERA5T job: what it does, failure mail, expiry, schedule |
+| [`docs/runbook-site.md`](docs/runbook-site.md) | the site: build, publish, roll back |
+| [`docs/audit-runbook.md`](docs/audit-runbook.md) | commands for every HPC step: scan, check, repair, moves, catalogs, vocabulary, adding and updating products |
+| [`docs/audit-findings.md`](docs/audit-findings.md) | what the audit found that is still open; start with "Summary" |
+| [`docs/todo.md`](docs/todo.md) | open items |
+
+Plans in progress (step by step, with STOP points):
+
+| Doc | What it is |
+|---|---|
+| [`docs/era5-plan.md`](docs/era5-plan.md) | ERA5 repair, backfill and monthly updates (its phase 4 is superseded by the ERA5T runbook) |
+| [`docs/js-conversion-plan.md`](docs/js-conversion-plan.md) | moving the OJS pages to plain JavaScript |
+| [`docs/deploy-plan.md`](docs/deploy-plan.md) | hosting design: pull deploy (built), VM, decisions and open items; its nightly job is target design, not built |
+
+Reference:
+
+| Doc | What it is |
+|---|---|
+| [`docs/era5-variables.md`](docs/era5-variables.md) | ERA5 variables on the store (rendered to PDF with Quarto) |
+| [`docs/vm-spec.md`](docs/vm-spec.md) | the VM as requested from IT (built) |
+| [`site/README.md`](site/README.md) | the Quarto site project |
+| [`manifests/README.md`](manifests/README.md) | which manifests are inputs and which are per-run records |
+| [`docs/archive/`](docs/archive/README.md) | finished plans, run logs and the audit history, kept for the record |
 
 ## Development
 

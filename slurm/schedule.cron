@@ -13,7 +13,7 @@
 CRON_TZ=UTC
 
 # ERA5T rolling archive, weekly on Mondays 03:00 UTC (Sunday 22:00/23:00 US
-# Eastern): night in Europe, off-peak for the CDS (docs/era5t-plan.md T4)
+# Eastern): night in Europe, off-peak for the CDS (docs/runbook-era5t.md, "Schedule")
 0 3 * * 1 cd @REPO@ && mkdir -p logs && PATH=$HOME/.local/bin:/usr/bin:/bin sbatch --mail-user=@MAIL@ --dependency=singleton --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch >> logs/cron.log 2>&1
 
 # ERA5 final, monthly on the 10th, 00:00 UTC (docs/era5-plan.md phase 3):

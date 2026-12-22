@@ -1,6 +1,6 @@
 #!/bin/bash
 # Extract archives into staging: one array task per shard dir
-# (scripts/audit/extract_archives.py; ORAS5 plan: docs/oras5-plan.md). Reads the
+# (scripts/audit/extract_archives.py; ORAS5 plan: docs/archive/oras5-plan.md). Reads the
 # store, writes only staging and node-local scratch. Resubmit to resume.
 #
 #   mkdir -p logs; D=$(date +%F)

@@ -3,7 +3,7 @@
 Working plan for an agent (or person) on hydra. Status: 2026-12-17, T1-T3 done (window filled, `whoi_era5t` live); weekly and fully automated by decision of 2026-12-17. Read
 `CLAUDE.md` first; its rules win over anything here. Background:
 `docs/era5-plan.md` (ERA5, final data), `docs/audit-runbook.md` "Updating
-ERA5", `docs/audit-findings.md` ERA5 "ERA5T on the store",
+ERA5", `docs/archive/audit-log.md` "ERA5 runs and decisions",
 `docs/era5-variables.md`. Open items: `docs/todo.md`.
 
 ERA5 on the store (`era5/reanalysis`, catalog `whoi_era5`) is final ERA5 only
@@ -257,7 +257,7 @@ the maintainer approves and applies.
 
 Gate: both files installed under `data/era5t`; headers recorded.
 
-## Phase T3: fill the window (done 2026-12-17; `audit-findings.md`)
+## Phase T3: fill the window (done 2026-12-17; `docs/archive/audit-log.md`)
 
 ```bash
 sbatch --export=ALL,STAMP=<stamp> slurm/update_era5t.sbatch

@@ -1,4 +1,4 @@
-"""Rolling products (ERA5T; docs/era5t-plan.md): expiry, refresh, freshness.
+"""Rolling products (ERA5T; docs/runbook-era5t.md): expiry, refresh, freshness.
 
 A rolling product keeps a window of preliminary data (``cds.window_for``).
 Its files are deleted once they are before the window and the final product

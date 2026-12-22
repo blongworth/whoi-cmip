@@ -85,6 +85,37 @@ def test_set_needs_production():
         write_site_config.main(["--set", "catalog_version=x"])
 
 
+def test_main_writes_config_and_production_values(tmp_path, monkeypatch, capsys):
+    site = tmp_path / "site"
+    site.mkdir()
+    shutil.copy(SITE / "_variables.yml", site / "_variables.yml")
+    monkeypatch.setattr(write_site_config, "SITE", site)
+    out = site / "data" / "site_config.json"
+
+    assert write_site_config.main([]) == 0
+    dev = json.loads(out.read_text())
+    assert dev["audience"] in ("internal", "external")
+    mtime = out.stat().st_mtime_ns
+    time.sleep(0.01)
+    assert write_site_config.main([]) == 0
+    assert out.stat().st_mtime_ns == mtime  # unchanged config is not rewritten
+
+    prod = site / "prod.yml"
+    prod.write_text("site_url: https://example.org\n")
+    args = ["--production", str(prod), "--set", "catalog_version=2026-12-22"]
+    assert write_site_config.main(args) == 0
+    cfg = json.loads(out.read_text())
+    assert cfg["site_url"] == "https://example.org"
+    assert cfg["catalog_version"] == "2026-12-22"
+    # _variables.yml was rewritten in place (the build restores it)
+    assert "https://example.org" in (site / "_variables.yml").read_text()
+    tbd = write_site_config.placeholders(
+        yaml.safe_load((site / "_variables.yml").read_text())
+    )
+    err = capsys.readouterr().err
+    assert ("placeholders still set" in err) == bool(tbd)
+
+
 # --- publish / pull --------------------------------------------------------------
 
 

@@ -264,5 +264,29 @@ browser tests, a link check and an Apache config test.
 `tests/test_update_jobs.py` runs both update jobs with every Python step
 stubbed (`tests/update_job_stub.py`): change a job and its test together. It
 needs bash >= 4.4, so it is skipped with macOS's `/bin/bash` and runs in CI.
+
+Conventions (follow them in new code):
+- **Writes are opt-in.** A script that writes to the store, staging or live
+  catalogs is a dry run unless `--execute` (`apply_moves`, `rollback_moves`,
+  `download_product`, `expire_rolling`, `promote_catalog`, and the audit
+  downloaders). Store and staging roots are required arguments with no
+  default, so every run names its target (catalog `--next`/`--live` default
+  to `paths.py`). Store changes go through a reviewed move
+  manifest; nothing deletes except ERA5T expiry.
+- **Inputs are manifests.** YAML in `manifests/`, validated by the pydantic
+  models in `src/whoi_cmip/manifest.py` (`load`/`dump`); no dataset lists in
+  code. Internal records are dataclasses.
+- **Locations** default from `src/whoi_cmip/paths.py`; sbatch defaults must
+  match it (`tests/test_paths.py`).
+- **Output:** results and reports to files (Parquet for tables, Markdown for
+  people), progress and problems to stderr with `print`; no `logging`.
+- **Layout:** library code in flat modules under `src/whoi_cmip/` (split by
+  job, no subpackages); scripts in `scripts/` (recurring) or
+  `scripts/audit/` (one-off audit and repair), each with a docstring that
+  `--help` prints (`tests/test_scripts_help.py`); Slurm jobs in `slurm/`
+  with usage in the header.
+- **NetCDF on VAST:** set `HDF5_USE_FILE_LOCKING=FALSE` before HDF5 loads,
+  and open multi-file datasets with the synchronous dask scheduler
+  (`docs/audit-findings.md`, "Threaded dataset opens").
 HPC jobs run committed code from `main`: merge, then `git pull` in the HPC
 checkout.

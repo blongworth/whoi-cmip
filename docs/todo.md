@@ -22,11 +22,12 @@ approval, apply (`docs/audit-runbook.md`). Remove an item when it is done.
   CONFIRM): licence for `soda3122`, `bran2020`, `hycom_gofs30/31`, `eccov5`,
   `prism`, `oras5`, `cfsr932`; confirm the draft citations and the ERA5 DOIs
   and licence text.
-- [ ] **Quickstart notebook: synchronous Dask scheduler** for multi-file
-  datasets in the setup cell (`docs/audit-findings.md`, "Threaded dataset
-  opens segfault on hydra"). No notebook sets it yet.
-  `HDF5_USE_FILE_LOCKING=FALSE` is already set in quickstart, 20crv3 and
-  era5.
+- [ ] **Confirm the synchronous Dask scheduler in a site build**
+  (`docs/audit-findings.md`, "Threaded dataset opens segfault on hydra").
+  Since 2026-12-22 the notebooks, site snippets and Browse snippet set
+  `scheduler="synchronous"` and `threaded=False`, and
+  `site/reading-netcdf.qmd` explains both. Run `slurm/build_site.sbatch` and
+  check all three notebooks execute.
 - [ ] Optional: `check_nc.py --deep` (reads the last time step of every file)
   on the catalogued products.
 

@@ -124,7 +124,8 @@ product === null || (!product.caveats && !product.open_kwargs)
     ${product.open_kwargs
       ? html`<p>These files open only with these xarray options:</p>
         ${copyBlock(`dsets = cat.search(product="${row.product}").to_dataset_dict(
-    xarray_open_kwargs=${pyKwargs(product.open_kwargs)}
+    xarray_open_kwargs=${pyKwargs(product.open_kwargs)},
+    threaded=False,
 )`, "python")}`
       : ""}`
 ```

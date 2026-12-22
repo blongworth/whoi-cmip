@@ -1,0 +1,72 @@
+---
+title: "Reading NetCDF on hydra"
+---
+
+Two settings prevent most errors and crashes when reading files from the
+store on the HPC cluster. Put them at the top of your script or notebook,
+before xarray or netCDF4 is imported:
+
+```python
+import os
+
+os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")  # before xarray/netCDF4
+
+import dask
+
+dask.config.set(scheduler="synchronous")  # netCDF4/HDF5 is not thread-safe
+```
+
+With the [intake-esm catalog](catalog.qmd), also pass `threaded=False`:
+
+```python
+dsets = cat.search(...).to_dataset_dict(threaded=False)
+```
+
+In a batch job, you can set both in the shell instead:
+
+```bash
+export HDF5_USE_FILE_LOCKING=FALSE
+export ITK_ESM_THREADING=False   # intake-esm's threaded=False
+```
+
+The examples on this site and the [notebooks](notebooks/quickstart.ipynb)
+already do this.
+
+## HDF5 file locking
+
+The store is mounted read-only over the network. By default, HDF5 (the
+library under NetCDF-4) tries to lock each file it opens, and that fails on
+this mount with `NetCDF: HDF error`. `HDF5_USE_FILE_LOCKING=FALSE` turns
+locking off. The store is read-only, so locking is not needed. It must be set before HDF5 is loaded,
+which happens the first time xarray or netCDF4 is imported.
+
+## Dask threads
+
+The `netcdf4` package from PyPI (what `pip` or `uv` installs) is not safe to
+use from several threads at once. By default, dask opens and reads files in
+a pool of threads. On hydra that crashes Python (segmentation fault, bus
+error, or a kernel restart in Jupyter) or raises errors such as
+`NetCDF: Can't open HDF5 attribute`, usually for datasets made of many
+files. It doesn't happen every time, so a script that worked once can fail
+the next time.
+
+The synchronous scheduler reads one file at a time from one thread. In our
+tests on hydra it was also the fastest way to open and read a dataset with
+`netcdf4`.
+
+## Parallel work
+
+For heavy parallel reads, use the `h5netcdf` engine (install `h5py` along
+with it) with dask worker processes, one thread each:
+
+```python
+from dask.distributed import Client
+
+client = Client(n_workers=8, threads_per_worker=1)
+dsets = cat.search(...).to_dataset_dict(
+    xarray_open_kwargs={"engine": "h5netcdf"}, threaded=False
+)
+```
+
+Do not use worker processes with the default `netcdf4` engine: they crash
+too.

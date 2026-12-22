@@ -618,7 +618,7 @@ ${ms.map((d) => `    "${d.dataset_id}": ${JSON.stringify(d.variable_id.split(","
         return `${open}
 sub = ${sub}
 # ${plural(rs.length, "dataset")}${big}
-${one ? "dsets = sub.to_dataset_dict()" : "dsets.update(sub.to_dataset_dict())"}${fixMulti(rs)}`;
+${one ? "dsets = sub.to_dataset_dict(threaded=False)" : "dsets.update(sub.to_dataset_dict(threaded=False))"}${fixMulti(rs)}`;
       }
       const shown = rs.slice(0, MAX_SNIPPET);
       if (shown.length < rs.length) capped = true;
@@ -633,9 +633,19 @@ ${shown.map((d) => `    "${d.dataset_id}",`).join("\n")}
 ${one ? "dsets = {k: cat[k].to_dask() for k in keys}" : "dsets.update({k: cat[k].to_dask() for k in keys})"}${fixMulti(shown)}`;
     });
     if (!gs.length) return {text: "# no datasets match the search and filters", capped};
+    // Safe settings for hydra (site page "Reading NetCDF on hydra").
+    const head = `import os
+
+os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")  # before xarray/netCDF4
+
+import dask
+import intake
+
+dask.config.set(scheduler="synchronous")  # netCDF4/HDF5 is not thread-safe
+`;
     const text = one
-      ? `import intake\n\n${blocks[0]}`
-      : `import intake\n\ndsets = {}\n${blocks.map((b) => `\n${b}`).join("\n")}`;
+      ? `${head}\n${blocks[0]}`
+      : `${head}\ndsets = {}\n${blocks.map((b) => `\n${b}`).join("\n")}`;
     return {text, capped};
   }
 

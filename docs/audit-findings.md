@@ -106,6 +106,11 @@ workaround on the site. Done 2026-12-17: the notebooks (`quickstart`,
 `ITK_ESM_THREADING=False` (intake-esm's switch for the same thing), after
 `era5.ipynb` failed three of four site builds (jobs 463361, 464153, 464167:
 `NetCDF: Can't open HDF5 attribute` in dask's thread pool).
+Done 2026-12-22: the notebooks also set `dask.config.set(scheduler="synchronous")`
+(reads, not just opens); the snippets on `catalog.qmd`, `access.qmd`,
+`dataset.qmd` and the Browse page set locking off, the synchronous scheduler
+and `threaded=False`; `site/reading-netcdf.qmd` (Learn menu) explains both
+issues for users. Still open: confirm in a site build.
 
 Engine and worker tests (2026-11-23, Slurm jobs on hydra, 8 cpus, 1,000-file
 EC-Earth3-Veg piControl Amon datasets, locking off; ad hoc scripts, not in

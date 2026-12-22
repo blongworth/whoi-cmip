@@ -45,8 +45,20 @@ html`<table class="table table-sm">
 
 ## Open it from Python
 
+::: {.callout-important}
+On hydra, turn off HDF5 file locking and dask threads, as the examples here
+do. [Why](reading-netcdf.qmd).
+:::
+
 ```python
+import os
+
+os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")  # before xarray/netCDF4
+
+import dask
 import intake
+
+dask.config.set(scheduler="synchronous")  # netCDF4/HDF5 is not thread-safe
 
 cat = intake.open_esm_datastore("{{< var catalog_path >}}")
 sub = cat.search(
@@ -55,7 +67,7 @@ sub = cat.search(
     table_id="Amon",
     variable_id="tas",
 )
-dsets = sub.to_dataset_dict()   # {dataset key: xarray.Dataset}
+dsets = sub.to_dataset_dict(threaded=False)   # {dataset key: xarray.Dataset}
 ```
 
 The [quickstart notebook](notebooks/quickstart.ipynb) walks through this
@@ -129,7 +141,7 @@ cat = intake.open_esm_datastore("{{< var catalog_dir >}}whoi_glorys12v1_monthly.
 has = cat.df["variable_id"].str.split(",").map(lambda v: "thetao" in v)
 sub = cat.search(master_id=cat.df.loc[has, "master_id"].unique().tolist())
 
-dsets = sub.to_dataset_dict()
+dsets = sub.to_dataset_dict(threaded=False)
 for k, ds in dsets.items():
     names = [n for n in sub[k].df["variable_id"].iloc[0].split(",") if n in ds.coords]
     dsets[k] = ds.reset_coords(names)
@@ -176,7 +188,7 @@ def fix(ds):
     return ds.sortby("level") if "level" in ds.dims else ds
 
 dsets = cat.search(product="era5", variable_id="2m_temperature", frequency="mon").to_dataset_dict(
-    preprocess=fix, progressbar=False
+    preprocess=fix, progressbar=False, threaded=False
 )
 ```
 

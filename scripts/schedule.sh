@@ -9,7 +9,7 @@
 # from the checkout the jobs should use: the main checkout, on main, with no
 # uncommitted changes (jobs run committed code). It owns only its marked block;
 # the account's other crontab lines are left alone, and re-running replaces it.
-# Moving to another account: --install there, --remove here (docs/era5t-plan.md).
+# Moving to another account: --install there, --remove here (docs/runbook-era5t.md).
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)

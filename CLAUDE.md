@@ -22,7 +22,7 @@ Code for reorganizing and cataloguing the WHOI CMIP6 holdings on VAST
 - ERA5 repair, backfill and monthly updates: `docs/era5-plan.md` (step by
   step, with STOP points for the maintainer).
 - ERA5T rolling archive (last 3 months, separate from ERA5):
-  `docs/era5t-plan.md`.
+  `docs/runbook-era5t.md` (operations; the build plan is archived).
 
 ## Project
 
@@ -67,7 +67,7 @@ Maintainer: Brett Longworth.
   logs, or chat.
 - Never move, rename, or delete anything on `/proj/cmip6`. Data-touching
   scripts default to dry run. One exception (2026-12-11): the ERA5T
-  expiry step (`docs/era5t-plan.md`, "Expiry") deletes files under
+  expiry step (`docs/runbook-era5t.md`, "Expiry") deletes files under
   `/proj/cmip6/data/era5t` once they are out of the window and final ERA5
   for the period is on the store; nothing else. Do not scan the full store;
   use the sample catalog (`scripts/make_sample_catalog.py`).

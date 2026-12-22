@@ -120,9 +120,9 @@ const KINDS = {
 };
 
 const D = (t, h) => ({ t, h });
-const RUN = "audit-runbook.md";
-const DEP = "deploy-plan.md";
-const SITE = "archive/static-site-plan.md";
+const RUN = "../audit-runbook.md";
+const DEP = "../deploy-plan.md";
+const SITE = "static-site-plan.md";
 
 const NODES = {
   scan: {
@@ -145,7 +145,7 @@ const NODES = {
     files: ["scripts/check_nc.py", "slurm/check_nc.sbatch", "src/.../ncinfo.py (check_file, check_files, nc_candidates, hdf5_eof)"],
     flags: ["--scan", "--out", "--list-shards", "--shard / --shard-index", "--prefix (one dataset dir)", "--limit", "--deep"],
     safety: "Files are opened read-only. HDF5 file locking on VAST was a problem and is resolved (see audit-findings).",
-    docs: [D("audit-runbook: 2. NetCDF check", RUN + "#2-netcdf-check-read-only"), D("audit-findings: HDF5 locking", "audit-findings.md#hdf5-file-locking-on-vast-resolved")],
+    docs: [D("audit-runbook: 2. NetCDF check", RUN + "#2-netcdf-check-read-only"), D("audit-findings: HDF5 locking", "audit-log.md#hdf5-file-locking-on-vast-resolved")],
   },
   find_gaps: {
     label: ["find_gaps"], sub: "missing / overlap", col: 2, y: 180, kind: "ro",
@@ -156,7 +156,7 @@ const NODES = {
     files: ["scripts/audit/find_gaps.py", "src/.../gaps.py (find_gaps, partial_coverage, core_gaps)", "manifests/core.yaml"],
     flags: ["--scan", "--out", "--core"],
     safety: "Offline, touches no data files. Some gaps are real upstream gaps; see audit-findings for report-only cases.",
-    docs: [D("audit-runbook: 3. Gaps", RUN + "#3-gaps-offline"), D("audit-findings: dataset findings", "audit-findings.md#dataset-findings")],
+    docs: [D("audit-runbook: 3. Gaps", RUN + "#3-gaps-offline"), D("audit-findings: dataset findings", "../audit-findings.md#dataset-findings")],
   },
   check_esgf: {
     label: ["check_esgf"], sub: "compare with ESGF", col: 1, y: 345, kind: "ro",

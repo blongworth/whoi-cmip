@@ -1,5 +1,5 @@
 # ERA5T: rolling archive of the preliminary ERA5 (schema:
-# whoi_cmip.manifest.ProductManifest). Plan: docs/era5t-plan.md.
+# whoi_cmip.manifest.ProductManifest). Runbook: docs/runbook-era5t.md.
 #
 # Separate from ERA5 (manifests/products/era5.yaml, era5/reanalysis): its own
 # tree (/proj/cmip6/data/era5t), catalog (whoi_era5t), run dirs and job

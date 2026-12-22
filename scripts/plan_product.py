@@ -45,7 +45,7 @@ other dates (backfill, ERA5T audit).
     # ERA5T audit of everything from the new CDS on
     ... --window 2022-01-01 2026-08-31 --check-expver
 
-Rolling CDS products (ERA5T, source window: rolling; docs/era5t-plan.md)
+Rolling CDS products (ERA5T, source window: rolling; docs/runbook-era5t.md)
 default to the window from the day after the newest final month to
 latency_days ago. Missing files in the newest edge_days are "edge" items: a
 failed download there is not_yet_available, not an error. --refresh (weekly)

@@ -279,7 +279,7 @@ class Source(_Strict):
     auto_install: Literal["none", "additions"] = "none"
     # cds only. "final": plan up to the newest final month (ERA5).
     # "rolling": plan from the day after the newest final month to today
-    # minus latency_days (ERA5T, docs/era5t-plan.md); files are expired
+    # minus latency_days (ERA5T, docs/runbook-era5t.md); files are expired
     # (expire_rolling.py) once the final product holds their period.
     window: Literal["final", "rolling"] = "final"
     latency_days: int = 6

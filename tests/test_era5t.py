@@ -1,4 +1,4 @@
-"""ERA5T rolling archive (docs/era5t-plan.md): rolling window, month files,
+"""ERA5T rolling archive (docs/runbook-era5t.md): rolling window, month files,
 expver acceptance, edge items, expiry, refresh, schedule setup. Offline:
 synthetic new-CDS NetCDFs; the final product is test_cds's ERA5 spec."""
 

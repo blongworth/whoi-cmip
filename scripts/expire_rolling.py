@@ -3,7 +3,7 @@
 A file is expired when its period is before the rolling window AND the final
 product (ERA5) holds the whole period with final expver (cds.expired). The
 only deletion on /proj/cmip6 allowed outside a reviewed move manifest
-(CLAUDE.md; docs/era5t-plan.md, "Expiry"). Dry run unless --execute.
+(CLAUDE.md; docs/runbook-era5t.md, "Expiry"). Dry run unless --execute.
 
 Safeguards:
 - the product must have source.window: rolling and the final product

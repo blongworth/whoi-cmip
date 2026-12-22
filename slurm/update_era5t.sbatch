@@ -1,5 +1,5 @@
 #!/bin/bash
-# Weekly update of the ERA5T rolling archive (docs/era5t-plan.md): plan the
+# Weekly update of the ERA5T rolling archive (docs/runbook-era5t.md): plan the
 # rolling window, fetch, check, install the additions, expire what final ERA5
 # now holds, rebuild, check and promote the catalog. Separate from ERA5's job
 # (slurm/update_product.sbatch), which is not used here.
@@ -30,7 +30,7 @@
 #   $CATALOG/live/whoi_era5t.*  after a passing check_catalog.py --previous
 #
 # Scheduled weekly (Mondays 03:00 UTC) from cron on hydra-l1, installed with
-# scripts/schedule.sh from slurm/schedule.cron (docs/era5t-plan.md T4). By hand, from the repo root:
+# scripts/schedule.sh from slurm/schedule.cron (docs/runbook-era5t.md). By hand, from the repo root:
 #   sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
 # Other uses:
 #   mkdir -p logs

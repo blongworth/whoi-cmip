@@ -164,16 +164,20 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
   L3 backfill (1hr from 2022-11/2023-01; 6hr pressure levels dropped
   2026-12-04, so the ~44k requests / ~2 TB estimate is high); L4 cron on the 10th (00:00 UTC), then
   `auto_install: additions` after two clean manual months.
-- [ ] **ERA5T rolling archive** (`docs/era5t-plan.md`; decided 2026-12-11):
-  T1 code done and merged to `main` 2026-12-11. T2 pilot downloaded and
-  checked and installed (`audit-findings.md`, "ERA5T pilot"). T3 fill
-  installed 2026-12-17 (2,200 files, 52 GB); `whoi_era5t` built and checked.
-  `era5t` enabled and `whoi_era5t` promoted to live (2026-12-17).
-  Weekly and fully automated (2026-12-17): one run Mondays 03:00 UTC, installs
-  and expiry unattended unless a check fails (failure mails the account).
-  Scheduled with cron on hydra-l1 (`scrontab` disabled on hydra; crond only
-  on l1): `scripts/schedule.sh --install` there (maintainer). Next: T4 watch the first runs; T6 site (includes checking the ERA5T sections of
-  `site/notebooks/era5.ipynb`).
+- [ ] **ERA5T rolling archive** (`docs/runbook-era5t.md`; built T1-T3
+  2026-12-11 to 17, `docs/archive/era5t-plan.md`): weekly and unattended
+  since 2026-12-17. Left:
+  - Watch the first runs: read `report.md` of each Monday run for a month,
+    covering one month turnover (December monthly means about January 6)
+    and the first expiry (October files, once ERA5's October run is on the
+    store; ERA5's monthly run is still by hand). Check `expire.md`: only
+    files ERA5 holds as final, nothing inside the window, nothing outside
+    `data/era5t`. Then read failure mails only.
+  - Site: add `--catalog $L/whoi_era5t.csv` to the summary command in
+    `CLAUDE.md`; a "preliminary, rolling 3 months" note on the `era5t`
+    dataset pages (from the caveats); move the `era5t` bullet in
+    `docs/era5-variables.md` from "Proposed" to "Current"; check the ERA5T
+    sections of `site/notebooks/era5.ipynb`.
 - [ ] **`/proj/cmip6/data/era5t` permissions**: the root is
   `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs
   are `blongworth:domain_users` 755 (ERA5's are `sg-cmip6-mgr`, `rwxrwsr-x`).
@@ -181,8 +185,8 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
   the service account takes over.
 - [ ] **Service account** for the ERA5 and ERA5T jobs (the maintainer's account for
   now; move with `scripts/schedule.sh --install` / `--remove`).
-- [ ] **ERA5T after the variable change** (2026-12-21, `docs/era5t-plan.md`,
-  "What is kept"): quarantine the four ERA5T files of the dropped variables
+- [ ] **ERA5T after the variable change** (2026-12-21, `docs/runbook-era5t.md`,
+  "Changing variables"): quarantine the four ERA5T files of the dropped variables
   (`single-levels/monthly-means/{instantaneous_surface_sensible_heat_flux,land_sea_mask}/2026-1{0,1}_*.nc`);
   check the first weekly run fetched the new variables.
 - [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr
@@ -244,7 +248,6 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
 - [ ] **Runbook section "Updating a product"** (`docs/audit-runbook.md`), once
   the above is decided: plan, download, approve, move, `check_nc` (generic),
   rebuild, check and promote, site news post.
-- [ ] Then add the update loop to `docs/pipeline-flowchart.html` (not before).
 - [ ] Quarantine growth: monthly-means year-file rewrites move ~3 GB a month
   to `/proj/cmip6/tmp/quarantine`; nothing clears it. Decide a retention.
 
@@ -305,7 +308,7 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 ## Cleanup proposals (need approval)
 
 Re-fetch from the source (repair plan):
-- [ ] Damaged files (list in "X4 check_nc: 36 damaged files"): only the 12
+- [ ] Damaged files (`docs/audit-findings.md`, "Damaged files"): only the 12
   truncated GREP daily files are left, with no like-for-like source (see the
   GREP item below). HYCOM and ECCOv5 were repaired 2026-12-07.
 - [ ] HYCOM `analysis/`: 44 files whose time is the previous day's. Check
@@ -339,5 +342,5 @@ Decide what to do with:
 
 ## Messages to send (drafts, not sent)
 
-- [ ] The owner questions in `docs/audit-findings.md`, "Owners" (1-9), now
-  including the ECCOv5 `THETA_1992.nc` question. Claude drafts; the maintainer sends.
+- [ ] The owner questions in `docs/audit-findings.md`, "Owners" (1-7).
+  Claude drafts; the maintainer sends.

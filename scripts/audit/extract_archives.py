@@ -4,7 +4,7 @@ Reads archives in the store and writes only under --staging-root (refused if
 inside or above the store) and node-local --scratch. Never changes the store:
 installing the files and quarantining the archives go through a reviewed
 repair manifest (``manifest`` below, then ``plan_moves.py repairs``).
-Plan and steps: docs/oras5-plan.md; library: whoi_cmip/archives.py.
+Plan and steps: docs/archive/oras5-plan.md; library: whoi_cmip/archives.py.
 
 Examples:
     R=/proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5

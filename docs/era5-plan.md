@@ -229,7 +229,7 @@ data are kept, except the items in "Variable changes". Kept below for the
 record.
 
 `single-levels/3hr`, `single-levels/6hr`, `pressure-levels/3hr`,
-`pressure-levels/6hr`: 97,834 files, about 15.1 TB (`audit-findings.md`,
+`pressure-levels/6hr`: 97,834 files, about 15.1 TB (`docs/archive/audit-log.md`,
 "Proposed deletions"). Waits on all of:
 1. PI notice and deadline (draft in 4a; the maintainer sends it).
 2. Globus pilot G-E1 (`audit-runbook.md` 6): confirms NCAR GDEX can
@@ -343,8 +343,8 @@ Open (maintainer): service account for the job; quarantine retention
 
 4a. Draft (do not send) one PI message covering: the 1d deletion with a
 deadline; whether they want ERA5T as a separate rolling collection (draft
-in `audit-findings.md`, "ERA5T on the store"); 1hr `geopotential`. Attach
+in `docs/archive/audit-log.md`, "ERA5T on the store"); 1hr `geopotential`. Attach
 `docs/era5-variables.pdf`.
 
 4b. Decided 2026-12-11 (go ahead, not waiting on the PI answer): a
-separate rolling `era5t` collection. Plan: `docs/era5t-plan.md`.
+separate rolling `era5t` collection. Runbook: `docs/runbook-era5t.md`.

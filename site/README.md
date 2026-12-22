@@ -37,6 +37,12 @@ uv run quarto render site      # or: uv run quarto preview site
   downloads and checks them; after bumping a version, run it with `--update`
   to record the new hashes, then commit the files. `theme.scss` and
   `fonts.css` stop cosmo from loading Google Fonts.
+- Light and dark themes (navbar toggle; the first visit follows the OS
+  setting): `theme.scss` holds the light colors and all the rules,
+  `theme-dark.scss` only overrides variables plus a few dark-only rules
+  (Tabulator). New rules use the role variables (`$whoi-ink`,
+  `$whoi-surface`, `$whoi-muted`, ...), not palette colors, so they work in
+  both themes.
 - Notebook pages also need require.js, jQuery, plotly.js and MathJax, which
   Quarto and plotly inject as CDN URLs. The post-render step
   `scripts/localize_site_scripts.py` points those at `vendor/` (each file's

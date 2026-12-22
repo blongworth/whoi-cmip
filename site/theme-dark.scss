@@ -1,0 +1,98 @@
+/*-- scss:defaults --*/
+// Dark theme: layered after theme.scss (site/_quarto.yml). theme.scss sets
+// its variables with !default, so these win whatever order Quarto puts the
+// files in. Literal colors only: the $whoi-* palette may not be defined yet.
+// Page: a near-black navy, darker than WHOI dark blue (#041E42), so the
+// navbar, home stats band and Get data bar still stand out.
+// Contrast on #0A1628: body text 12.9:1, bright blue 6.7:1, cool gray 4 9.5:1;
+// on the raised surface #16243A: body text 11.1:1, bright blue 5.8:1.
+$body-bg: #0A1628;
+$body-color: #D6DAE0;
+$headings-color: #FFFFFF;
+$link-color: #00A9E0;         // WHOI bright blue
+$code-color: #E6E7E8;
+$code-bg: #16243A;
+$code-block-bg: #16243A;      // Quarto's default is a light gray
+$code-block-border-color: #3A4A60;
+
+// Tabsets (notebook pages): cosmo makes the active tab label black.
+$nav-tabs-border-color: #3A4A60;
+$nav-tabs-link-active-color: #FFFFFF;
+$nav-tabs-link-active-border-color: #3A4A60 #3A4A60 #0A1628;
+$nav-tabs-link-hover-border-color: #3A4A60 #3A4A60 #3A4A60;
+
+$primary: #00A9E0;
+$secondary: #D6DAE0;          // light: active filter buttons, spinners
+$info: #00B7BD;
+$warning: #EE5340;
+$light: #E6E7E8;
+$dark: #041E42;
+
+$navbar-bg: #041E42;
+$navbar-fg: #FFFFFF;
+$navbar-hl: #00A9E0;
+
+$callout-color-note: #00A9E0;
+$callout-color-tip: #00B7BD;
+$callout-color-warning: #EE5340;
+
+$table-striped-bg: rgba(#FFFFFF, 0.04);
+
+$whoi-ink: #FFFFFF;
+$whoi-surface: #0A1628;
+$whoi-surface-alt: #16243A;
+$whoi-line: #3A4A60;
+$whoi-muted: #BBBCBC;         // Cool Gray 4
+$whoi-accent: #00A9E0;
+$whoi-shadow: #000000;
+
+/*-- scss:rules --*/
+// Dark-blue bands sit on a slightly darker page: a thin edge separates them.
+.navbar {
+  border-bottom: 1px solid #1F3556;
+}
+.home-stats,
+.browse-bar {
+  border: 1px solid #1F3556;
+}
+
+// Tabulator's bootstrap5 theme (vendor/, loaded by js/browse.js after this
+// file) hard-codes white rows and header; .browse-table outranks it.
+.browse-table.tabulator,
+.browse-table.tabulator .tabulator-header,
+.browse-table.tabulator .tabulator-header .tabulator-col,
+.browse-table.tabulator .tabulator-tableholder .tabulator-table {
+  background-color: $body-bg;
+  color: $body-color;
+}
+.browse-table.tabulator .tabulator-header {
+  color: $whoi-ink;
+}
+.browse-table .tabulator-row {
+  background-color: $body-bg;
+  border-color: $whoi-line;
+}
+.browse-table .tabulator-row.tabulator-row-even {
+  background-color: #0F1D33;
+}
+.browse-table .tabulator-row .tabulator-cell {
+  border-color: $whoi-line;
+}
+.browse-table .tabulator-row.tabulator-selected,
+.browse-table .tabulator-row.tabulator-row-even.tabulator-selected {
+  background-color: #1E3A60; // lighter than stripes and hover, also in grayscale
+}
+@media (hover: hover) and (pointer: fine) {
+  .browse-table .tabulator-row.tabulator-selectable:hover,
+  .browse-table.tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover {
+    background-color: #1A2740;
+  }
+  .browse-table .tabulator-row.tabulator-selected:hover {
+    background-color: #24426B;
+  }
+}
+.browse-table.tabulator .tabulator-footer {
+  background-color: $whoi-surface-alt;
+  color: $body-color;
+  border-color: $whoi-line;
+}

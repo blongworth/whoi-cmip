@@ -28,6 +28,9 @@ approval, apply (`docs/audit-runbook.md`). Remove an item when it is done.
   `scheduler="synchronous"` and `threaded=False`, and
   `site/reading-netcdf.qmd` explains both. Run `slurm/build_site.sbatch` and
   check all three notebooks execute.
+- [ ] **Plotly figures in dark mode**: notebook plots keep plotly's light
+  template and show as light panels on the dark theme. Fix when the
+  notebooks are next executed (e.g. a template that follows the page).
 - [ ] Optional: `check_nc.py --deep` (reads the last time step of every file)
   on the catalogued products.
 

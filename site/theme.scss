@@ -17,28 +17,38 @@ $whoi-gray-10: #E6E7E8;     // Process Black 10%
 $whoi-yellow: #FFD100;      // PMS 109
 $whoi-coral: #EE5340;       // PMS 2027
 
-$primary: $whoi-blue;
-$secondary: $whoi-dark-blue;
-$info: $whoi-teal;
-$warning: $whoi-coral;
-$light: $whoi-gray-10;
-$dark: $whoi-dark-blue;
+// Roles the rules below use instead of palette colors, so theme-dark.scss
+// can swap them. Light values; dark ones are in theme-dark.scss.
+$whoi-ink: $whoi-dark-blue !default;         // strong text: titles, labels
+$whoi-surface: #ffffff !default;             // page-colored panels
+$whoi-surface-alt: $whoi-gray-10 !default;   // tinted panels, chips, dividers
+$whoi-line: $whoi-gray-4 !default;           // pane and card borders
+$whoi-muted: $whoi-gray-11 !default;         // counts, descriptions
+$whoi-accent: $whoi-blue !default;           // edges, focus rings, picked
+$whoi-shadow: $whoi-dark-blue !default;      // scroll fades
 
-$body-color: $whoi-gray-11;
-$headings-color: $whoi-dark-blue;
-$link-color: $whoi-blue;
-$code-color: $whoi-dark-blue;
-$code-bg: $whoi-gray-10;
+$primary: $whoi-blue !default;
+$secondary: $whoi-dark-blue !default;
+$info: $whoi-teal !default;
+$warning: $whoi-coral !default;
+$light: $whoi-gray-10 !default;
+$dark: $whoi-dark-blue !default;
 
-$navbar-bg: $whoi-dark-blue;
-$navbar-fg: #ffffff;
-$navbar-hl: $whoi-bright-blue;
+$body-color: $whoi-gray-11 !default;
+$headings-color: $whoi-dark-blue !default;
+$link-color: $whoi-blue !default;
+$code-color: $whoi-dark-blue !default;
+$code-bg: $whoi-gray-10 !default;
 
-$callout-color-note: $whoi-blue;
-$callout-color-tip: $whoi-teal;
-$callout-color-warning: $whoi-coral;
+$navbar-bg: $whoi-dark-blue !default;
+$navbar-fg: #ffffff !default;
+$navbar-hl: $whoi-bright-blue !default;
 
-$table-striped-bg: rgba($whoi-gray-10, 0.6);
+$callout-color-note: $whoi-blue !default;
+$callout-color-tip: $whoi-teal !default;
+$callout-color-warning: $whoi-coral !default;
+
+$table-striped-bg: rgba($whoi-gray-10, 0.6) !default;
 
 /*-- scss:rules --*/
 // The one main action on a page (Download urls.txt, from OJS DOM.download).
@@ -60,7 +70,7 @@ a[download] > button:hover,
 a:focus-visible,
 button:focus-visible,
 .btn:focus-visible {
-  outline: 3px solid $whoi-blue;
+  outline: 3px solid $whoi-accent;
   outline-offset: 2px;
 }
 .navbar a:focus-visible {
@@ -86,12 +96,12 @@ button:focus-visible,
 
 // Browse table: selected rows get a light-gray band with a bright-blue edge.
 .browse-table .tabulator-row.tabulator-selected {
-  background: $whoi-gray-10;
+  background: $whoi-surface-alt;
   box-shadow: inset 4px 0 0 $whoi-bright-blue;
 }
 .browse-table .tabulator-header {
-  color: $whoi-dark-blue;
-  border-bottom: 2px solid $whoi-dark-blue; // stays put while rows scroll
+  color: $whoi-ink;
+  border-bottom: 2px solid $whoi-ink; // stays put while rows scroll
 }
 
 // Dataset id heading: breaks only after the dots (see dataset.qmd).
@@ -99,7 +109,7 @@ button:focus-visible,
   font-family: $font-family-monospace;
   font-size: 1.25rem;
   font-weight: 600;
-  color: $whoi-dark-blue;
+  color: $whoi-ink;
   overflow-wrap: normal;
 }
 
@@ -128,8 +138,8 @@ button:focus-visible,
 .home-card {
   height: 100%;
   padding: 1rem 1.25rem;
-  background: $whoi-gray-10;
-  border-top: 4px solid $whoi-blue;
+  background: $whoi-surface-alt;
+  border-top: 4px solid $whoi-accent;
   border-radius: 0.25rem;
 }
 .home-card h3 {
@@ -140,7 +150,7 @@ button:focus-visible,
   margin-bottom: 0;
 }
 .home-card h3 a {
-  color: $whoi-dark-blue;
+  color: $whoi-ink;
   font-weight: 700;
   text-decoration: none;
 }
@@ -156,12 +166,12 @@ button:focus-visible,
 .btn-outline-secondary,
 .btn.btn-quarto.btn-outline-secondary,
 div.cell-output-display .btn-quarto.btn-outline-secondary {
-  --bs-btn-color: #{$whoi-dark-blue};
+  --bs-btn-color: #{$whoi-ink};
   --bs-btn-bg: transparent;
-  --bs-btn-border-color: #{$whoi-dark-blue};
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: #{$whoi-dark-blue};
-  --bs-btn-hover-border-color: #{$whoi-dark-blue};
+  --bs-btn-border-color: #{$whoi-ink};
+  --bs-btn-hover-color: #{$whoi-surface};
+  --bs-btn-hover-bg: #{$whoi-ink};
+  --bs-btn-hover-border-color: #{$whoi-ink};
 }
 
 // ---- Browse page (site/js/browse.js) ----
@@ -183,15 +193,15 @@ main:has(> #browse) > #title-block-header {
 // Visible scrollbars on the panes (macOS hides overlay scrollbars).
 @mixin browse-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: $whoi-gray-4 transparent;
+  scrollbar-color: $whoi-line transparent;
   &::-webkit-scrollbar {
     width: 10px;
     height: 10px;
   }
   &::-webkit-scrollbar-thumb {
-    background: $whoi-gray-4;
+    background: $whoi-line;
     border-radius: 5px;
-    border: 2px solid #ffffff;
+    border: 2px solid $whoi-surface;
   }
   &::-webkit-scrollbar-track {
     background: transparent;
@@ -205,7 +215,7 @@ main:has(> #browse) > #title-block-header {
 .browse-search {
   font-size: 1.1rem;
   padding: 0.55rem 0.8rem;
-  border: 2px solid $whoi-dark-blue;
+  border: 2px solid $whoi-ink;
 }
 .browse-collections {
   display: flex;
@@ -230,16 +240,16 @@ main:has(> #browse) > #title-block-header {
   align-items: center;
   gap: 0.2rem;
   padding: 0.1rem 0.25rem 0.1rem 0.6rem;
-  background: $whoi-gray-10;
-  border-left: 3px solid $whoi-blue;
+  background: $whoi-surface-alt;
+  border-left: 3px solid $whoi-accent;
   border-radius: 0.25rem;
   font-size: 0.9rem;
-  color: $whoi-dark-blue;
+  color: $whoi-ink;
 }
 .browse-chip-x {
   border: 0;
   background: transparent;
-  color: $whoi-dark-blue;
+  color: $whoi-ink;
   font-size: 1.1rem;
   line-height: 1;
   padding: 0 0.35rem;
@@ -266,7 +276,7 @@ main:has(> #browse) > #title-block-header {
 }
 .browse-skeleton-facet {
   padding: 0.45rem 0;
-  border-bottom: 1px solid $whoi-gray-10;
+  border-bottom: 1px solid $whoi-surface-alt;
 }
 .browse-skeleton-facet .browse-skeleton:first-child {
   width: 45%;
@@ -282,7 +292,7 @@ main:has(> #browse) > #title-block-header {
   gap: 0.6rem;
   height: 100%;
   color: var(--bs-secondary-color);
-  border: 1px solid $whoi-gray-10;
+  border: 1px solid $whoi-surface-alt;
 }
 .browse-loading,
 .browse-loading-inline {
@@ -321,7 +331,7 @@ main:has(> #browse) > #title-block-header {
   // Stacked under the filters on narrow screens: short enough that the page
   // around it can still be scrolled by touch.
   height: min(60vh, 32rem);
-  border: 1px solid $whoi-gray-4;
+  border: 1px solid $whoi-line;
   border-radius: 0.25rem;
   overflow: hidden;
 }
@@ -333,7 +343,7 @@ main:has(> #browse) > #title-block-header {
   @include browse-scrollbar;
 }
 .browse-table .tabulator-tableholder:focus-visible {
-  outline: 3px solid $whoi-blue;
+  outline: 3px solid $whoi-accent;
   outline-offset: -3px;
 }
 // Fades at the table edges while there are more rows that way (classes set
@@ -352,7 +362,7 @@ main:has(> #browse) > #title-block-header {
 }
 .browse-table-wrap::after {
   bottom: 0;
-  background: linear-gradient(rgba($whoi-dark-blue, 0), rgba($whoi-dark-blue, 0.14));
+  background: linear-gradient(rgba($whoi-shadow, 0), rgba($whoi-shadow, 0.14));
 }
 .browse-table-wrap.more-below::after {
   opacity: 1;
@@ -361,7 +371,7 @@ main:has(> #browse) > #title-block-header {
   min-height: 1.5rem;
   padding-top: 0.25rem;
   font-size: 0.85rem;
-  color: $whoi-gray-11;
+  color: $whoi-muted;
   font-variant-numeric: tabular-nums;
 }
 // Filters pane header: stays at the top while the filters pane scrolls
@@ -371,14 +381,14 @@ main:has(> #browse) > #title-block-header {
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.5rem 0 0.35rem;
-  background: #ffffff;
-  border-bottom: 2px solid $whoi-dark-blue;
+  background: $whoi-surface;
+  border-bottom: 2px solid $whoi-ink;
 }
 .browse-facets-title {
   margin: 0 auto 0 0;
   font-size: 1rem;
   font-weight: 700;
-  color: $whoi-dark-blue;
+  color: $whoi-ink;
 }
 @media (min-width: 992px) {
   .browse-main {
@@ -397,14 +407,14 @@ main:has(> #browse) > #title-block-header {
     overflow-y: auto;
     scrollbar-gutter: stable;
     padding: 0 0.6rem;
-    border: 1px solid $whoi-gray-4;
+    border: 1px solid $whoi-line;
     border-radius: 0.25rem;
     // Shadow at the bottom while there is more to scroll: the white cover
     // scrolls with the content (local) and hides the shadow at the end.
     background:
-      linear-gradient(rgba(#ffffff, 0), #ffffff 70%) bottom / 100% 2rem no-repeat local,
-      radial-gradient(farthest-side at 50% 100%, rgba($whoi-dark-blue, 0.18), rgba($whoi-dark-blue, 0)) bottom / 100% 0.7rem no-repeat scroll,
-      #ffffff;
+      linear-gradient(rgba($whoi-surface, 0), $whoi-surface 70%) bottom / 100% 2rem no-repeat local,
+      radial-gradient(farthest-side at 50% 100%, rgba($whoi-shadow, 0.18), rgba($whoi-shadow, 0)) bottom / 100% 0.7rem no-repeat scroll,
+      $whoi-surface;
   }
   // The table fills what the count row leaves, so it ends with the filters.
   .browse-results {
@@ -420,7 +430,7 @@ main:has(> #browse) > #title-block-header {
 }
 .browse-facets .facet,
 .browse-facets .facet-more-group {
-  border-bottom: 1px solid $whoi-gray-10;
+  border-bottom: 1px solid $whoi-surface-alt;
   &:last-child {
     border-bottom: 0;
   }
@@ -428,7 +438,7 @@ main:has(> #browse) > #title-block-header {
 }
 .browse-facets summary {
   font-weight: 700;
-  color: $whoi-dark-blue;
+  color: $whoi-ink;
   cursor: pointer;
 }
 // Number of values available, in line with the value counts below it.
@@ -437,10 +447,10 @@ main:has(> #browse) > #title-block-header {
   font-weight: 400;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
-  color: $whoi-gray-11;
+  color: $whoi-muted;
 }
 .browse-facets .facet-picked {
-  color: $whoi-blue;
+  color: $whoi-accent;
 }
 .browse-facets .facet-filter {
   margin: 0.35rem 0;
@@ -465,14 +475,14 @@ main:has(> #browse) > #title-block-header {
 .facet-list .facet-desc {
   display: block;
   font-size: 0.8rem;
-  color: $whoi-gray-11;
+  color: $whoi-muted;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .facet-list .facet-count {
   font-variant-numeric: tabular-nums;
-  color: $whoi-gray-11;
+  color: $whoi-muted;
   font-size: 0.85rem;
 }
 .facet-list .facet-zero {
@@ -515,8 +525,8 @@ main:has(> #browse) > #title-block-header {
 .gd-empty {
   display: block;
   padding: 0.75rem 1rem;
-  background: $whoi-gray-10;
-  border-left: 4px solid $whoi-blue;
+  background: $whoi-surface-alt;
+  border-left: 4px solid $whoi-accent;
   border-radius: 0.25rem;
 }
 
@@ -563,13 +573,13 @@ main:has(> #products) > #title-block-header {
 }
 .product-card {
   padding: 0.9rem 1.1rem 0.6rem;
-  border: 1px solid $whoi-gray-4;
-  border-left: 4px solid $whoi-blue;
+  border: 1px solid $whoi-line;
+  border-left: 4px solid $whoi-accent;
   border-radius: 0.25rem;
   scroll-margin-top: 5rem;
   &:target {
-    border-color: $whoi-blue;
-    box-shadow: 0 0 0 2px rgba($whoi-blue, 0.25);
+    border-color: $whoi-accent;
+    box-shadow: 0 0 0 2px rgba($whoi-accent, 0.25);
   }
   p {
     margin-bottom: 0.35rem;
@@ -588,7 +598,7 @@ main:has(> #products) > #title-block-header {
   padding: 0;
   border: 0;
   a {
-    color: $whoi-dark-blue;
+    color: $whoi-ink;
     text-decoration: none;
   }
   a:hover {
@@ -601,8 +611,8 @@ main:has(> #products) > #title-block-header {
   gap: 0.3rem;
 }
 .product-badge {
-  background: $whoi-gray-10;
-  color: $whoi-dark-blue;
+  background: $whoi-surface-alt;
+  color: $whoi-ink;
   font-weight: 600;
 }
 .product-badge-cat {
@@ -610,16 +620,16 @@ main:has(> #products) > #title-block-header {
   color: #ffffff;
 }
 .product-badge-path {
-  background: #ffffff;
-  color: $whoi-gray-11;
-  border: 1px solid $whoi-gray-4;
+  background: $whoi-surface;
+  color: $whoi-muted;
+  border: 1px solid $whoi-line;
 }
 .product-compare {
   margin-left: auto;
   min-height: 0;
 }
 .product-use {
-  color: $whoi-dark-blue;
+  color: $whoi-ink;
 }
 .product-source {
   font-size: 0.85rem;
@@ -641,7 +651,7 @@ main:has(> #products) > #title-block-header {
 }
 .product-details > summary {
   cursor: pointer;
-  color: $whoi-blue;
+  color: $whoi-accent;
   font-size: 0.92rem;
   padding: 0.2rem 0;
 }
@@ -658,7 +668,7 @@ main:has(> #products) > #title-block-header {
   gap: 0.25rem 1rem;
   font-size: 0.92rem;
   dt {
-    color: $whoi-dark-blue;
+    color: $whoi-ink;
   }
   dd {
     margin: 0;
@@ -670,8 +680,8 @@ main:has(> #products) > #title-block-header {
 .products-compare {
   margin-bottom: 0.9rem;
   padding: 0.6rem 0.9rem;
-  background: $whoi-gray-10;
-  border-left: 4px solid $whoi-dark-blue;
+  background: $whoi-surface-alt;
+  border-left: 4px solid $whoi-ink;
   border-radius: 0.25rem;
 }
 .products-compare-head {
@@ -680,10 +690,10 @@ main:has(> #products) > #title-block-header {
   justify-content: space-between;
 }
 .products-compare-table {
-  background: #ffffff;
+  background: $whoi-surface;
   margin: 0.4rem 0 0;
   th[scope="row"] {
     white-space: nowrap;
-    color: $whoi-dark-blue;
+    color: $whoi-ink;
   }
 }

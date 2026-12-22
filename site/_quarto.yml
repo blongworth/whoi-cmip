@@ -83,7 +83,11 @@ website:
 
 format:
   html:
-    theme: [cosmo, theme.scss]
+    # Light/dark toggle in the navbar; first visit follows the OS setting.
+    theme:
+      light: [cosmo, theme.scss]
+      dark: [cosmo, theme.scss, theme-dark.scss]
+    respect-user-color-scheme: true
     css: fonts.css
     toc: true
 

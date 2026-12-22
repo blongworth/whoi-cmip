@@ -69,10 +69,9 @@ class DuplicateMonth(ValueError):
 
 
 def requests_getter(timeout: float = 60.0) -> Getter:
-    import requests
+    from whoi_cmip.http_session import session
 
-    s = requests.Session()
-    s.headers["User-Agent"] = "whoi-cmip (product listing)"
+    s = session("whoi-cmip (product listing)")
 
     def get(url: str, params: dict, headers: dict) -> tuple[dict, dict]:
         r = s.get(url, params=params, headers=headers, timeout=timeout)

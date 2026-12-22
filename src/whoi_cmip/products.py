@@ -95,10 +95,9 @@ def _iso(http_date: str | None) -> str | None:
 
 class HttpRemote:
     def __init__(self, timeout: float = 60.0):
-        import requests
+        from whoi_cmip.http_session import session
 
-        self.s = requests.Session()
-        self.s.headers["User-Agent"] = "whoi-cmip (product listing)"
+        self.s = session("whoi-cmip (product listing)")
         self.timeout = timeout
 
     def get_text(self, url: str) -> str:

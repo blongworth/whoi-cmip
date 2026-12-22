@@ -114,10 +114,9 @@ def requests_opener(
 ) -> Opener:
     """``timeout`` is the read timeout (seconds without data). ``auth``: a
     ``requests`` auth for every request (e.g. ``opendap.bearer_auth``)."""
-    import requests
+    from whoi_cmip.http_session import session
 
-    s = requests.Session()
-    s.headers["User-Agent"] = "whoi-cmip (repair download)"
+    s = session("whoi-cmip (repair download)")
 
     def open_(url: str, start: int) -> tuple[Iterator[bytes], bool]:
         headers = {"Range": f"bytes={start}-"} if start else {}

@@ -276,6 +276,8 @@ Conventions (follow them in new code):
 - **Inputs are manifests.** YAML in `manifests/`, validated by the pydantic
   models in `src/whoi_cmip/manifest.py` (`load`/`dump`); no dataset lists in
   code. Internal records are dataclasses.
+- **HTTP** clients get their session from `http_session.session()` (retry
+  with backoff on connection errors and 429/5xx).
 - **Locations** default from `src/whoi_cmip/paths.py`; sbatch defaults must
   match it (`tests/test_paths.py`).
 - **Output:** results and reports to files (Parquet for tables, Markdown for

@@ -303,11 +303,11 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   the 95 `mixed`, the 17 unmapped.
 - [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
   table), and look at the 5 `mixed` and 6 `none` gap dirs.
-- [ ] **Move native CESM out of `cmip6/`** (decision 2026-11-30; runbook
-  7c): confirm the destination name (proposed `/proj/cmip6/data/cesm`),
-  check the prefixes against the scan, plan with `plan_moves.py relocate`,
-  approve, apply; `rmdir` the old dirs, rescan, rebuild `whoi_cmip6`;
-  decide whether to list it on Other holdings.
+- [ ] **CMIP6 invalid list** (`docs/cmip6-invalid-plan.md`): quarantine
+  the 8 misfiled files (KACE `day` placeholders, SAM0 `fx` temp names, FIO
+  test file); move native CESM out of `cmip6/` (decision 2026-11-30;
+  destination name to confirm, proposed `/proj/cmip6/data/cesm`); query
+  ESGF and checksum the 1,638 SAM0-UNICON underscore files, then decide.
 - [ ] Then decide: `mixed` dirs' files not in the latest version
   (quarantine), upstream gaps (list on site), KACE/SAM0 labels, SAM0
   underscore names, stray `logs/`/`runs/` dirs, version dir

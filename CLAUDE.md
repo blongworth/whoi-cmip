@@ -21,6 +21,8 @@ Code for reorganizing and cataloguing the WHOI CMIP6 holdings on VAST
 - Open items: `docs/todo.md`.
 - ERA5 repair, backfill and monthly updates: `docs/era5-plan.md` (step by
   step, with STOP points for the maintainer).
+- CMIP6 invalid list (native CESM, SAM0-UNICON names, misfiled files):
+  `docs/cmip6-invalid-plan.md` (phases with STOP points).
 - ERA5T rolling archive (last 3 months, separate from ERA5):
   `docs/runbook-era5t.md` (operations; the build plan is archived).
 

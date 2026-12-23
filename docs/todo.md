@@ -303,14 +303,12 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   the 95 `mixed`, the 17 unmapped.
 - [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
   table), and look at the 5 `mixed` and 6 `none` gap dirs.
-- [ ] **CMIP6 invalid list** (`docs/cmip6-invalid-plan.md`): quarantine
-  the 8 misfiled files (KACE `day` placeholders, SAM0 `fx` temp names, FIO
-  test file); move native CESM out of `cmip6/` (decision 2026-11-30;
-  destination name to confirm, proposed `/proj/cmip6/data/cesm`); query
-  ESGF and checksum the 1,638 SAM0-UNICON underscore files, then decide.
+- [ ] **CMIP6 invalid list** (`docs/cmip6-invalid-plan.md`): store work
+  done 2026-12-23; promote `whoi_cmip6` from `catalog/next` (0 invalid) and
+  rebuild the site. Then: list `/proj/cmip6/data/cesm` on the site or not
+  (2e); KACE-1-0-G `Amon` files with `table_id = day` (3e).
 - [ ] Then decide: `mixed` dirs' files not in the latest version
-  (quarantine), upstream gaps (list on site), KACE/SAM0 labels, SAM0
-  underscore names, stray `logs/`/`runs/` dirs, version dir
+  (quarantine), upstream gaps (list on site), KACE labels, stray `logs/`/`runs/` dirs, version dir
   renames.
 
 ## Cleanup proposals (need approval)

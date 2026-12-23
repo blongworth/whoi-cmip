@@ -26,9 +26,11 @@ apart from each catalog's invalid list. Not cataloged: PRISM and cfsr932
 
 **Health.**
 - CMIP6: of 14,462 empty files, 14,455 were re-fetched from ESGF (2026-11-30
-  to 12-03); 3 `CESM2-WACCM` have no reachable copy (quarantined) and 4
-  `KACE-1-0-G` wait on a label decision. 2,216 files have non-CMIP6 names and
-  stay out of the catalog. Overlaps and gaps: partly sorted (2026-12-10).
+  to 12-03); 3 `CESM2-WACCM` have no reachable copy (quarantined) and the 4
+  `KACE-1-0-G` ones were misfiled placeholders (quarantined 2026-12-23). The
+  invalid list is empty since 2026-12-23 (`docs/cmip6-invalid-plan.md`):
+  native CESM moved to `data/cesm`, SAM0-UNICON's published underscore names
+  accepted. Overlaps and gaps: partly sorted (2026-12-10).
 - Non-CMIP6: of 36 damaged files, HYCOM and ECCOv5 are repaired; the 12
   truncated GREP daily files have no like-for-like source. ERA5 mixes old-
   and new-CDS formats, so some datasets open only with a preprocess step.
@@ -37,8 +39,8 @@ apart from each catalog's invalid list. Not cataloged: PRISM and cfsr932
 
 **Open decisions** (details below; actions in `docs/todo.md`).
 - CMIP6 version dir renames (numeric `1`, bare-date dirs): later.
-- Native CESM output under `CMIP/NCAR`: move out of `cmip6/` (decided
-  2026-11-30; destination name to confirm). SAM0-UNICON underscore names.
+- Native CESM output, now in `/proj/cmip6/data/cesm` (2026-12-23): list it
+  on the site or not; whether to catalog it.
 - GREP daily: freeze v2 as incomplete, and/or add the `202311` release.
 - Cleanup proposals (quarantines, duplicates, stray files) and the owner
   questions, waiting on approval.
@@ -225,7 +227,22 @@ so empty files hide gaps; build worklists from `ncinfo` (`nc_status =
 empty`), not the catalog's invalid list. Repair logs:
 `docs/archive/audit-log.md`, "CMIP6 repairs".
 
-### Non-standard filenames: 2,216 `bad_filename` (open, decision)
+### Non-standard filenames: 2,216 `bad_filename` (resolved 2026-12-23)
+
+Resolved by `docs/cmip6-invalid-plan.md` (moves in
+`manifests/moves/2026-12-23-*.yaml`, logs in `runs/2026-12-23_invalid/`):
+the 578 native CESM files moved to `/proj/cmip6/data/cesm/{LENS,CESM_HR,CESM2-LE}`
+(215.72 GB). The 1,638 SAM0-UNICON files are ESGF's own names: the latest
+version (v20190910) publishes `_`-separated ranges for years 281-700, and
+every local file matched ESGF by name and size (Slurm 472985). `drs.py`
+accepts that form for SAM0-UNICON only (`UNDERSCORE_RANGE_SOURCES`), which
+replaces the rule below of not loosening the parser. The same 39 dirs held
+the superseded v20190323 files for those years (offset chunks, 1,638 files,
+0.44 TB), which the catalog had been serving: quarantined
+(`/proj/cmip6/tmp/quarantine/20261223T155030Z`). `whoi_cmip6` rebuilt
+(Slurm 473018): 729,966 files, 31,148 datasets, 0 invalid.
+
+Before (history):
 Excluded from the catalog. Do not loosen the parser or `reorg` them.
 
 - **Native CESM output under `CMIP/NCAR`** (578): `LENS` 254, `CESM_HR` 254,
@@ -245,7 +262,11 @@ Excluded from the catalog. Do not loosen the parser or `reorg` them.
   Open: upstream names or a WHOI rename? Cataloging them needs a reviewed rename.
 
 ### Label mismatches (report-only)
-All in the 2022 list.
+All in the 2022 list. The 8 `path_filename_mismatch` files below were
+quarantined 2026-12-23 (`/proj/cmip6/tmp/quarantine/20261223T153724Z`): the
+4 KACE files were 0-byte placeholders (the daily data are in the `day`
+dirs), the 3 SAM0 `fx` files older copies beside correctly named ones, the
+FIO file a test file. The 4 KACE `attr_mismatch` files are still open.
 - **`KACE-1-0-G` `tasmax`/`tasmin`** mix table labels: 4 `attr_mismatch` files
   (`historical`, `ssp585`) are named and filed `Amon` but have `table_id = day`;
   4 `path_filename_mismatch` files are named `…_day_…_gr_18500101-20001230.nc`

@@ -16,7 +16,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 D=${DATA:-/proj/cmip6/data}
 OUT=${OUT:-$PWD/runs/$(date +%F)_holdings}
-TREES=${TREES:-era5 era5t reanalysis ocean_reanalysis cmems prism}
+TREES=${TREES:-era5 era5t reanalysis ocean_reanalysis cmems prism cesm}
 mkdir -p logs "$OUT"
 
 mail=()

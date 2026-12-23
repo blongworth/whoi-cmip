@@ -594,3 +594,29 @@ listed:
           Saha, S. et al. (2010) The NCEP Climate Forecast System Reanalysis.
           Bull. Amer. Meteor. Soc. 91, 1015-1057, doi:10.1175/2010BAMS3001.1.
       license: null # FILL IN (maintainer)
+    # Native CESM output moved out of the CMIP6 tree on 2026-12-23
+    # (docs/cmip6-invalid-plan.md, phase 2): 579 files, 216 GB. Contents and
+    # grids read from the file names (Phase 0 scan); not CMOR-ized, so no
+    # CMIP6 facets. Provider, url, citation: CONFIRM (maintainer).
+    - name: cesm
+      path: cesm
+      description: >-
+          Native CESM model output (not CMIP6 format): CESM1 Large Ensemble
+          (LENS) monthly PSL, SST, diatChl and spChl; high-resolution CESM
+          (CESM_HR) SST; CESM2 Large Ensemble (CESM2-LE) sea-ice
+          concentration (aice)
+      title: CESM native output (LENS, CESM_HR, CESM2-LE)
+      kind: model-output
+      realm: [atmosphere, ocean, sea-ice]
+      domain: global
+      resolution: "about 1 deg (LENS, f09_g16); about 0.25 deg atmosphere and 0.1 deg ocean (CESM_HR, ne120_t12)"
+      provider: NCAR (Community Earth System Model)
+      years: 1850-2100 (varies by run)
+      caveats: >-
+          Native CESM file names and variables, not CMIP6: not in the CMIP6
+          catalog or the dataset browser. Subsets only: LENS has 115 files
+          each for PSL and SST but only 12-13 for diatChl and spChl;
+          CESM_HR has SST only; CESM2-LE has aice only (70 files). Ask
+          before relying on it.
+      citation: null # FILL IN (maintainer)
+      license: null # FILL IN (maintainer)

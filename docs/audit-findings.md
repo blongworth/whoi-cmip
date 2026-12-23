@@ -39,8 +39,9 @@ apart from each catalog's invalid list. Not cataloged: PRISM and cfsr932
 
 **Open decisions** (details below; actions in `docs/todo.md`).
 - CMIP6 version dir renames (numeric `1`, bare-date dirs): later.
-- Native CESM output, now in `/proj/cmip6/data/cesm` (2026-12-23): list it
-  on the site or not; whether to catalog it.
+- Native CESM output, now in `/proj/cmip6/data/cesm` (2026-12-23): listed
+  on the Products page, not catalogued (decided 2026-12-23); provider, url,
+  citation still to fill in.
 - GREP daily: freeze v2 as incomplete, and/or add the `202311` release.
 - Cleanup proposals (quarantines, duplicates, stray files) and the owner
   questions, waiting on approval.
@@ -216,13 +217,14 @@ Consequences for the repair plan:
   decide the label question first. Pilot on `CESM2-WACCM` (3 all-empty
   datasets, numeric dirs), then `CAS-ESM2-0` (bare-date dirs).
 
-### Zero-byte files: 14,462 (14,455 repaired; 7 open)
+### Zero-byte files: 14,462 (14,455 repaired; 4 quarantined; 3 open)
 All from one bulk event (mtimes 2022-02-03/04): `EC-Earth3-CC` 14,378,
 `SAM0-UNICON` 44, `CAS-ESM2-0` 33 (all re-fetched from ESGF and replaced in
 place, 2026-11-30 to 12-03), `KACE-1-0-G` 4, `CESM2-WACCM` 3. Open: the 3
 `CESM2-WACCM` `Ofx` files have no reachable copy on ESGF (quarantined
-2026-12-06; the dataset is missing), and the 4 `KACE-1-0-G` files wait on
-the label decision (see label mismatches). `find_gaps` reads filenames only,
+2026-12-06; the dataset is missing). The 4 `KACE-1-0-G` empties (daily-named files in
+1pctCO2/abrupt-4xCO2 `Amon` dirs) were quarantined 2026-12-23
+(`docs/cmip6-invalid-plan.md`, phase 1). `find_gaps` reads filenames only,
 so empty files hide gaps; build worklists from `ncinfo` (`nc_status =
 empty`), not the catalog's invalid list. Repair logs:
 `docs/archive/audit-log.md`, "CMIP6 repairs".

@@ -305,8 +305,10 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   table), and look at the 5 `mixed` and 6 `none` gap dirs.
 - [ ] **CMIP6 invalid list** (`docs/cmip6-invalid-plan.md`): store work
   done 2026-12-23; promote `whoi_cmip6` from `catalog/next` (0 invalid) and
-  rebuild the site. Then: list `/proj/cmip6/data/cesm` on the site or not
-  (2e); KACE-1-0-G `Amon` files with `table_id = day` (3e).
+  rebuild the site. `cesm` is listed (2e, done 2026-12-23): rebuild the
+  store inventory (audit-runbook 8c) so the card shows its size; fill in
+  its provider url and citation. Left: KACE-1-0-G `Amon` files with
+  `table_id = day` (3e).
 - [ ] Then decide: `mixed` dirs' files not in the latest version
   (quarantine), upstream gaps (list on site), KACE labels, stray `logs/`/`runs/` dirs, version dir
   renames.

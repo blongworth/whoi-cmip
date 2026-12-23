@@ -79,6 +79,36 @@ def test_parse_filename_invalid(name):
     assert parse_filename(name) is None
 
 
+# SAM0-UNICON publishes "_"-separated ranges on ESGF (v20190910); accepted for
+# that source only (drs.UNDERSCORE_RANGE_SOURCES).
+SAM0 = "tos_Omon_SAM0-UNICON_piControl_r1i1p1f1_gn_028101_029012.nc"
+
+
+def test_underscore_range_allowed_for_listed_source():
+    d = parse_filename(SAM0)
+    assert d is not None
+    assert (d["source_id"], d["grid_label"]) == ("SAM0-UNICON", "gn")
+    assert (d["time_start"], d["time_end"], d["climatology"]) == (
+        "028101",
+        "029012",
+        False,
+    )
+    rel = "CMIP/SNU/SAM0-UNICON/piControl/r1i1p1f1/Omon/tos/gn/1/" + SAM0
+    assert drs_check(rel)["drs_status"] == "ok"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "tos_Omon_CESM2_piControl_r1i1p1f1_gn_028101_029012.nc",  # other source
+        "tos_Omon_SAM0-UNICON_piControl_r1i1p1f1_gn_028101_.nc",  # half range
+        "tos_Omon_SAM0-UNICON_piControl_r1i1p1f1_gn_028101-029012_x.nc",  # junk
+    ],
+)
+def test_underscore_range_rejected_otherwise(name):
+    assert parse_filename(name) is None
+
+
 def test_path_facets_full_drs():
     pf = parse_path_facets(DRS, parse_filename(FN))
     assert pf == {

@@ -48,6 +48,21 @@ FILENAME_RE = re.compile(
     r"(?:_(?P<time_start>\d+)-(?P<time_end>\d+)(?P<clim>-clim)?)?"
     r"\.nc$"
 )
+# Published names that break the CMIP6 filename rule, accepted for the listed
+# source_ids only so local names stay equal to ESGF's (do not rename them):
+# SAM0-UNICON piControl v20190910 (the latest version) separates the time range
+# with "_" for years 281-700 (``…_gn_028101_029012.nc``); 1,638 files in 39
+# Omon/Lmon/SImon/LImon datasets matched ESGF by name and size on 2026-12-23
+# (docs/cmip6-invalid-plan.md, phase 3). Anything else with "_" stays
+# bad_filename.
+UNDERSCORE_RANGE_SOURCES = frozenset({"SAM0-UNICON"})
+_UNDERSCORE_RANGE_RE = re.compile(
+    FILENAME_RE.pattern.replace(
+        r"(?:_(?P<time_start>\d+)-(?P<time_end>\d+)(?P<clim>-clim)?)?",
+        r"_(?P<time_start>\d+)_(?P<time_end>\d+)(?P<clim>-clim)?",
+    )
+)
+assert _UNDERSCORE_RANGE_RE.pattern != FILENAME_RE.pattern
 # DRS version dirs are ``vYYYYMMDD``. The WHOI store also uses plain numeric
 # dirs (``.../gn/1/``). Both count as a valid version dir (so they are not
 # reorganized); ``version_scheme`` records which one a path uses.
@@ -78,11 +93,14 @@ def parse_filename(name: str) -> dict[str, str | None] | None:
     """Parse CMIP6 facets from a filename, or return None if it doesn't match.
 
     ``time_start``/``time_end`` are the raw strings from the time range (None for
-    fixed fields). ``-clim`` filenames set ``climatology`` to True.
+    fixed fields). ``-clim`` filenames set ``climatology`` to True. A
+    ``_``-separated range is accepted only for ``UNDERSCORE_RANGE_SOURCES``.
     """
     m = FILENAME_RE.match(name)
     if m is None:
-        return None
+        m = _UNDERSCORE_RANGE_RE.match(name)
+        if m is None or m["source_id"] not in UNDERSCORE_RANGE_SOURCES:
+            return None
     d = m.groupdict()
     clim = d.pop("clim")
     d["climatology"] = clim is not None

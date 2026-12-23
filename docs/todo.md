@@ -334,11 +334,16 @@ Re-fetch from the source (repair plan):
   truncated files), and/or add `202311` as a separate product (~17 TB daily).
 
 Set aside after a checksum pass (quarantine, never delete):
-- [ ] ERA5: `monthly-means/evaporation/x.nc`,
+- [x] ERA5: `monthly-means/evaporation/x.nc`,
   `1hr/evaporation/1993-05-03_evaporation_corrupted.nc`, and the 21 yearly 1hr
   files for 2023-2025 (redundant with the daily files; catalog-invalid).
-- [ ] `era5/quarantine_2022_20260807T140218` (28 files): delete once the owner
-  confirms.
+  Quarantined 2026-12-23 with the dropped variables (`docs/era5-plan.md` 1c').
+- [ ] ERA5 quarantine `/proj/cmip6/tmp/quarantine/20261223T124934Z` (2,740
+  files, 429 GB) and `20261223T134635Z` (43 ERA5 `.lck` files): delete after
+  the hold (maintainer).
+- [x] `era5/quarantine_2022_20260807T140218` (28 files): deleted by the
+  maintainer 2026-12-23. `era5/download-scripts` archived to
+  `/proj/cmip6/archive/old-scripts/download-scripts`.
 - [ ] Litter: `.DS_Store`, `._*`, `*.nc.lck`, `index.html` and `wget-log` under HYCOM.
   HYCOM part (12 `wget-log*`, `GOFS30/1995/index.html`, and a saved FTP
   listing named U+F021 in `HYCOMvGOFS30/`) quarantined 2026-12-07 (cleanup

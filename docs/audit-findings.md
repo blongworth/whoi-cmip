@@ -311,8 +311,8 @@ damaged-file list and the catalog build: `docs/archive/audit-log.md`,
 | Tree / dir | Class | What it is |
 |---|---|---|
 | `era5/reanalysis` | catalog (curated, `products/era5.yaml`) | ERA5 single and pressure levels, 1hr/3hr/6hr/daily/monthly |
-| `era5/quarantine_2022_20260807T140218` | decide | partial 2022 monthly means, replaced |
-| `era5/download-scripts` | exclude | CDS download and merge scripts (provenance) |
+| `era5/quarantine_2022_20260807T140218` | deleted 2026-12-23 | partial 2022 monthly means, replaced |
+| `era5/download-scripts` | archived 2026-12-23 | CDS download and merge scripts (provenance); now `/proj/cmip6/archive/old-scripts/download-scripts` |
 | `ocean_reanalysis/glorys12v1` | catalog | GLORYS12V1 daily means, 1993-2024 |
 | `cmems/GLOBAL_REANALYSIS_PHY_001_030` | catalog | GLORYS12V1 monthly means 1993-2024, plus statics |
 | `ocean_reanalysis/CMEMS_ENSAMBLE/daily` | catalog | GREP v2 daily (4 members per file), 1993-2011 |
@@ -405,12 +405,12 @@ levels to 2022-10-31, wave variables 2015 to 2022-10, 3hr 1 deg to
   changes").
 - `1hr/evaporation/1993-05-03_evaporation_corrupted.nc` beside a good
   `1993-05-03_evaporation.nc`; reads `ok`, the catalog's name pattern leaves it
-  out. Proposal: quarantine.
+  out. Quarantined 2026-12-23 (`docs/era5-plan.md` 1c').
 - `monthly-means/evaporation/x.nc`: another 9-month 2022 file, same size as the
   quarantined one but different bytes (a second download); catalog-invalid.
-  Proposal: move to the quarantine.
+  Quarantined 2026-12-23 (`docs/era5-plan.md` 1c').
 
-**Quarantine** (resolved: reason; open: delete).
+**Quarantine** (resolved; deleted by the maintainer 2026-12-23).
 `era5/quarantine_2022_20260807T140218/single-levels/monthly-means/<var>/2022_<var>.nc`,
 28 files of 9 months each (2022-01 to 2022-09, dim `time`), written 2022-12-02/03
 by `grib_to_netcdf` (old CDS). The live file at the same path under
@@ -420,8 +420,8 @@ owner (created 14:02 that day). Size and sha256 differ for all 28
 (`runs/2026-11-13_X3/quarantine/compare.parquet`). The 11 wave-field variables
 weren't quarantined: their 2022 files were complete (fetched 2023-01-14). So
 the incomplete files were re-fetched and the old ones set aside; nothing in the
-quarantine is needed. Proposal: delete after the owner confirms. Outside the
-catalog root.
+quarantine is needed. Outside the catalog root. Deleted by the maintainer
+2026-12-23.
 
 **CDS variable rename** (2026-12-15): the CDS request value for
 `evaporation` is now `total_evaporation` (`source.request_names` in the
@@ -587,9 +587,9 @@ Directory uids (`ls -la`; names not resolved): 12795 `era5/`, `cmems/`,
 `uid`/`gid` are in the X4 scan (`owners.parquet`).
 
 Draft questions (not sent):
-1. (uid 17588) The 2022 ERA5 monthly means in `era5/quarantine_2022_20260807T140218`
-   are the 9-month files you replaced on 2026-08-07. OK to delete them? Is
-   `monthly-means/evaporation/x.nc` the same kind of leftover?
+1. (uid 17588) Resolved 2026-12-23: the maintainer deleted
+   `era5/quarantine_2022_20260807T140218` and quarantined
+   `monthly-means/evaporation/x.nc`; no question left to send.
 2. (ERA5 owners) The 1 deg short-name dirs (`3hr/*`, `pressure-levels/6hr/Z`,
    `3hr/uvq`): where and how were they made (CDS grid option, or regridded
    here)? Is `mfd`'s region intentional? Are the `1hr/geopotential` daily files

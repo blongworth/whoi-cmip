@@ -216,11 +216,17 @@ no `present_incomplete`.
 `monthly-means/evaporation/x.nc`,
 `single-levels/1hr/evaporation/1993-05-03_evaporation_corrupted.nc`, the 21
 yearly 1hr files 2023-2025 (`<year>_<variable>.nc`, redundant with the
-daily files). No move plan for loose files exists yet. Write the list (full
-paths, sizes) to `$R/setaside.txt` and STOP; the maintainer decides the
-tool (a `plan_moves.py quarantine` subcommand is proposed). Also
-`era5/quarantine_2022_20260807T140218` (28 files): delete only after the
-owner confirms (maintainer).
+daily files).
+
+Done 2026-12-23: quarantined with `plan_moves.py quarantine`, together with
+the variable-change removals (run `/proj/cmip6/updates/era5/2026-12-23_drop`,
+2,740 moves, 429 GB, into `/proj/cmip6/tmp/quarantine/20261223T124934Z`);
+the 43 stray 2023 `*.nc.lck` files followed (`2026-12-23_lck`, into
+`/proj/cmip6/tmp/quarantine/20261223T134635Z`). Delete the
+quarantine after the hold (maintainer). `era5/quarantine_2022_20260807T140218`
+(28 files) was deleted by the maintainer on 2026-12-23, and
+`era5/download-scripts` was moved to
+`/proj/cmip6/archive/old-scripts/download-scripts`.
 
 ### 1d. Proposed deletion of the 1 deg and 6-hourly data
 
@@ -316,6 +322,12 @@ Steps (each **STOP** as in phases 1-2):
    with `apply_moves.py`.
 4. Rebuild, check and promote the catalog (1c); the removed groups are gone
    and the new datasets present. Rebuild the site.
+
+Status 2026-12-23: steps 1-4 done. Backfill runs `2026-12-11_vars-mon` and
+`2026-12-11_vars-1hr-{A,B,C,D}` (104,634 1hr files) installed 2026-12-16 and
+2026-12-21; removals in `2026-12-23_drop` (with the 1c' files); catalog
+`2026-12-23_catalog` live: 122 datasets, 616,671 files, 0 invalid. The
+emptied dirs were removed. Open: delete the quarantine after the hold.
 
 ## Phase 3: automate new releases (L4)
 

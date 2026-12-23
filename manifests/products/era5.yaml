@@ -1,6 +1,7 @@
 # ERA5 as held on the store (schema: whoi_cmip.manifest.ProductManifest).
 # Files up to 2025 were fetched by several people with the CDS scripts in
-# /proj/cmip6/data/era5/download-scripts. Catalogued in place under the root
+# /proj/cmip6/archive/old-scripts/download-scripts (was data/era5/download-scripts
+# until 2026-12-23). Catalogued in place under the root
 # in catalogs.yaml (/proj/cmip6/data/era5/reanalysis = store_dir below).
 #
 # Updates (decided 2026-11-18; docs/audit-runbook.md "Updating ERA5"): groups

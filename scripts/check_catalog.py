@@ -7,8 +7,12 @@ has data variables, only with ``normalize_cds`` passes, and the detail says
 so), each loaded dataset has data variables (``data_vars``: intake-esm keeps
 as data only the ``nc_name`` names, so a comma-joined ``nc_name`` such as
 ``so,thetao,zos`` loads a multi-file dataset with every variable as a
-coordinate; docs/todo.md), and the dataset count did not
-drop more than --max-drop vs the last good catalog (--previous). With
+coordinate; docs/todo.md), the dataset count did not
+drop more than --max-drop vs the last good catalog (--previous), and the
+invalid files (``<name>_invalid.parquet`` next to the JSON, written by
+build_catalog.py) did not grow by more than --max-invalid-growth of all
+files vs --previous (a manifest that misses a group leaves its files out of
+the catalog and the dataset count unchanged; this catches it). With
 --vocabulary, every variable key of the catalog has a row in the store
 vocabulary (whoi_cmip_vocabulary.csv, scripts/build_vocab.py).
 
@@ -137,6 +141,12 @@ def _read(json_path: Path) -> pl.DataFrame:
     return pl.read_csv(_csv(json_path), infer_schema_length=0)
 
 
+def _n_invalid(json_path: Path) -> int | None:
+    """Rows in build_catalog.py's ``<name>_invalid.parquet``; None if absent."""
+    f = json_path.with_name(f"{json_path.stem}_invalid.parquet")
+    return pl.scan_parquet(f).select(pl.len()).collect().item() if f.exists() else None
+
+
 def run_checks(
     catalog: Path,
     previous: Path | None = None,
@@ -147,6 +157,7 @@ def run_checks(
     datasets: list[str] | None = None,
     open_kwargs: dict | None = None,
     vocabulary: Path | None = None,
+    max_invalid_growth: float = 0.01,
 ) -> list[dict]:
     """``open_kwargs``: extra ``xarray_open_kwargs`` (the product's
     ``open_kwargs`` in catalogs.yaml). ``vocabulary``: store vocabulary CSV
@@ -217,6 +228,22 @@ def run_checks(
         )
     else:
         add("dataset_count_vs_previous", True, f"no previous; {n_ds} datasets")
+
+    n_inv = _n_invalid(catalog)
+    p_inv = _n_invalid(previous) if previous is not None else None
+    if n_inv is None:
+        add("invalid_vs_previous", True, "no invalid list next to the catalog")
+    elif p_inv is None:
+        add("invalid_vs_previous", True, f"no previous invalid list; {n_inv} invalid")
+    else:
+        growth = n_inv - p_inv
+        limit = max_invalid_growth * (df.height + n_inv)
+        add(
+            "invalid_vs_previous",
+            growth <= limit,
+            f"{p_inv} -> {n_inv} invalid files (growth limit {limit:.0f}: "
+            f"{max_invalid_growth:.0%} of {df.height + n_inv} files)",
+        )
 
     if vocabulary is not None:
         voc = pl.read_csv(vocabulary, schema=VOCAB_SCHEMA)
@@ -296,6 +323,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sample-paths", type=int, default=200)
     ap.add_argument("--sample-datasets", type=int, default=3)
     ap.add_argument("--max-drop", type=float, default=0.05)
+    ap.add_argument(
+        "--max-invalid-growth",
+        type=float,
+        default=0.01,
+        help="fail if invalid files grow by more than this fraction of all files",
+    )
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument(
         "--dataset",
@@ -332,6 +365,7 @@ def main(argv: list[str] | None = None) -> int:
         args.dataset,
         open_kwargs,
         Path(args.vocabulary) if args.vocabulary else None,
+        args.max_invalid_growth,
     )
     for r in res:
         print(f"{'PASS' if r['ok'] else 'FAIL'} {r['check']}: {r['detail']}")

@@ -145,6 +145,7 @@ def test_check_passes(built, tmp_path):
         "unique_paths",
         "sample_paths_exist",
         "dataset_count_vs_previous",
+        "invalid_vs_previous",
         "intake_open",
         "to_dataset_dict",
     }
@@ -195,6 +196,32 @@ def test_check_fails_on_big_drop(built, tmp_path):
     cat = _copy(built, tmp_path, lambda df: df.filter(pl.col("variable_id") == "tas"))
     rc, failed = _failed(cat, "--previous", str(built / "test_cat.json"))
     assert rc == 1 and failed == {"dataset_count_vs_previous"}
+
+
+def _with_invalid(built, tmp_path, n):
+    """The built catalog with n invalid files (a manifest that misses a group)."""
+    cat = _copy(built, tmp_path, lambda df: df)
+    pl.DataFrame(
+        {"path": [f"/x/f{i}.nc" for i in range(n)], "reason": ["no group"] * n}
+    ).write_parquet(tmp_path / "test_cat_invalid.parquet")
+    return cat
+
+
+def test_check_fails_on_invalid_growth(built, tmp_path):
+    assert (built / "test_cat_invalid.parquet").exists()
+    n_files = pl.read_csv(built / "test_cat.csv").height
+    cat = _with_invalid(built, tmp_path, n_files)
+    rc, failed = _failed(cat, "--previous", str(built / "test_cat.json"))
+    assert rc == 1 and failed == {"invalid_vs_previous"}
+
+
+def test_check_allows_small_invalid_growth(built, tmp_path):
+    n_prev = pl.read_parquet(built / "test_cat_invalid.parquet").height
+    cat = _with_invalid(built, tmp_path, n_prev + 1)
+    rc, failed = _failed(
+        cat, "--previous", str(built / "test_cat.json"), "--max-invalid-growth", "0.5"
+    )
+    assert rc == 0 and not failed
 
 
 def test_check_fails_on_duplicate_paths(built, tmp_path):

@@ -472,6 +472,60 @@ rename). `slurm/build_site.sbatch` picks it up from `live`. Rebuild it after
 promoting a catalog with new variables (section 8, "Promoting a catalog"). `check_catalog.py --vocabulary
 <csv>` checks one catalog is covered.
 
+## 8c. Store inventory
+
+`whoi_holdings.json` gives files, `.nc` files and TB for each non-CMIP6
+product and `listed` holding in `manifests/catalogs.yaml`, for the site's
+Products and Store contents pages (the latter shows its `generated` date).
+It is handled like a catalog: built from a read-only scan into
+`runs/<date>_holdings/`, reviewed, then promoted by hand to `catalog/live`.
+`slurm/build_site.sbatch` copies it from `live` to `site/data/holdings.json`.
+Without it in `live`, those pages leave the counts out. It is not in git.
+
+Rebuild:
+
+```bash
+scripts/submit_holdings_build.sh      # every non-CMIP6 tree; cmip6 is never scanned
+# one array per tree (slurm/scan_holdings.sbatch, stat only), then
+# slurm/build_holdings.sbatch once all succeed; log: logs/holdings_<job>.log
+R=runs/$(date +%F)_holdings
+less $R/inventory/holdings_changes.md   # old vs new files and TB per product
+L=/proj/cmip6/catalog/live
+cp $R/whoi_holdings.json $L/.whoi_holdings.json.tmp && mv $L/.whoi_holdings.json.tmp $L/whoi_holdings.json
+scripts/submit_site_build.sh
+```
+
+Trees scanned: `era5 era5t reanalysis ocean_reanalysis cmems prism` (set
+`TREES` for a subset, e.g. a test run). The X4 scans (2026-11-14) took one
+array per tree with `%20` concurrency.
+
+Before promoting, check `holdings_changes.md`:
+
+- `removed`: the product had files and now has none. Usually a tree
+  missing from the scan or a failed shard (`logs/scan_holdings_*`); do not
+  promote unless the product really left the store.
+- `added`: a new product in `catalogs.yaml`, or a tree scanned for the first
+  time.
+- `changed`: compare with what happened on the store since the last
+  inventory (updates, repairs, extractions). A drop in files or TB that no
+  reviewed move or ERA5T expiry explains goes to `docs/audit-findings.md`.
+
+When to rebuild:
+
+- After a change to what is on the store for a non-CMIP6 product: a new
+  product or `listed` entry in `catalogs.yaml` (it has no counts until
+  then), an ERA5 backfill batch, applied moves or repairs, extracted
+  archives.
+- Monthly otherwise, after the ERA5 monthly update (the 10th; section
+  "Updating ERA5"), so the counts are never more than about a month old.
+- Not for ERA5T's weekly run alone (the window stays about the same size),
+  nor for CMIP6 (its counts come from its catalog).
+- Before a site release that announces new holdings.
+
+Seeding `live` the first time: the 2026-11-17 inventory is in
+`runs/2026-11-17_holdings/whoi_holdings.json` (it predates the ORAS5
+extraction and the ERA5 variable changes, so rebuild soon after).
+
 ## Adding a reanalysis product
 
 A product is a YAML manifest, `manifests/products/<product>.yaml` (what to
@@ -736,8 +790,9 @@ uv run scripts/audit/scan_holdings.py --root $D/prism --out $R/scan_prism --shar
 # 2. inventory per product (tree/first --depth dirs), duplicates, owners
 uv run scripts/summarize_other.py --scan $R/scan_era5 --scan $R/scan_ocean_reanalysis \
     --scan $R/scan_cmems --scan $R/scan_prism --depth era5=3 --out $R/inventory \
-    --products manifests/catalogs.yaml --site-json site/data/holdings.json
-#    (holdings.json: counts and TB of the uncatalogued products on the site's Products and Store contents pages; commit it)
+    --products manifests/catalogs.yaml --site-json $R/whoi_holdings.json
+#    (whoi_holdings.json: the site's store inventory; rebuilt and promoted
+#    with scripts/submit_holdings_build.sh, section 8c)
 
 # 3. headers (read-only opens): data_vars, time axis, generic attrs
 uv run scripts/check_nc.py --scan $R/scan_<tree> --out $R/ncinfo_<tree> --shard <tag> [--deep]

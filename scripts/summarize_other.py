@@ -15,15 +15,20 @@ Writes to --out:
     owners.parquet        files and bytes per product and uid
 
 With --site-json (and --products catalogs.yaml) also writes the site's
-inventory (site/data/holdings.json): files, .nc files and TB per non-CMIP6
-product and ``listed`` holding in catalogs.yaml, keyed like products.json.
-Each scanned file counts toward the product with the longest matching path.
-Products with no scanned file are left out. No owners or absolute paths.
+store inventory (whoi_holdings.json; the site build copies it from
+catalog/live to site/data/holdings.json): files, .nc files and TB per
+non-CMIP6 product and ``listed`` holding in catalogs.yaml, keyed like
+products.json. Each scanned file counts toward the product with the longest
+matching path. Products with no scanned file are left out. No owners or
+absolute paths. With --previous (the inventory in live), also writes
+holdings_changes.md to --out: files and TB per product, old and new.
 
-Example:
+Usually run by slurm/build_holdings.sbatch (scripts/submit_holdings_build.sh;
+docs/audit-runbook.md, "8c. Store inventory"). By hand:
     uv run scripts/summarize_other.py --scan $R/scan_era5 --scan $R/scan_ocean \\
         --depth era5=3 --out $R/inventory \\
-        --products manifests/catalogs.yaml --site-json site/data/holdings.json
+        --products manifests/catalogs.yaml --site-json $R/whoi_holdings.json \\
+        --previous /proj/cmip6/catalog/live/whoi_holdings.json
 """
 
 from __future__ import annotations
@@ -192,6 +197,40 @@ def site_json(df: pl.DataFrame) -> dict:
     }
 
 
+def holdings_changes(old: dict, new: dict) -> pl.DataFrame:
+    """Files and TB per product in two site inventories (``site_json``
+    output), with ``status``: added, removed, changed or same."""
+    o, n = old.get("products", {}), new.get("products", {})
+    rows = []
+    for k in sorted(set(o) | set(n)):
+        a, b = o.get(k, {}), n.get(k, {})
+        if k not in o:
+            status = "added"
+        elif k not in n:
+            status = "removed"
+        else:
+            status = "same" if a == b else "changed"
+        rows.append(
+            {
+                "product": k,
+                "status": status,
+                "files_old": a.get("n_files"),
+                "files_new": b.get("n_files"),
+                "tb_old": a.get("size_tb"),
+                "tb_new": b.get("size_tb"),
+            }
+        )
+    schema = {
+        "product": pl.String,
+        "status": pl.String,
+        "files_old": pl.Int64,
+        "files_new": pl.Int64,
+        "tb_old": pl.Float64,
+        "tb_new": pl.Float64,
+    }
+    return pl.DataFrame(rows, schema=schema)
+
+
 def to_markdown(df: pl.DataFrame) -> str:
     cols = df.columns
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
@@ -223,10 +262,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--products", help="catalogs.yaml (needed for --site-json)")
     ap.add_argument("--site-json", help="write the site inventory JSON here")
+    ap.add_argument(
+        "--previous",
+        help="site inventory to compare with (catalog/live/whoi_holdings.json); "
+        "writes holdings_changes.md in --out",
+    )
     ap.add_argument("--root", default=DEFAULT_DATA_ROOT, help="data root prefix")
     args = ap.parse_args(argv)
     if bool(args.site_json) != bool(args.products):
         ap.error("--site-json and --products go together")
+    if args.previous and not args.site_json:
+        ap.error("--previous needs --site-json")
     per, default = _depths(args.depth)
     try:
         lf = with_product(load(args.scan), per, default)
@@ -244,10 +290,21 @@ def main(argv: list[str] | None = None) -> int:
         info = product_info(args.products, args.root)
         paths = {k: v["path"] for k, v in info.items() if v["path"]}
         site = site_holdings(lf, paths, args.root)
-        Path(args.site_json).write_text(json.dumps(site_json(site), indent=2) + "\n")
+        new = site_json(site)
+        Path(args.site_json).write_text(json.dumps(new, indent=2) + "\n")
         missing = sorted(set(paths) - set(site["product"]))
         if missing:
             print(f"site json: no scanned files for {missing}", file=sys.stderr)
+        if args.previous:
+            old = json.loads(Path(args.previous).read_text())
+            ch = holdings_changes(old, new)
+            head = (
+                f"Site inventory: {args.previous} (generated {old.get('generated')})"
+                f" -> {args.site_json} (generated {new['generated']})\n\n"
+            )
+            (out / "holdings_changes.md").write_text(head + to_markdown(ch))
+            with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=200):
+                print(ch.filter(pl.col("status") != "same"), file=sys.stderr)
     with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=200):
         print(
             inv.select(

@@ -5,7 +5,8 @@ store.qmd prints ``page(".")`` from an executed cell (``output: asis``), after
 summarize_catalog.py has written site/data/. Reads, relative to the site dir:
     data/products.json      catalogued totals (stats) and every product
     data/holdings.json      inventory of the products not in the catalog
-                            (summarize_other.py --site-json); optional
+                            (catalog/live/whoi_holdings.json, copied by the
+                            site build); optional
     data/site_config.json   catalog version; optional
 
 Missing products.json gives a short note instead of the tables, so the site

@@ -20,8 +20,10 @@ uv run quarto render site      # or: uv run quarto preview site
   `summarize_catalog.py` (above; `variables.json`, the store vocabulary for
   the Variables page and the browser's search, is empty without `--vocab`)
   and `site_config.json` from the pre-render
-  step. The exception is `holdings.json` (Products and Store contents pages), which comes
-  from an occasional inventory scan via `summarize_other.py` and is committed. For a quick preview without
+  step. `holdings.json` (Products and Store contents pages) is the store
+  inventory, which the site build copies from
+  `catalog/live/whoi_holdings.json` (`docs/audit-runbook.md` 8c); for a
+  local preview copy it by hand, or leave it out. For a quick preview without
   the store, build it from the test fixtures:
   `uv run scripts/summarize_catalog.py --catalog tests/fixtures/sample_catalog.csv --catalog tests/fixtures/whoi_20crv3.csv --products manifests/catalogs.yaml --vocab tests/fixtures/whoi_cmip_vocabulary.csv --out site/data`
 - The dataset browser (`browse.qmd`) is a plain ES module, `js/browse.js`,

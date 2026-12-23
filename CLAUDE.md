@@ -90,7 +90,7 @@ uv run scripts/summarize_catalog.py --catalog $L/whoi_cmip6.csv --catalog $L/who
 # add --vocab $L/whoi_cmip_vocabulary.csv once the vocabulary is in live
 # non-CMIP6 products (era5, glorys12v1, bran2020, ...; docs/audit-runbook.md
 # "Non-CMIP6 trees"): add --catalog $L/whoi_<output>.csv for each one enabled
-# in manifests/catalogs.yaml. site/data/holdings.json (Products and Store contents pages)
-# comes from summarize_other.py --site-json after an inventory scan
+# in manifests/catalogs.yaml. site/data/holdings.json (Products and Store contents pages):
+# cp $L/whoi_holdings.json site/data/holdings.json (store inventory; audit-runbook 8c)
 uv run quarto render site
 ```

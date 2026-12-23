@@ -15,9 +15,12 @@ approval, apply (`docs/audit-runbook.md`). Remove an item when it is done.
   their citations, that Store contents totals look right, and that a HYCOM or
   ECCO dataset page shows the Notes block with the open options (last
   release `20261207T221423Z`; page check still to do).
-- [ ] **Generate `site/data/holdings.json`** (file counts of the uncatalogued products on Products and Store contents):
-  `summarize_other.py --products manifests/catalogs.yaml --site-json
-  site/data/holdings.json` on the X4 scans (`runs/2026-11-14_X4`), then commit.
+- [ ] **Store inventory in `live`** (`docs/audit-runbook.md` 8c): seed
+  `catalog/live/whoi_holdings.json` from
+  `runs/2026-11-17_holdings/whoi_holdings.json` so site builds keep the
+  counts, then run `scripts/submit_holdings_build.sh` (the November counts
+  predate the ORAS5 extraction and the ERA5 variable changes), review
+  `holdings_changes.md`, promote and rebuild the site.
 - [ ] **Licences and citations** (`manifests/catalogs.yaml`, marked FILL IN or
   CONFIRM): licence for `soda3122`, `bran2020`, `hycom_gofs30/31`, `eccov5`,
   `prism`, `oras5`, `cfsr932`; confirm the draft citations and the ERA5 DOIs

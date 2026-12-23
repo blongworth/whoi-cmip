@@ -21,7 +21,9 @@
 #SBATCH --job-name=scan_holdings
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
-#SBATCH --time=12:00:00
+# Longest task so far 2 min 13 s (94 tasks, CMIP6 and non-CMIP6, 2026-11);
+# 1 h schedules sooner than the old 12 h and still leaves a wide margin.
+#SBATCH --time=01:00:00
 #SBATCH --output=logs/scan_holdings_%A_%a.out
 
 set -euo pipefail

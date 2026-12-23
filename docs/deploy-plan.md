@@ -45,9 +45,11 @@ ncinfo row are left out
 one `--catalog` per enabled product's CSV plus `--products
 manifests/catalogs.yaml` for the dataset pages' citations and the Other
 holdings page. That page (`site/holdings.qmd`) lists the products that are
-not catalogued; its file counts (`site/data/holdings.json`) come from
-`summarize_other.py --site-json` and change only when the inventory is
-re-run.
+not catalogued; its file counts come from the store inventory
+(`catalog/live/whoi_holdings.json`, built by
+`scripts/submit_holdings_build.sh` and promoted by hand like a catalog;
+`docs/audit-runbook.md` 8c), which the site build copies to
+`site/data/holdings.json`.
 
 **Data updates** (found 2026-11-18). This plan rebuilds catalogs from what
 is on the store. Fetching new data is separate: ERA5 has a monthly update

@@ -121,6 +121,11 @@ Credentials, by name only (never in the repo, logs or chat):
 - **Rebuild and promote a catalog:** `slurm/build_catalog.sbatch`, then
   `scripts/promote_catalog.py` (dry run, then `--execute`), then the store
   vocabulary and a site build: `docs/audit-runbook.md` 8 and 8b.
+- **Refresh the store inventory** (files and TB on the Products and Store
+  contents pages): `scripts/submit_holdings_build.sh`, review
+  `holdings_changes.md`, promote `whoi_holdings.json` to `live` by hand,
+  build the site. After store changes to a non-CMIP6 product, and monthly
+  after the ERA5 update: `docs/audit-runbook.md` 8c.
 - **Add a product:**
   1. write `manifests/products/<product>.yaml` (copy a similar one);
   2. `plan_product.py`, review `plan.md`;
@@ -130,7 +135,8 @@ Credentials, by name only (never in the repo, logs or chat):
   5. add or enable the product in `manifests/catalogs.yaml` (citation and
      licence filled in);
   6. build, check and promote its catalog;
-  7. build the site.
+  7. refresh the store inventory (8c), so the product has file counts;
+  8. build the site.
 
   Worked example: `docs/audit-runbook.md`, "Adding a reanalysis product".
 - **Repair CMIP6 files from ESGF:** `docs/audit-runbook.md` 3b-7.
@@ -208,8 +214,9 @@ docs/            runbooks, plans, findings (index below)
 `download_product`, `plan_moves`, `apply_moves`, `rollback_moves`,
 `compare_refresh`, `expire_rolling`, `rolling_newest`, `check_nc` (ncinfo
 for generic catalogs), `build_catalog`, `check_catalog`, `promote_catalog`,
-`enabled_catalogs`, `summarize_catalog`, `summarize_other` (site
-`holdings.json`), `write_site_config`, `localize_site_scripts` (Quarto
+`enabled_catalogs`, `summarize_catalog`, `summarize_other` (store
+inventory `whoi_holdings.json`), `submit_holdings_build.sh` (rebuilds it),
+`write_site_config`, `localize_site_scripts` (Quarto
 post-render), `publish_site.sh`, `submit_site_build.sh`, `schedule.sh`,
 `build_vocab`, `scan_var_attrs`, `fetch_vocab_sources`, `vendor_js`, and
 `make_sample_catalog` (small catalog for development). `tmux-cmip.sh` is a

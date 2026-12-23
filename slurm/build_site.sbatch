@@ -19,6 +19,9 @@
 # /proj/cmip6/catalog/live/whoi_<name>.csv; a missing one fails the job).
 # Override with names, with or without the whoi_ prefix:
 #   scripts/submit_site_build.sh --export=ALL,CATALOGS="cmip6 20crv3"
+# Also read from live when present: whoi_cmip_vocabulary.csv (store
+# vocabulary) and whoi_holdings.json (store inventory, copied to
+# site/data/holdings.json).
 #
 #SBATCH --job-name=cmip-site
 #SBATCH --cpus-per-task=2
@@ -66,6 +69,16 @@ catalog_version=$(date -u -r "$newest" +%F)
 echo "catalog_version: $catalog_version ($newest)"
 
 uv run scripts/summarize_catalog.py "${args[@]}" --products manifests/catalogs.yaml --out site/data
+# store inventory (scripts/submit_holdings_build.sh, promoted by hand): files
+# and TB per product on the Products and Store contents pages; without it they
+# are left out. Only the live copy is used, never one left in site/data.
+rm -f site/data/holdings.json
+if [[ -f $L/whoi_holdings.json ]]; then
+  cp "$L/whoi_holdings.json" site/data/holdings.json
+  echo "holdings: $L/whoi_holdings.json"
+else
+  echo "no $L/whoi_holdings.json: building without store file counts" >&2
+fi
 saved=$(mktemp)
 out=$(mktemp -d "${TMPDIR:-/tmp}/cmip-site.XXXXXX")
 chmod 755 "$out" # mktemp -d is 700; publish copies this mode to the release dir

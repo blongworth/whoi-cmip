@@ -8,8 +8,9 @@
 //                     (title, kind, realm, domain, ..., citation) and, for
 //                     catalogued products, stats (datasets, files, GB,
 //                     frequencies, years, variables)
-//   holdings.json     summarize_other.py --site-json: files and TB of the
-//                     products not in the catalog (optional)
+//   holdings.json     store inventory (catalog/live/whoi_holdings.json, copied
+//                     by the site build; summarize_other.py --site-json):
+//                     files and TB per non-CMIP6 product (optional)
 //   variables.json    store vocabulary: long and standard names, for search
 //                     (optional)
 //   site_config.json  vast_prefix

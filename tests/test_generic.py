@@ -1120,6 +1120,29 @@ def test_site_holdings_json(other, tmp_path):
     assert rows["bran2020"]["n_nc"] == 2
     assert "owners" not in gl and str(other.root) not in site.read_text()
 
+    # --previous: compare with the inventory in live
+    prev = tmp_path / "previous.json"
+    old = {"generated": "2026-01-01", "products": dict(rows)}
+    old["products"]["gone"] = {"n_files": 3, "size_tb": 0.1}
+    old["products"]["bran2020"] = {**rows["bran2020"], "n_files": 1}
+    del old["products"]["prism"]
+    prev.write_text(json.dumps(old))
+    with pytest.raises(SystemExit):  # needs --site-json
+        summarize_other.main([*args, "--previous", str(prev)])
+    assert (
+        summarize_other.main(
+            [*args, "--products", str(products), "--site-json", str(site)]
+            + ["--previous", str(prev)]
+        )
+        == 0
+    )
+    md = (tmp_path / "inv" / "holdings_changes.md").read_text()
+    assert "generated 2026-01-01" in md
+    assert "| gone | removed | 3 |" in md
+    assert "| prism | added |" in md
+    assert "| bran2020 | changed | 1 |" in md
+    assert "| glorys12v1 | same |" in md
+
     info = summarize_catalog.product_info(products, str(other.root))
     assert info["prism_bil"]["catalogued"] is False
     assert info["prism_bil"]["path"] == "prism/bil"

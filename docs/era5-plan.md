@@ -138,12 +138,12 @@ as a job (header reads take minutes):
 
 ```bash
 # monthly means 2022-2025 (2022 is the first new-CDS year)
-sbatch --time=2:00:00 --output=logs/era5_audit_mon_%j.out --wrap "uv run scripts/plan_product.py \
+sbatch --time=2:00:00 --output=/proj/cmip6/logs/era5_audit_mon_%j.out --wrap "uv run scripts/plan_product.py \
     --product $P --store-root $STORE --out $R/audit-mon --fetch-out $R/fetch-mon.yaml \
     --group single-levels/monthly-means --group pressure-levels/monthly-means \
     --window 2022-01-01 2025-12-31 --check-expver"
 # 1hr, the 7 variables held to 2025
-sbatch --time=4:00:00 --output=logs/era5_audit_1hr_%j.out --wrap "uv run scripts/plan_product.py \
+sbatch --time=4:00:00 --output=/proj/cmip6/logs/era5_audit_1hr_%j.out --wrap "uv run scripts/plan_product.py \
     --product $P --store-root $STORE --out $R/audit-1hr --fetch-out $R/fetch-1hr.yaml \
     --group single-levels/1hr --window 2023-01-01 2025-12-31 --check-expver \
     --variable 10m_u_component_of_wind --variable 10m_v_component_of_wind \
@@ -169,7 +169,7 @@ After the maintainer says go, download each fetch manifest as a job:
 
 ```bash
 for f in mon 1hr; do
-sbatch --time=1-00:00:00 --output=logs/era5_dl_${f}_%j.out --wrap "uv run scripts/download_product.py \
+sbatch --time=1-00:00:00 --output=/proj/cmip6/logs/era5_dl_${f}_%j.out --wrap "uv run scripts/download_product.py \
     --fetch $R/fetch-$f.yaml --staging-root $S --log $R/download-$f.parquet --workers 4 --execute"
 done
 ```
@@ -194,7 +194,7 @@ reviews, approves, applies (`apply_moves.py --limit 2` first, then all).
 ### 1c. Rebuild the catalog
 
 ```bash
-sbatch --cpus-per-task=8 --mem=16G --time=4:00:00 --output=logs/era5_catalog_%j.out --wrap "\
+sbatch --cpus-per-task=8 --mem=16G --time=4:00:00 --output=/proj/cmip6/logs/era5_catalog_%j.out --wrap "\
 uv run scripts/build_catalog.py --manifest manifests/catalogs.yaml --product era5 \
     --out $R/catalog --jobs 8 && mkdir -p $R/catalog/checks && \
 uv run scripts/check_catalog.py --catalog $R/catalog/whoi_era5.json \
@@ -257,7 +257,7 @@ Batches, one job each, in this order. Use the monthly job script with
 stops after planning the installs:
 
 ```bash
-sbatch --export=ALL,PRODUCT=era5,STAMP=<stamp>,PLAN_ARGS="--window <start> <end> --group <group>" \
+sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,PRODUCT=era5,STAMP=<stamp>,PLAN_ARGS="--window <start> <end> --group <group>" \
     slurm/update_product.sbatch
 ```
 
@@ -349,7 +349,7 @@ files, and the 47 current-year monthly-means files are replaced (reviewed).
    `scrontab` is disabled on hydra).
 3. Each month after: read `report.md`; replacements always wait for review.
 
-Open (maintainer): service account for the job; quarantine retention
+Open (maintainer): service account for the job (`docs/service-account.md`); quarantine retention
 (grows ~3 GB a month from year-file replacements).
 
 ## Phase 4: separate ERA5T store (only if PIs want it)

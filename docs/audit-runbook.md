@@ -2,7 +2,9 @@
 
 Commands for the HPC steps, in order. Every data-touching script is
 read-only or dry-run by default. Keep each level's outputs in
-`runs/<date>_<level>/` (gitignored) so levels can be compared.
+`/proj/cmip6/updates/audit/<date>_<level>/` so levels can be compared.
+References to `runs/...` in older notes mean the same directories in the
+clone they were first written to (`docs/service-account.md`, section 3).
 
 Record anything the runs turn up in `audit-findings.md`.
 
@@ -20,7 +22,7 @@ Set these in every new shell (an unset `$R` expands to `/scan` and fails):
 
 ```bash
 export ROOT=/proj/cmip6/data/cmip6
-export R=runs/$(date +%F)_L1     # _L2, _L3, ... for later levels
+export R=/proj/cmip6/updates/audit/$(date +%F)_L1     # _L2, _L3, ... for later levels
 mkdir -p $R
 ```
 
@@ -42,6 +44,7 @@ export PATH="$HOME/.local/bin:$PATH"
 # If home quota is small, keep uv's cache and Pythons in project space:
 # export UV_CACHE_DIR=<project space>/uv-cache
 # export UV_PYTHON_INSTALL_DIR=<project space>/uv-python
+umask 002   # group-writable output on /proj/cmip6
 export UV_LINK_MODE=copy   # cache and repo on different filesystems: copy, don't warn
 SH
 source ~/.bashrc && uv --version
@@ -70,8 +73,7 @@ SPLIT="CMIP:CMIP/EC-Earth-Consortium"; args=(); IFS=: read -ra d <<< "$SPLIT"
 for x in "${d[@]}"; do args+=(--split "$x"); done
 uv run scripts/audit/scan_holdings.py --root $ROOT --list-shards "${args[@]}"   # review
 N=$(uv run scripts/audit/scan_holdings.py --root $ROOT --list-shards "${args[@]}" | wc -l)
-mkdir -p logs
-sbatch --array=0-$((N - 1))%20 --export=ALL,ROOT=$ROOT,OUT=$PWD/$R/scan,SPLIT="$SPLIT" \
+sbatch -o /proj/cmip6/logs/%x_%A_%a.out --array=0-$((N - 1))%20 --export=ALL,ROOT=$ROOT,OUT=$R/scan,SPLIT="$SPLIT" \
     slurm/scan_holdings.sbatch
 ```
 
@@ -113,7 +115,7 @@ it in `detail`.
 
 ```bash
 uv run scripts/audit/cmip6_issues.py --scan $R/scan --ncinfo $R/ncinfo --gaps $R/gaps \
-    --out runs/$(date +%F)_repair0      # issues.parquet + issues.md
+    --out /proj/cmip6/updates/audit/$(date +%F)_repair0      # issues.parquet + issues.md
 ```
 
 ## 4. ESGF (DTN; needs outbound HTTPS)
@@ -195,7 +197,7 @@ Over ~5 GB, submit the `--execute` step instead (same as for products;
 re-submit to resume):
 
 ```bash
-sbatch --export=ALL,REPAIRS=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=$R/download.parquet \
+sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,REPAIRS=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=$R/download.parquet \
     slurm/download_esgf.sbatch
 ```
 
@@ -261,7 +263,7 @@ uv run scripts/audit/download_globus.py status --tasks $R/globus_tasks.parquet
 # all tasks SUCCEEDED or FAILED (finalize refuses while one runs):
 uv run scripts/audit/download_globus.py finalize $G --tasks $R/globus_tasks.parquet --log $R/download.parquet
 # large batches: check status first, then
-sbatch --export=ALL,MANIFEST_ARG=--repairs,MANIFEST=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=$R/download.parquet \
+sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,MANIFEST_ARG=--repairs,MANIFEST=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=$R/download.parquet \
     slurm/finalize_globus.sbatch
 # the HTTPS remainder, if any, as usual:
 uv run scripts/audit/download_esgf.py --repairs manifests/repairs/<date>-https.yaml ...
@@ -271,7 +273,7 @@ A failed task leaves files without a `.part` or with a partial one; resubmit
 (`submit` again: done files are skipped), then `finalize` again. Files that
 fail `finalize` stay as `.bad`, as with HTTPS.
 
-Rollout ladder (outputs in `runs/<date>_G*`; record results in
+Rollout ladder (outputs in `/proj/cmip6/updates/cmip6/<date>_G*`; record results in
 `audit-findings.md`):
 
 | Level | Target | Gate |
@@ -319,9 +321,8 @@ and a log write on VAST). Run the dry run and `--limit 2` on the login node,
 then submit the rest as a job, from the repo root:
 
 ```bash
-mkdir -p logs
 sbatch --job-name=apply_moves --cpus-per-task=1 --mem=4G --time=04:00:00 \
-    --output=logs/apply_moves_%j.log --wrap \
+    --output=/proj/cmip6/logs/apply_moves_%j.log --wrap \
     "uv run --frozen scripts/apply_moves.py --manifest $M --log $R/moves.jsonl --execute"
 ```
 
@@ -359,7 +360,7 @@ CESM output (decision 2026-11-30). Check the prefixes first: every
 `bad_filename` dir under `CMIP/NCAR` should be one of them.
 
 ```bash
-S=runs/2026-11-12_L4/scan; D=$(date +%F)
+S=/proj/cmip6/updates/audit/2026-11-12_L4/scan; D=$(date +%F); R=/proj/cmip6/updates/cesm/$D
 uv run python -c "
 import polars as pl
 h = pl.scan_parquet('$S/holdings_*.parquet').filter(pl.col('rel_path').str.starts_with('CMIP/NCAR/'))
@@ -367,9 +368,9 @@ print(h.with_columns(top=pl.col('rel_path').str.split('/').list.slice(0, 3).list
       .group_by('top', 'drs_status').len().sort('top').collect())"
 uv run scripts/plan_moves.py relocate --scan $S \
     --prefix CMIP/NCAR/LENS --prefix CMIP/NCAR/CESM_HR --prefix CMIP/NCAR/CESM2-LE \
-    --dst-root /proj/cmip6/data/cesm --out manifests/moves/$D-cesm.yaml
+    --dst-root /proj/cmip6/data/cesm --run-dir $R --out manifests/moves/$D-cesm.yaml
 # review the .parquet report (all planned); the maintainer sets approved_by / approved_on
-uv run scripts/apply_moves.py --manifest manifests/moves/$D-cesm.yaml --log runs/${D}_cesm/moves.jsonl
+uv run scripts/apply_moves.py --manifest manifests/moves/$D-cesm.yaml   # logs to $R/$D-cesm.jsonl
 uv run scripts/apply_moves.py ... --execute --limit 2     # then the rest
 ```
 
@@ -410,15 +411,15 @@ L=/proj/cmip6/catalog/live; C=whoi_glorys12v1; REP=$R/check_glorys12v1.json
 uv run scripts/promote_catalog.py --name $C --report $REP --accept-failed data_vars
 uv run scripts/promote_catalog.py --name $C --report $REP --accept-failed data_vars --execute
 i=$(uv run scripts/enabled_catalogs.py | grep -nx $C | cut -d: -f1)
-J=$(sbatch --parsable --array=$((i - 1)) --export=ALL,OUT=$PWD/runs/vocab \
+J=$(sbatch -o /proj/cmip6/logs/%x_%A_%a.out --parsable --array=$((i - 1)) --export=ALL,OUT=/proj/cmip6/catalog/vocab-cache \
     slurm/scan_var_attrs.sbatch)
-sbatch --dependency=afterok:$J \
-    --export=ALL,VAR_ATTRS=$PWD/runs/vocab,OUT=$PWD/runs/$(date +%F)_vocab \
+sbatch -o /proj/cmip6/logs/%x_%j.out --dependency=afterok:$J \
+    --export=ALL,OUT=/proj/cmip6/updates/audit/$(date +%F)_vocab \
     slurm/build_vocab.sbatch
-# review runs/<date>_vocab/whoi_cmip_vocabulary_report.json, then
-V=runs/$(date +%F)_vocab/whoi_cmip_vocabulary.csv
+# review the vocab run directory's whoi_cmip_vocabulary_report.json, then
+V=/proj/cmip6/updates/audit/$(date +%F)_vocab/whoi_cmip_vocabulary.csv
 cp $V $L/.whoi_cmip_vocabulary.csv.tmp && mv $L/.whoi_cmip_vocabulary.csv.tmp $L/whoi_cmip_vocabulary.csv
-sbatch slurm/build_site.sbatch
+wcmip site --submit
 ```
 
 ## 8b. Store vocabulary
@@ -443,16 +444,17 @@ uv run scripts/fetch_vocab_sources.py
 uv run scripts/fetch_vocab_sources.py --write   # --cmor-tag 6.9.33 --cf-version 95
 
 # headers of one file per variable key, one array task per live catalog.
-# Keep runs/vocab between runs: only new variables are opened.
+# `wcmip vocab --submit` does both steps. The cache is kept between runs: only
+# new variables are opened.
 N=$(uv run scripts/enabled_catalogs.py | wc -l)
-J=$(sbatch --parsable --array=0-$((N - 1)) --export=ALL,OUT=$PWD/runs/vocab \
+J=$(sbatch -o /proj/cmip6/logs/%x_%A_%a.out --parsable --array=0-$((N - 1)) --export=ALL,OUT=/proj/cmip6/catalog/vocab-cache \
     slurm/scan_var_attrs.sbatch)
-sbatch --dependency=afterok:$J \
-    --export=ALL,VAR_ATTRS=$PWD/runs/vocab,OUT=$PWD/runs/$(date +%F)_vocab \
+sbatch -o /proj/cmip6/logs/%x_%j.out --dependency=afterok:$J \
+    --export=ALL,OUT=/proj/cmip6/updates/audit/$(date +%F)_vocab \
     slurm/build_vocab.sbatch
 ```
 
-Review `runs/<date>_vocab/whoi_cmip_vocabulary_report.json`. Its lists:
+Review `/proj/cmip6/updates/audit/<date>_vocab/whoi_cmip_vocabulary_report.json`. Its lists:
 
 - `undefined`: no long name or standard name.
 - `nc_check`: files whose units differ from the official definition.
@@ -482,7 +484,7 @@ promoting a catalog with new variables (section 8, "Promoting a catalog"). `chec
 product and `listed` holding in `manifests/catalogs.yaml`, for the site's
 Products and Store contents pages (the latter shows its `generated` date).
 It is handled like a catalog: built from a read-only scan into
-`runs/<date>_holdings/`, reviewed, then promoted by hand to `catalog/live`.
+`/proj/cmip6/updates/audit/<date>_holdings/`, reviewed, then promoted by hand to `catalog/live`.
 `slurm/build_site.sbatch` copies it from `live` to `site/data/holdings.json`.
 Without it in `live`, those pages leave the counts out. It is not in git.
 
@@ -491,8 +493,8 @@ Rebuild:
 ```bash
 scripts/submit_holdings_build.sh      # every non-CMIP6 tree; cmip6 is never scanned
 # one array per tree (slurm/scan_holdings.sbatch, stat only), then
-# slurm/build_holdings.sbatch once all succeed; log: logs/holdings_<job>.log
-R=runs/$(date +%F)_holdings
+# slurm/build_holdings.sbatch once all succeed; log: wcmip logs cmip-holdings
+R=/proj/cmip6/updates/audit/$(date +%F)_holdings
 less $R/inventory/holdings_changes.md   # old vs new files and TB per product
 L=/proj/cmip6/catalog/live
 cp $R/whoi_holdings.json $L/.whoi_holdings.json.tmp && mv $L/.whoi_holdings.json.tmp $L/whoi_holdings.json
@@ -506,7 +508,7 @@ array per tree with `%20` concurrency.
 Before promoting, check `holdings_changes.md`:
 
 - `removed`: the product had files and now has none. Usually a tree
-  missing from the scan or a failed shard (`logs/scan_holdings_*`); do not
+  missing from the scan or a failed shard (`/proj/cmip6/logs/scan_holdings_*`); do not
   promote unless the product really left the store.
 - `added`: a new product in `catalogs.yaml`, or a tree scanned for the first
   time.
@@ -545,7 +547,7 @@ note when a fetch is over the limit).
 
 ```bash
 tmux new -s 20crv3            # detach: Ctrl-b d   reattach: tmux attach -t 20crv3
-D=$(date +%F); R=runs/${D}_20crv3; F=manifests/fetch/${D}-20crv3.yaml
+D=$(date +%F); R=/proj/cmip6/updates/20crv3/$D; F=manifests/fetch/${D}-20crv3.yaml
 STORE=/proj/cmip6/data; STAGING=/proj/cmip6/tmp/staging
 
 # 1. Plan (read-only: one listing per dir, a HEAD per file, stat of the store).
@@ -559,9 +561,8 @@ uv run scripts/download_product.py --fetch $F --staging-root $STAGING --log $R/d
 #    <= 5 GB: run it here
 uv run scripts/download_product.py --fetch $F --staging-root $STAGING --log $R/download.parquet --execute
 #    > 5 GB: submit instead (resubmit to resume after a timeout)
-mkdir -p logs
-sbatch --export=ALL,FETCH=$F,STAGING=$STAGING,LOG=$R/download.parquet slurm/download_product.sbatch
-squeue --me; tail -f logs/download_product_<jobid>.out
+sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,FETCH=$F,STAGING=$STAGING,LOG=$R/download.parquet slurm/download_product.sbatch
+squeue --me; tail -f /proj/cmip6/logs/download_product_<jobid>.out
 
 # 3. Plan the install (writes an UNAPPROVED move manifest; touches no data)
 uv run scripts/plan_moves.py install --fetch $F --staging-root $STAGING \
@@ -645,7 +646,7 @@ login node and a compute node: `curl -sI https://opendap.earthdata.nasa.gov/
 | head -1`.
 
 ```bash
-D=$(date +%F); R=runs/${D}_merra2; F=manifests/fetch/${D}-merra2.yaml
+D=$(date +%F); R=/proj/cmip6/updates/merra2/$D; F=manifests/fetch/${D}-merra2.yaml
 STORE=/proj/cmip6/data; STAGING=/proj/cmip6/tmp/staging
 # L1: one variable, two years (24 small files). Check units (they are CMR's
 # metadata until a file confirms them), attributes, and the flux sign.
@@ -745,8 +746,8 @@ uv run scripts/plan_product.py --product manifests/products/era5.yaml \
 uv run scripts/download_product.py --fetch $R/fetch.yaml --staging-root $S \
     --log $R/download-dry.parquet
 # the whole run as a job (resubmit with the same STAMP to resume):
-sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch
-sbatch --export=ALL,PRODUCT=era5,STAMP=2026-12-08 slurm/update_product.sbatch
+sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,PRODUCT=era5 slurm/update_product.sbatch
+sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,PRODUCT=era5,STAMP=2026-12-08 slurm/update_product.sbatch
 ```
 
 Rollout ladder (L0-L3 done by 2026-12-23; L4 is next, `docs/era5-plan.md` phase 3):
@@ -766,7 +767,7 @@ and catalogued **in place** (no moves; reorg ideas go to `audit-findings.md`
 as proposals). Results: `audit-findings.md`, "Non-CMIP6 holdings". Never scan
 with a root above one tree (`data/cmip6` must not be walked again).
 
-Ladder (outputs in `runs/<date>_X<level>/`):
+Ladder (outputs in `/proj/cmip6/updates/audit/<date>_X<level>/`):
 
 | Level | Target | Gate |
 |---|---|---|
@@ -776,7 +777,7 @@ Ladder (outputs in `runs/<date>_X<level>/`):
 | X4 | all four trees, Slurm arrays | — |
 
 ```bash
-D=/proj/cmip6/data; R=runs/$(date +%F)_X4; mkdir -p $R
+D=/proj/cmip6/data; R=/proj/cmip6/updates/audit/$(date +%F)_X4; mkdir -p $R
 for T in era5 ocean_reanalysis cmems prism; do
   uv run scripts/audit/scan_holdings.py --root $D/$T --list-shards; done
 # era5: split so shards are products; split further if one is slow

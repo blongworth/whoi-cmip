@@ -17,7 +17,7 @@ and the build phases (T1-T3): `docs/archive/era5t-plan.md`. Open items:
 | Schedule | Mondays 03:00 UTC, cron on hydra-l1 (`slurm/schedule.cron`, installed by `scripts/schedule.sh`) |
 | Run dirs | `/proj/cmip6/updates/era5t/<ISO week>/` (`report.md` first) |
 | Staging | `/proj/cmip6/tmp/staging/era5t/<ISO week>/` |
-| Logs | `logs/cron.log` (the submit), `logs/update_era5t_<job id>.out` (the job) |
+| Logs | `/proj/cmip6/logs/`: `cron.log` (the submit), `update_era5t_<job id>.out` (the job); `wcmip logs era5t` |
 | Failure mail | Slurm mails `$CMIP_NOTIFY_EMAIL` (set in `~/.bashrc`; written into the cron line) |
 | Credentials | `~/.cdsapirc` (mode 600) of the account that owns the crontab |
 | On disk | ~85 GB (2026-12-28), no quarantine |
@@ -117,15 +117,15 @@ Read `report.md` in `/proj/cmip6/updates/era5t/<ISO week>/`, then:
 | replacement moves waiting for review | Refresh difference: read `refresh.md`; **reviewed replace path** (`plan_moves.py replace` output, approve, `apply_moves.py`). |
 | expiry problem | Read `expire.md` and the job log (`kept ...` lines). Nothing was deleted that failed its re-check. |
 | check_catalog failed / promote refused | Live catalog unchanged. Read `catalog/checks/whoi_era5t.json`. Live files from before are in `catalog/live-before/`. |
-| **STALE** | No new hourly day for 16+ days: look at the last few run dirs and `logs/cron.log` (is cron still submitting?). |
-| no `report.md` | The job died early or hit the time limit: `logs/update_era5t_<id>.out`. |
+| **STALE** | No new hourly day for 16+ days: look at the last few run dirs and `/proj/cmip6/logs/cron.log` (is cron still submitting?). |
+| no `report.md` | The job died early or hit the time limit: `/proj/cmip6/logs/update_era5t_<id>.out`. |
 
 Resubmit in the same week (the ISO-week `STAMP` resumes: the plan and
 staged files are reused):
 
 ```bash
 cd ~/whoi-cmip && mkdir -p logs
-sbatch --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
+sbatch -o /proj/cmip6/logs/%x_%j.out --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
 ```
 
 `MODE=update` skips the refresh compare. There is no dry run of the whole

@@ -46,24 +46,41 @@ dry run by default.
 | Job | Trigger | Entry point | Writes | On failure |
 |---|---|---|---|---|
 | ERA5T rolling archive | cron, Mondays 03:00 UTC, hydra-l1 | `slurm/update_era5t.sbatch` (installed by `scripts/schedule.sh` from `slurm/schedule.cron`) | `/proj/cmip6/updates/era5t/<ISO week>/` (incl. `report.md`), `data/era5t`, `catalog/live/whoi_era5t.*` | Slurm mails `$CMIP_NOTIFY_EMAIL`; see `docs/runbook-era5t.md` |
-| ERA5 monthly update | by hand for now (cron line commented out in `slurm/schedule.cron`) | `sbatch --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,PRODUCT=era5 slurm/update_product.sbatch` | `/proj/cmip6/updates/era5/<date>/`, additions in `data/`, `catalog/live/whoi_era5.*` | `docs/era5-plan.md`, `docs/audit-runbook.md` "Updating ERA5" |
-| Catalog rebuild | by hand | `slurm/build_catalog.sbatch`, then `scripts/promote_catalog.py` | `$OUT` (e.g. `runs/<date>_catalog`, see the job header), then `catalog/live` | `docs/audit-runbook.md` 8 |
-| Site build and publish | by hand | `scripts/submit_site_build.sh` (wraps `slurm/build_site.sbatch`) | `/proj/cmip6/site/releases/<stamp>/`, `LATEST` | `docs/runbook-site.md` |
+| ERA5 monthly update | by hand for now (cron line commented out in `slurm/schedule.cron`) | `wcmip update era5 --submit` (`slurm/update_product.sbatch`) | `/proj/cmip6/updates/era5/<date>/`, additions in `data/`, `catalog/live/whoi_era5.*` | `docs/era5-plan.md`, `docs/audit-runbook.md` "Updating ERA5" |
+| Catalog rebuild | by hand | `wcmip catalog build` (`slurm/build_catalog.sbatch`), then `wcmip catalog promote` | `/proj/cmip6/updates/<product>/<date>_catalog/`, then `catalog/live` | `docs/audit-runbook.md` 8 |
+| Site build and publish | by hand | `wcmip site --submit` (`scripts/submit_site_build.sh`, `slurm/build_site.sbatch`) | `/proj/cmip6/site/releases/<stamp>/`, `LATEST` | `docs/runbook-site.md` |
 | Site pull | systemd timer on the VM, every 15 min | `infra/vm/pull_site.sh` | `/srv/cmip/{staging,current}` | `journalctl -u cmip-pull`; `docs/runbook-site.md` |
 
 How often the non-CMIP6 catalogs are rebuilt (on a schedule or on demand) is
 not decided yet (`docs/todo.md`, "Data updates").
 
 Failure mail: Slurm here has no mail domain, so a job mails no one unless it
-is submitted with `--mail-user`. The cron lines and
-`scripts/submit_site_build.sh` add it; for any other `sbatch` by hand, add
-`--mail-user=$CMIP_NOTIFY_EMAIL`.
+is submitted with `--mail-user`. The cron lines and `wcmip` add it; for an
+`sbatch` by hand, add `--mail-user=$CMIP_NOTIFY_EMAIL --mail-type=FAIL` and
+`-o /proj/cmip6/logs/%x_%j.out`.
 
 Cron runs whatever is checked out in the scheduled checkout on hydra-l1
 (clean, on `main`; `scripts/schedule.sh` checks this). After pulling a change
 to `slurm/schedule.cron`, run `scripts/schedule.sh --install` there again.
 ERA5 backfills share the CDS queue with ERA5T: keep them off Sunday nights
 (US Eastern).
+
+## The `wcmip` command
+
+The common jobs, from any directory. `uv sync` installs it in the checkout's
+`.venv`; in a clone, use `uv run wcmip`. Commands that submit a job only print
+it unless `--submit` is given.
+
+| Command | Does |
+|---|---|
+| `wcmip status` | checkout, cron, jobs, newest reports, live catalogs, site release |
+| `wcmip logs [job or name]` | list the newest logs, or show one |
+| `wcmip update era5` / `era5t` | the CDS update jobs |
+| `wcmip catalog build [product]`, `wcmip catalog promote ...` | build and check; promote (dry run unless `--execute`) |
+| `wcmip vocab`, `wcmip holdings`, `wcmip site` | vocabulary, store inventory, site build |
+| `wcmip schedule [--install, --remove]` | the cron block (`scripts/schedule.sh`) |
+| `wcmip pull` | update this checkout to `main`; refuses while one of its jobs runs |
+| `wcmip run <script> ...` | any script in `scripts/` or `scripts/audit/`, run from the checkout |
 
 ## Store layout
 
@@ -72,13 +89,20 @@ ERA5 backfills share the CDS queue with ERA5T: keep them off Sunday nights
 /proj/cmip6/catalog/next  built catalogs waiting for promotion
 /proj/cmip6/catalog/live  catalogs in use (read by the site build and by users)
 /proj/cmip6/site/         site releases (14 kept)
-/proj/cmip6/updates/      scheduled-update runs: plans, logs, reports
+/proj/cmip6/catalog/ncinfo       file header checks, <tree>/<date>/ (check_nc)
+/proj/cmip6/catalog/vocab-cache  variable samples for the vocabulary
+/proj/cmip6/updates/      every run, <product or audit>/<stamp>/: plans, reports, move logs
+/proj/cmip6/logs/         Slurm job logs and cron.log
 /proj/cmip6/tmp/          staging (downloads) and quarantine (files set aside, never deleted by scripts)
 ```
 
 These locations are defined once in `src/whoi_cmip/paths.py`. The sbatch
 and shell defaults repeat them, and `tests/test_paths.py` fails if the two
 disagree, so a move of the store means editing both.
+
+The store is shared by several accounts: group `sg-cmip6-mgr`, files 664,
+directories 2775 (the jobs set `umask 002`; `scripts/audit/fix_modes.py`
+repairs old files).
 
 Never move, rename or delete on `/proj/cmip6` by hand: changes go through a
 move manifest (`plan_moves.py` → review → `apply_moves.py --execute`,
@@ -87,11 +111,14 @@ undo with `rollback_moves.py`). The one automated deletion is ERA5T expiry
 
 ## Account setup (once per account)
 
+For the service account use `scripts/setup_service_account.sh` and
+`docs/service-account.md` instead. For a personal account:
+
 On a hydra login node (details: `docs/audit-runbook.md`, "HPC setup"):
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh   # ~/.local/bin/uv
-echo 'export PATH="$HOME/.local/bin:$PATH"; export UV_LINK_MODE=copy' >> ~/.bashrc
+echo 'export PATH="$HOME/.local/bin:$PATH"; export UV_LINK_MODE=copy; umask 002' >> ~/.bashrc
 git clone https://github.com/blongworth/whoi-cmip.git && cd whoi-cmip
 uv sync --all-groups
 ```
@@ -148,9 +175,9 @@ Credentials, by name only (never in the repo, logs or chat):
 
 - **ERA5T weekly run:** read `report.md` in
   `/proj/cmip6/updates/era5t/<ISO week>/` and the job log
-  `logs/update_era5t_<job>.out` in the scheduled checkout on hydra-l1.
+  (`wcmip logs era5t`; `/proj/cmip6/logs/update_era5t_<job>.out`).
   Resubmitting in the same week resumes:
-  `sbatch --mail-user=$CMIP_NOTIFY_EMAIL --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch`.
+  `wcmip update era5t --mode refresh --expire execute --submit`.
   Files that failed a check are not installed (`moves-add.yaml` waits for
   review); a refresh difference writes an unapproved `moves-replace.yaml`.
   Both are in `docs/runbook-era5t.md`.
@@ -161,8 +188,7 @@ Credentials, by name only (never in the repo, logs or chat):
 - **A catalog check fails:** `promote_catalog.py` refuses, and `live` keeps
   the previous catalog. Read the check report. The update jobs copy the old
   `live` files to `<run>/catalog/live-before/` for rollback.
-- **Cron itself:** `logs/cron.log` in the scheduled checkout on hydra-l1
-  records each submit; `crontab -l` shows the installed block and the
+- **Cron itself:** `/proj/cmip6/logs/cron.log` records each submit; `crontab -l` shows the installed block and the
   checkout path.
 
 There is no alert yet for a cron job that stops submitting, for VM pull
@@ -172,16 +198,16 @@ checks").
 ## Handing over to another account
 
 Scheduled jobs, failure mail and the CDS key belong to the account that runs
-them (currently a personal account; a service account is an open item in
-`docs/todo.md`). To move them:
+them (currently a personal account). The move to a service account, step by
+step: `docs/service-account.md`. In short:
 
 1. On the new account: the setup above, a clean checkout of `main`, CDS
    licences and `~/.cdsapirc`, `CMIP_NOTIFY_EMAIL`, group membership, and
    `/etc/cron.allow` on hydra-l1.
-2. On hydra-l1 as the new account: `scripts/schedule.sh` (dry run), then
-   `--install`.
-3. On the old account: `scripts/schedule.sh --remove`.
-4. Check the next ERA5T `report.md`.
+2. On hydra-l1, first `scripts/schedule.sh --remove` on the old account, then
+   on the new one `scripts/schedule.sh` (dry run) and `--install`. In the
+   other order both could run the job.
+3. Check the next ERA5T `report.md`.
 
 Also hand over:
 
@@ -200,7 +226,8 @@ Also hand over:
 ```
 src/whoi_cmip/   library: drs.py (DRS facets), catalog_schema.py (catalog and site
                  columns), manifest.py (all YAML schemas), cds/opendap/products
-                 (fetch backends), moves/movelog (store changes), catalog/ (builders)
+                 (fetch backends), moves/movelog (store changes), catalog/ (builders),
+                 cli.py (the wcmip command)
 scripts/         pipeline tools; scripts/audit/ audit and repair tools (below)
 slurm/           sbatch jobs; each file's header says how to submit it
 manifests/       YAML: catalogs.yaml, products/, core.yaml, globus.yaml (inputs);
@@ -220,7 +247,7 @@ for generic catalogs), `build_catalog`, `check_catalog`, `promote_catalog`,
 inventory `whoi_holdings.json`), `submit_holdings_build.sh` (rebuilds it),
 `write_site_config`, `localize_site_scripts` (Quarto
 post-render), `publish_site.sh`, `submit_site_build.sh`, `schedule.sh`,
-`build_vocab`, `scan_var_attrs`, `fetch_vocab_sources`, `vendor_js`, and
+`setup_service_account.sh`, `build_vocab`, `scan_var_attrs`, `fetch_vocab_sources`, `vendor_js`, and
 `make_sample_catalog` (small catalog for development). `tmux-cmip.sh` is a
 personal convenience for long interactive sessions.
 
@@ -228,7 +255,8 @@ personal convenience for long interactive sessions.
 holdings scan (`scan_holdings`, `summarize_scan`, `du_shard.sh`), gap and problem checks (`find_gaps`,
 `cmip6_issues`), ESGF repairs and Globus transfers (`check_esgf`, `plan_repairs`,
 `plan_additions`, `download_esgf`, `download_globus`, `verify_checksums`),
-and `extract_archives` (ORAS5).
+`extract_archives` (ORAS5), and `fix_modes` (group and modes of shared
+files).
 
 ## Docs
 
@@ -237,6 +265,7 @@ Operations (how to run and fix what exists):
 | Doc | What it is |
 |---|---|
 | [`docs/runbook-era5t.md`](docs/runbook-era5t.md) | the weekly ERA5T job: what it does, failure mail, expiry, schedule |
+| [`docs/service-account.md`](docs/service-account.md) | the service account: requests, setup, cutover, daily use |
 | [`docs/runbook-site.md`](docs/runbook-site.md) | the site: build, publish, roll back |
 | [`docs/audit-runbook.md`](docs/audit-runbook.md) | commands for every HPC step: scan, check, repair, moves, catalogs, vocabulary, adding and updating products |
 | [`docs/audit-findings.md`](docs/audit-findings.md) | what the audit found that is still open; start with "Summary" |
@@ -246,6 +275,7 @@ Plans in progress (step by step, with STOP points):
 
 | Doc | What it is |
 |---|---|
+| [`docs/service-account-plan.md`](docs/service-account-plan.md) | moving to the service account: progress, reasons, order, dates |
 | [`docs/era5-plan.md`](docs/era5-plan.md) | ERA5 repair, backfill and monthly updates (its phase 4 is superseded by the ERA5T runbook) |
 | [`docs/js-conversion-plan.md`](docs/js-conversion-plan.md) | moving the OJS pages to plain JavaScript |
 | [`docs/deploy-plan.md`](docs/deploy-plan.md) | hosting design: pull deploy (built), VM, decisions and open items; its nightly job is target design, not built |

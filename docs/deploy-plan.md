@@ -65,7 +65,8 @@ other products have no update plan yet: `docs/todo.md`, "Data updates".
   the whole `/proj/cmip6` export read-only at `/vast/cmip6`, so there is no
   separate `/vast/cmip-site` mount and no extra fstab line. Apache serves only
   `/vast/cmip6/data`, so `site/` is not web-reachable.
-- **Builder:** the maintainer's HPC account for now; a service account later.
+- **Builder:** the maintainer's HPC account for now; a service account later
+  (`docs/service-account.md`).
 - **Manual builds for now:** the maintainer runs build and publish by hand; no
   `slurm/nightly.sbatch` or scheduled site job yet. The VM pull timer is the
   only scheduled piece of the deploy, and it does nothing until a new
@@ -110,15 +111,14 @@ on VAST and 7 on the VM.
 
 - **Storage:** `/proj/cmip6/site/` writable by the HPC account (group-readable).
   The VM already has `/proj/cmip6` read-only.
-- **HPC:** (later; the maintainer's account until then) a service account for a nightly job (`scrontab` or cron), with
-  outbound HTTPS to GitHub.
+- **HPC:** the service account: `docs/service-account.md`, section 1.
 - **IT:** DNS for `cmip.whoi.edu`; firewall 443/80 per PI-4, SSH from admin
   hosts only; TLS certificate; staging name; security review (C-17); VM
   patching (IT-8); uptime monitoring; optional mail relay for alerts.
 
 ## 4. HPC
 
-**Environment (project space, service account):**
+**Environment (service account's home, `docs/service-account.md`):**
 
 - Quarto 1.10.19 (same as CI), `uv`, a repo clone used only for `git fetch`.
 - GitHub read access: public repo or a read-only deploy key.

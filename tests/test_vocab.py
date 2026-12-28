@@ -86,6 +86,25 @@ CF_XML = """<?xml version="1.0"?>
 """
 
 
+# Trimmed Tables/CMIP6_CV.json (cmip6-cmor-tables 6.9.33).
+CV = {
+    "CV": {
+        "activity_id": {"CMIP": "CMIP DECK: 1pctCO2, abrupt4xCO2, amip, esm-piControl"},
+        "experiment_id": {
+            "historical": {
+                "experiment": "all-forcing simulation of the recent past",
+                "experiment_id": "historical",
+            },
+            "blank": {"experiment": " "},
+        },
+        "frequency": {"mon": "monthly mean samples"},
+        "grid_label": {"gn": "data reported on a model's native grid"},
+        "source_type": {"AOGCM": "not a browser facet"},
+        "table_id": ["Amon"],
+    }
+}
+
+
 @pytest.fixture
 def sources():
     cmor = vs.frame(vs.cmor_rows(CMOR_TABLE), vs.CMOR_SCHEMA)
@@ -95,6 +114,7 @@ def sources():
         "cmip6-cmor-tables": cmor,
         "ecmwf-param-db": ecmwf,
         "cf-standard-names": vs.frame(cf_rows, vs.CF_SCHEMA),
+        "cmip6-cv": vs.frame(vs.cv_rows(CV), vs.CV_SCHEMA),
     }
 
 
@@ -118,6 +138,22 @@ def test_ecmwf_rows_strip_html_and_skip_retired():
     assert [r["param_id"] for r in rows] == [167, 300128, 34, 235, 162071]
     assert rows[0]["description"] == "Air temperature at 2m. See here."
     assert rows[0]["units"] == "K"
+
+
+def test_cv_rows():
+    rows = {(r["facet"], r["value"]): r["description"] for r in vs.cv_rows(CV)}
+    assert rows[("experiment_id", "historical")] == (
+        "all-forcing simulation of the recent past"
+    )
+    assert rows[("frequency", "mon")] == "monthly mean samples"
+    assert rows[("experiment_id", "blank")] is None
+    assert {f for f, _ in rows} == {
+        "activity_id",
+        "experiment_id",
+        "frequency",
+        "grid_label",
+    }
+    assert vs.cv_rows(CV["CV"]) == vs.cv_rows(CV)  # file or its "CV" member
 
 
 def test_cf_rows_with_alias():

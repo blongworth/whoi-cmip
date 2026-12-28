@@ -100,6 +100,16 @@ export function reportUrl(config, d) {
   return u.href;
 }
 
+// Realms on the site: manifest.py Realm. CMOR modeling_realm values (a
+// space-separated list in the vocabulary) map onto them.
+const CMOR_REALMS = {
+  atmos: "atmosphere", aerosol: "atmosphere", atmosChem: "atmosphere",
+  ocean: "ocean", ocnBgchem: "ocean",
+  seaIce: "sea-ice",
+  land: "land", landIce: "land"
+};
+const cmorRealms = (s) => (s ?? "").split(/\s+/).map((r) => CMOR_REALMS[r]).filter(Boolean);
+
 // Vocabulary key shared with summarize_catalog.VOCAB_JOIN_KEYS.
 const VOCAB_JOIN_KEYS = ["collection", "product", "table_id", "level", "variable_id"];
 const vocabKey = (d) => VOCAB_JOIN_KEYS.map((k) => d[k] ?? "").join("|");
@@ -110,12 +120,15 @@ const vocabKey = (d) => VOCAB_JOIN_KEYS.map((k) => d[k] ?? "").join("|");
  *   variables: its variable names (variable_id split on ","; datasets of the
  *     generic products hold several variables per file),
  *   standard_names, long_name (joined), var_tip (tooltip text),
+ *   realms: the site's realms (manifest.py Realm), from the CMOR modeling_realm of its
+ *     variables, or for non-CMIP6 datasets from the product's realm in
+ *     products.json (empty if neither is known),
  *   search_text (lower case: id, facets, long and standard names, with "-"
  *     and "_" as spaces so "surface" finds "Near-Surface").
  * Returns {rows, varInfo}: varInfo maps a variable name to {long_name, units,
  * standard_name} for facet labels (first definition seen).
  */
-export function joinVocabulary(summary, vocab) {
+export function joinVocabulary(summary, vocab, products = {}) {
   const byKey = new Map();
   for (const v of vocab) {
     const k = vocabKey(v);
@@ -136,6 +149,8 @@ export function joinVocabulary(summary, vocab) {
       }
     }
     const standard_names = [...new Set(vs.map((v) => v.standard_name).filter(Boolean))];
+    let realms = [...new Set(vs.flatMap((v) => cmorRealms(v.realm)))];
+    if (!realms.length && d.product) realms = products[d.product]?.realm ?? [];
     const long_name = vs.map((v) => v.long_name).filter(Boolean).join("; ") || null;
     const var_tip = vs.map((v) => [
       `${v.nc_name}: ${v.long_name ?? "(no long name)"}${v.units ? ` [${v.units}]` : ""}`,
@@ -145,7 +160,7 @@ export function joinVocabulary(summary, vocab) {
       d.dataset_id, d.source_id, d.product, d.experiment_id, d.variable_id,
       ...vs.flatMap((v) => [v.nc_name, v.long_name, v.standard_name])
     ].filter(Boolean).join(" ").replace(/[-_.,]/g, " ").toLowerCase();
-    return {...d, variables, standard_names, long_name, var_tip, search_text};
+    return {...d, variables, standard_names, realms, long_name, var_tip, search_text};
   });
   return {rows, varInfo};
 }

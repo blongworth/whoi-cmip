@@ -11,6 +11,12 @@ cmip6-cmor-tables:
   rows: 2062
   url: https://github.com/PCMDI/cmip6-cmor-tables/archive/refs/tags/6.9.33.tar.gz
   version: 6.9.33
+cmip6-cv:
+  fetched: '2026-12-28'
+  file: cmip6_cv.csv
+  rows: 460
+  url: https://github.com/PCMDI/cmip6-cmor-tables/archive/refs/tags/6.9.33.tar.gz
+  version: 6.9.33
 ecmwf-param-db:
   fetched: '2026-11-23'
   file: ecmwf_params.csv

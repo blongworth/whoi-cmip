@@ -9,6 +9,7 @@ Sources:
     cmip6-cmor-tables  PCMDI/cmip6-cmor-tables at --cmor-tag (Tables/*.json)
     ecmwf-param-db     ECMWF parameter database API (all, minus retired)
     cf-standard-names  CF standard name table, --cf-version
+    cmip6-cv           Tables/CMIP6_CV.json from the same cmip6-cmor-tables tag
 
 Example:
     uv run scripts/fetch_vocab_sources.py                # dry run
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import io
 import json
 import sys
@@ -44,10 +46,14 @@ def _get(url: str, **kw) -> requests.Response:
     return r
 
 
-def fetch_cmor(tag: str) -> tuple[list[dict], dict]:
-    url = CMOR_URL.format(repo=CMOR_REPO, tag=tag)
-    rows: list[dict] = []
-    with tarfile.open(fileobj=io.BytesIO(_get(url).content), mode="r:gz") as tf:
+@functools.cache
+def _cmor_tarball(tag: str) -> bytes:
+    return _get(CMOR_URL.format(repo=CMOR_REPO, tag=tag)).content
+
+
+def _cmor_tables(tag: str):
+    """(stem without CMIP6_, parsed JSON) of each Tables/CMIP6_*.json."""
+    with tarfile.open(fileobj=io.BytesIO(_cmor_tarball(tag)), mode="r:gz") as tf:
         for m in tf.getmembers():
             name = Path(m.name)
             if not (
@@ -55,13 +61,24 @@ def fetch_cmor(tag: str) -> tuple[list[dict], dict]:
                 and name.parent.name == "Tables"
                 and name.suffix == ".json"
                 and name.stem.startswith("CMIP6_")
-                and name.stem.removeprefix("CMIP6_") not in vs.CMOR_NON_TABLES
             ):
                 continue
             f = tf.extractfile(m)
             if f is not None:
-                rows += vs.cmor_rows(json.load(f))
-    return rows, {"url": url, "version": tag}
+                yield name.stem.removeprefix("CMIP6_"), json.load(f)
+
+
+def fetch_cmor(tag: str) -> tuple[list[dict], dict]:
+    rows: list[dict] = []
+    for stem, table in _cmor_tables(tag):
+        if stem not in vs.CMOR_NON_TABLES:
+            rows += vs.cmor_rows(table)
+    return rows, {"url": CMOR_URL.format(repo=CMOR_REPO, tag=tag), "version": tag}
+
+
+def fetch_cv(tag: str) -> tuple[list[dict], dict]:
+    rows = [r for stem, t in _cmor_tables(tag) if stem == "CV" for r in vs.cv_rows(t)]
+    return rows, {"url": CMOR_URL.format(repo=CMOR_REPO, tag=tag), "version": tag}
 
 
 def fetch_ecmwf() -> tuple[list[dict], dict]:
@@ -102,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         "cmip6-cmor-tables": lambda: fetch_cmor(args.cmor_tag),
         "ecmwf-param-db": fetch_ecmwf,
         "cf-standard-names": lambda: fetch_cf(args.cf_version),
+        "cmip6-cv": lambda: fetch_cv(args.cmor_tag),
     }
     out = Path(args.out)
     meta_path = out / vs.SOURCES_YAML

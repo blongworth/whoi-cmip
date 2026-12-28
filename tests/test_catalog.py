@@ -54,6 +54,26 @@ def read_summary(out: Path) -> pl.DataFrame:
     return pl.read_json(out / "catalog_summary.json", schema=SUMMARY_SCHEMA)
 
 
+def test_facet_labels_only_for_values_in_summary(sample, tmp_path):
+    csv = sample / "sample_catalog.csv"
+    sources = Path(__file__).parent.parent / "vocab" / "sources"
+    argv = ["--catalog", str(csv), "--out", str(tmp_path), "--sources", str(sources)]
+    assert summarize_catalog.main(argv) == 0
+    labels = json.loads((tmp_path / "facet_labels.json").read_text())
+    ds = read_summary(tmp_path)
+    assert (
+        labels["experiment_id"]["historical"]
+        == "all-forcing simulation of the recent past"
+    )
+    assert labels["grid_label"]["gn"] == "data reported on a model's native grid"
+    for facet, values in labels.items():
+        assert set(values) <= set(ds[facet].drop_nulls().to_list())
+    # without the snapshot: empty, not an error
+    argv[-1] = str(tmp_path / "none")
+    assert summarize_catalog.main(argv) == 0
+    assert json.loads((tmp_path / "facet_labels.json").read_text()) == {}
+
+
 def test_sample_deterministic(sample):
     a = msc.make_catalog()
     assert a.equals(msc.make_catalog())

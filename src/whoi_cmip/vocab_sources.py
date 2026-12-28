@@ -10,6 +10,9 @@ it needs no network.
   ``variable_entry`` per table.
 - ECMWF parameter database: one row per parameter (ERA5).
 - CF standard name table: one row per standard name, plus one per alias.
+- CMIP6 controlled vocabulary (``Tables/CMIP6_CV.json`` in the same
+  ``cmip6-cmor-tables`` release): one row per value of the facets in
+  ``CV_FACETS``, with its description (facet labels on the site).
 """
 
 from __future__ import annotations
@@ -48,11 +51,25 @@ CF_SCHEMA = {
     "description": pl.String,
     "alias_of": pl.String,  # set for aliases (old names): the current name
 }
+CV_SCHEMA = {
+    "facet": pl.String,  # a catalog column, e.g. experiment_id
+    "value": pl.String,
+    "description": pl.String,
+}
+# CV entries with a description, for the facets the site's browser shows.
+CV_FACETS = (
+    "activity_id",
+    "experiment_id",
+    "frequency",
+    "grid_label",
+    "institution_id",
+)
 
 SOURCE_FILES = {
     "cmip6-cmor-tables": ("cmip6_cmor_tables.csv", CMOR_SCHEMA),
     "ecmwf-param-db": ("ecmwf_params.csv", ECMWF_SCHEMA),
     "cf-standard-names": ("cf_standard_names.csv", CF_SCHEMA),
+    "cmip6-cv": ("cmip6_cv.csv", CV_SCHEMA),
 }
 SOURCES_YAML = "SOURCES.yaml"
 
@@ -140,6 +157,18 @@ def cf_rows(xml_text: str | bytes) -> tuple[list[dict], str | None]:
         for a in root.iter("alias")
     ]
     return rows, version
+
+
+def cv_rows(cv: dict) -> list[dict]:
+    """Rows of ``CV_SCHEMA`` from CMIP6_CV.json (the file, or its ``CV``).
+    Experiments are dicts: their description is the ``experiment`` field."""
+    cv = cv.get("CV", cv)
+    rows = []
+    for facet in CV_FACETS:
+        for value, entry in (cv.get(facet) or {}).items():
+            text = entry.get("experiment") if isinstance(entry, dict) else entry
+            rows.append({"facet": facet, "value": value, "description": _blank(text)})
+    return rows
 
 
 def frame(rows: list[dict], schema: dict) -> pl.DataFrame:

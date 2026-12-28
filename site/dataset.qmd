@@ -33,6 +33,8 @@ files = row
 // Optional: an older build without products.json shows no citation block.
 products = await fetch("data/products.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
 product = row?.product ? (products[row.product] ?? null) : null
+// CMIP6 CV descriptions of facet values (summarize_catalog.py); optional.
+valueLabels = await fetch("data/facet_labels.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
 urls = files.map((f) => `${config.https_prefix}/${row.relative_path}/${f}`)
 isPlaceholder = (v) => !v || /_TBD$/.test(v)
 internal = config.audience === "internal"
@@ -81,7 +83,8 @@ row === null
     <h2 class="mt-2 dataset-id">${row.dataset_id.split(".").map((s, i) => html`${i ? html`.<wbr>` : ""}${s}`)}</h2>
     <table class="table table-sm w-auto small mb-3"><tbody>
       ${facetLabels.filter(([k]) => row[k] != null).map(([k, label]) =>
-        html`<tr><th scope="row" class="pe-4">${label}</th><td>${row[k]}</td></tr>`)}
+        html`<tr><th scope="row" class="pe-4">${label}</th><td>${row[k]}${valueLabels[k]?.[row[k]]
+          ? html` <span class="text-body-secondary">(${valueLabels[k][row[k]]})</span>` : ""}</td></tr>`)}
       <tr><th scope="row" class="pe-4">Time range</th><td>${row.time_start == null && row.time_end == null ? "—" : `${row.time_start ?? "?"} to ${row.time_end ?? "?"}`}</td></tr>
       <tr><th scope="row" class="pe-4">Size</th><td>${row.n_files.toLocaleString()} ${row.n_files === 1 ? "file" : "files"},
         ${row.size_gb.toLocaleString(undefined, {maximumFractionDigits: 1})} GB</td></tr>

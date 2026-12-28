@@ -4,6 +4,8 @@
 // Data (site/data/, from scripts/summarize_catalog.py):
 //   catalog_summary.json  one row per dataset (SUMMARY_SCHEMA)
 //   variables.json        store vocabulary rows; [] without --vocab
+//   products.json         product realms (Realm facet); {} without --products
+//   facet_labels.json     CMIP6 CV descriptions of facet values; {} if none
 //   catalog_stats.json    totals per catalog
 //   site_config.json      prefixes and settings from _variables.yml
 //   files/*.json          file names per dataset, fetched for urls.txt
@@ -47,6 +49,7 @@ const FACETS = [
   {key: "source_id", label: "Source (model)"},
   {key: "product", label: "Product"},
   {key: "frequency", label: "Frequency"},
+  {key: "realm", label: "Realm", field: "realms"},
   {key: "table_id", label: "Table"},
   {key: "level", label: "Level"},
   {key: "member_id", label: "Member"},
@@ -66,14 +69,16 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 async function main() {
   vendorCss("tabulator-tables/tabulator_bootstrap5.min.css");
-  const [summary, vocab, stats, config, tabulator] = await Promise.all([
+  const [summary, vocab, products, labels, stats, config, tabulator] = await Promise.all([
     loadJson("catalog_summary.json"),
     loadJson("variables.json", []),
+    loadJson("products.json", {}), // realms of non-CMIP6 products
+    loadJson("facet_labels.json", {}),
     loadJson("catalog_stats.json"),
     loadJson("site_config.json"),
     import(vendor("tabulator-tables/tabulator_esm.min.js"))
   ]);
-  const {rows, varInfo} = joinVocabulary(summary, vocab);
+  const {rows, varInfo} = joinVocabulary(summary, vocab, products);
   for (const r of rows) {
     r.model = r.source_id ?? r.product; // CMIP6 model or reanalysis product
     r.cadence = r.table_id ?? r.frequency;
@@ -308,7 +313,7 @@ async function main() {
   }
 
   function facetLabel(f, v) {
-    if (f.key !== "variable_id") return null;
+    if (f.key !== "variable_id") return labels[f.key]?.[v] ?? null;
     const info = varInfo.get(v);
     if (!info?.long_name) return null;
     return `${info.long_name}${info.units ? ` [${info.units}]` : ""}`;
@@ -317,7 +322,8 @@ async function main() {
   function facetMatches(f, v, text) {
     if (!text) return true;
     const info = f.key === "variable_id" ? varInfo.get(v) : null;
-    const hay = [v, info?.long_name, info?.standard_name].filter(Boolean).join(" ").replace(/[-_]/g, " ").toLowerCase();
+    const hay = [v, info?.long_name, info?.standard_name, labels[f.key]?.[v]]
+      .filter(Boolean).join(" ").replace(/[-_]/g, " ").toLowerCase();
     return searchWords(text).every((w) => hay.includes(w));
   }
 
@@ -502,7 +508,10 @@ async function main() {
   // cat.search() the filters stand for (intake-esm search: exact values, OR
   // within a column, AND across columns, like the filters here); picked
   // datasets, and searches that can't be written that way, as dataset keys.
-  const SEARCH_KEYS = FACETS.map((f) => f.key).filter((k) => k !== "standard_name");
+  // standard_name and realm are not catalog columns: picks there become the
+  // variables they select.
+  const NOT_COLUMNS = new Set(["standard_name", "realm"]);
+  const SEARCH_KEYS = FACETS.map((f) => f.key).filter((k) => !NOT_COLUMNS.has(k));
   const catalogRows = new Map(groups(rows, catalogDescriptor));
   // master_id: the dataset key without its version
   const masterId = (d) => d.dataset_id.slice(0, d.dataset_id.length - String(d.version).length - 1);
@@ -525,13 +534,18 @@ async function main() {
       return n === ids.size;
     };
     const varRows = (keep) => all.filter(keep);
-    let vars = null; // catalog rows with the picked variables or standard names
+    let vars = null; // catalog rows with the picked variables, standard names or realms
     const picked = state.picks.get("variable_id");
     if (picked.size) vars = varRows((d) => d.variables.some((v) => picked.has(v)));
     const names = state.picks.get("standard_name");
     if (names.size) {
       const byName = new Set(varRows((d) => d.standard_names.some((s) => names.has(s))));
       vars = (vars ?? all).filter((d) => byName.has(d));
+    }
+    const realms = state.picks.get("realm");
+    if (realms.size) {
+      const byRealm = new Set(varRows((d) => d.realms.some((r) => realms.has(r))));
+      vars = (vars ?? all).filter((d) => byRealm.has(d));
     }
     const q = {};
     for (const key of SEARCH_KEYS) {

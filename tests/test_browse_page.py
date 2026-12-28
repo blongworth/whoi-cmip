@@ -144,6 +144,7 @@ VOCAB = [
         "standard_name": "air_temperature",
         "units": "K",
         "description": None,
+        "realm": "atmos",
     },
     {
         "collection": "cmip6",
@@ -156,6 +157,7 @@ VOCAB = [
         "standard_name": "sea_surface_temperature",
         "units": "degC",
         "description": None,
+        "realm": "ocean seaIce",
     },
     *[
         {
@@ -185,10 +187,17 @@ STATS = {
 }
 
 
+# Product realms (products.json) and CV labels (facet_labels.json).
+PRODUCTS = {"glorys": {"realm": ["ocean"]}}
+LABELS = {"experiment_id": {"historical": "all-forcing simulation of the recent past"}}
+
+
 def _data(vocab=VOCAB) -> dict[str, bytes]:
     files = {
         "catalog_summary.json": SUMMARY,
         "variables.json": vocab,
+        "products.json": PRODUCTS,
+        "facet_labels.json": LABELS,
         "catalog_stats.json": STATS,
         "site_config.json": CONFIG,
         **FILES,
@@ -367,6 +376,23 @@ def test_multi_variable_dataset_and_vocabulary():
     # a Variables-page link with the catalog's joined variable_id
     res = run_probe("out({count: count()});", query="?variable_id=so,thetao,zos")
     assert res["count"] == "1 dataset"
+
+
+def test_realm_facet_and_value_labels():
+    res = run_probe(
+        "const r = facet('realm');"
+        "const desc = $$(\"[data-facet='experiment_id'] .facet-desc\").map((e) => e.textContent);"
+        "await tick('realm', 'ocean');"
+        "out({r, desc, count: count(), py: $('#gd-python').textContent});"
+    )
+    # CMOR realms map to the site's: tas atmos; tos "ocean seaIce"; glorys
+    # from its product; pr has no vocabulary row, so no realm
+    assert ["atmosphere", 3, False] in res["r"]
+    assert ["ocean", 2, False] in res["r"]
+    assert ["sea-ice", 1, False] in res["r"]
+    assert "all-forcing simulation of the recent past" in res["desc"]
+    assert res["count"] == "2 datasets"
+    assert "realm" not in res["py"]  # not a catalog column
 
 
 def test_start_end_shown_as_iso_8601():

@@ -25,6 +25,10 @@ Only reads the catalogs; writes to --out:
                               the summary (SITE_VOCAB_COLS); the browser joins
                               them to datasets by VOCAB_JOIN_KEYS. Empty list
                               without --vocab
+    facet_labels.json         facet -> value -> description from the CMIP6
+                              controlled vocabulary snapshot
+                              (--sources/cmip6_cv.csv), for values in the
+                              summary; {} if the snapshot is missing
 
 ``relative_path`` is the dataset directory relative to --root (for non-CMIP6
 products split into year dirs, the directory that holds them all). The
@@ -56,6 +60,7 @@ from whoi_cmip.catalog_schema import (
     read_catalog,
 )
 from whoi_cmip.manifest import CatalogsManifest, ProductManifest, load
+from whoi_cmip.vocab_sources import CV_SCHEMA, SOURCE_FILES
 
 GB = 1e9
 # Catalog names (CSV stem, which is also the descriptor id) of synthetic catalogs.
@@ -318,6 +323,24 @@ def site_vocabulary(vocab: pl.DataFrame, ds: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def facet_labels(cv: pl.DataFrame, ds: pl.DataFrame) -> dict[str, dict[str, str]]:
+    """{facet: {value: description}} for the CV values found in ``ds``."""
+    out: dict[str, dict[str, str]] = {}
+    for facet, g in cv.drop_nulls("description").group_by("facet", maintain_order=True):
+        (name,) = facet
+        if name not in ds.columns:
+            continue
+        present = set(ds[name].drop_nulls().to_list())
+        labels = {
+            v: d
+            for v, d in g.select("value", "description").iter_rows()
+            if v in present
+        }
+        if labels:
+            out[name] = dict(sorted(labels.items()))
+    return dict(sorted(out.items()))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument(
@@ -335,6 +358,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument(
         "--vocab", help="whoi_cmip_vocabulary.csv: write variables.json for the site"
+    )
+    ap.add_argument(
+        "--sources",
+        default="vocab/sources",
+        help="vocabulary snapshots (cmip6_cv.csv): write facet_labels.json",
     )
     args = ap.parse_args(argv)
 
@@ -419,6 +447,13 @@ def main(argv: list[str] | None = None) -> int:
         if n_none:
             print(f"{n_none} datasets have no vocabulary entry", file=sys.stderr)
     voc.write_json(out / "variables.json")
+    cv_path = Path(args.sources) / SOURCE_FILES["cmip6-cv"][0]
+    labels = {}
+    if cv_path.exists():
+        labels = facet_labels(pl.read_csv(cv_path, schema=CV_SCHEMA), ds)
+    else:
+        print(f"{cv_path} missing: facet_labels.json is empty", file=sys.stderr)
+    (out / "facet_labels.json").write_text(json.dumps(labels, indent=1) + "\n")
     print(json.dumps(stats), file=sys.stderr)
     return 0
 

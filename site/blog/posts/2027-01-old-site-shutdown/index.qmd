@@ -1,0 +1,46 @@
+---
+title: "cmip6.whoi.edu is shutting down"
+# TBD: set the shutdown date here and in the text, rename this folder to
+# match, and remove draft: true to publish.
+date: 2026-12-30
+author: Brett Longworth
+categories: [news, site]
+draft: true
+---
+
+The old CMIP6 Community Storage Server site, cmip6.whoi.edu, shuts down on
+December 30, 2026. This site replaces the old site, and the model and
+reanalysis data remain on the VAST store.
+After the shutdown, cmip6.whoi.edu will point here.
+
+**Where things moved**
+
+| On the old site | Now |
+|---|---|
+| Dataset Search | [Browse](../../../browse.qmd) (CMIP6 and reanalysis) |
+| "HTTP" link for a dataset | The dataset's page in Browse: file links, a URL list, and the [download guide](../../../download-guide.qmd) |
+| Data Access (network share) | [Access](../../../access.qmd): HPC, network drive, Globus, HTTPS |
+| Acknowledgment, Citation | [Cite](../../../cite.qmd) |
+| Stats | [Store contents](../../../store.qmd) |
+| Search results as CSV, JSON or Python | Download table (CSV) in Browse, or the [intake-esm catalog](../../../catalog.qmd) from Python |
+
+**What changes**
+
+- **Download URLs.** Files that were at
+  `http://cmip6.whoi.edu/data/...` are now at
+  `https://cmip.whoi.edu/download/...`, with the same path after the prefix.
+  Old download and search links will not work after the shutdown, so update
+  scripts and bookmarks now.
+- **No folder listings.** Users can no longer browse folders over HTTPS. Use
+  Browse to make a list of file URLs, or use the network drive, the HPC
+  cluster or Globus, which show the full directory tree.
+- **Off site, use Globus.** HTTPS downloads work from the WHOI network or VPN.
+  From outside WHOI, use [Globus](../../../access.qmd#globus).
+- **Scripts that queried the old search server** should switch to the
+  [catalog](../../../catalog.qmd).
+- **Acknowledgment.** The acknowledgment text now gives the URL as
+  https://cmip.whoi.edu/; the wording is otherwise unchanged
+  ([Cite](../../../cite.qmd)).
+
+If you used something on the old site that you can't find here, please
+[let us know](../../../report.qmd).

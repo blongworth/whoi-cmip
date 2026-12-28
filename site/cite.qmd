@@ -19,6 +19,9 @@ group. Find them through the
 [CMIP6 citation service](https://cmip6cite.wdc-climate.de/) using the
 dataset id from the [browser](browse.qmd) (without the trailing version), and follow the
 [CMIP6 terms of use](https://pcmdi.llnl.gov/CMIP6/TermsOfUse).
+Most groups use a Creative Commons license, but a few restrict use: check the
+`license` global attribute in the files you use, and `further_info_url` for
+the model's documentation and known limitations.
 For reanalysis, cite the product's own reference (for ERA5:
 Hersbach et al., 2020, <https://doi.org/10.1002/qj.3803>), and include any
 acknowledgment the provider requests.

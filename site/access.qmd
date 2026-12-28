@@ -53,6 +53,20 @@ nothing needs to be downloaded first.
   and enter `\\vast.whoi.edu\proj\cmip6`.
   <!-- smb_path (_variables.yml) as Windows writes it; written out because
   the var shortcode drops backslashes. Not yet checked on a Windows PC. -->
+- **Linux:** install `cifs-utils` (Debian and Ubuntu:
+  `sudo apt-get install cifs-utils`), put your login in a file only you can
+  read, and mount the share read-only:
+
+  ```bash
+  # ~/.smbcredentials, then: chmod 600 ~/.smbcredentials
+  #   username=<your WHOI username>
+  #   password=<your WHOI password>
+  sudo mkdir -p /mnt/cmip6
+  sudo mount -t cifs //vast.whoi.edu/proj/cmip6 /mnt/cmip6 \
+    -o ro,credentials=$HOME/.smbcredentials,uid=$(id -u),gid=$(id -g)
+  ```
+
+  <!-- Not yet checked on a Linux machine. -->
 
 ::: {.callout-tip}
 Many people reading the same files over SMB at once has caused errors in the

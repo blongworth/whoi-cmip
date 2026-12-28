@@ -18,7 +18,9 @@ uv run quarto render site      # or: uv run quarto preview site
   `data/site_config.json`.
 - `data/` is generated and not committed: the catalog summary from
   `summarize_catalog.py` (above; `variables.json`, the store vocabulary for
-  the Variables page and the browser's search, is empty without `--vocab`)
+  the Variables page and the browser's search, is empty without `--vocab`;
+  `facet_labels.json`, CMIP6 CV descriptions of facet values, comes from
+  `vocab/sources/cmip6_cv.csv`)
   and `site_config.json` from the pre-render
   step. `holdings.json` (Products and Store contents pages) is the store
   inventory, which the site build copies from

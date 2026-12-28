@@ -430,7 +430,11 @@ the official vocabulary where there is one (CMIP6 CMOR tables, ECMWF
 parameter database), else from the NetCDF attributes of one sampled file per
 variable key. The official vocabularies are committed snapshots in
 `vocab/sources/` (`SOURCES.yaml`: URL, version, fetch date), so HPC needs no
-network.
+network. `cmip6_cv.csv` (the CMIP6 controlled vocabulary, from the same
+`cmip6-cmor-tables` tag) is not part of the vocabulary file:
+`summarize_catalog.py` reads it from `vocab/sources/` (`--sources`) and
+writes the site's `facet_labels.json` (descriptions of experiments,
+activities, institutions, grids and frequencies in the browser).
 
 ```bash
 # refresh the snapshots (needs network; not on HPC). Dry run, then --write;

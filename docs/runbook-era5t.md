@@ -20,7 +20,7 @@ and the build phases (T1-T3): `docs/archive/era5t-plan.md`. Open items:
 | Logs | `logs/cron.log` (the submit), `logs/update_era5t_<job id>.out` (the job) |
 | Failure mail | Slurm mails `$CMIP_NOTIFY_EMAIL` (set in `~/.bashrc`; written into the cron line) |
 | Credentials | `~/.cdsapirc` (mode 600) of the account that owns the crontab |
-| On disk | ~50-80 GB, no quarantine |
+| On disk | ~85 GB (2026-12-28), no quarantine |
 
 `era5t` never writes under `era5/reanalysis`, and the ERA5 jobs never touch
 `data/era5t`. The one link is read-only: expiry checks that ERA5 holds a
@@ -94,8 +94,9 @@ manifest problem); dry run unless `--execute`; per-run cap
 that justified it.
 
 Files of variables no longer in the manifest are never listed, so never
-deleted, and no report mentions them: quarantine them by hand when a
-variable is dropped.
+deleted, and `expire.md` does not mention them; they show up in
+`whoi_era5t_invalid.parquet` ("matches no group in the product manifest").
+Quarantine them by hand when a variable is dropped.
 
 ## Republication
 

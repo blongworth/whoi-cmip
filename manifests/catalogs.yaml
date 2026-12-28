@@ -116,15 +116,14 @@ products:
       url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
       summary: "ECMWF's fifth-generation reanalysis of global weather and climate, from 1940 onward, at 0.25 deg for the atmosphere."
       summary_source: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
-      years: 1979-2025 (end varies by variable)
+      years: 1979-2026 (end varies by variable)
       caveats: >-
+          Final ERA5 through September 2026 for the groups that are updated
+          monthly (1hr single levels, monthly means); the others are frozen.
+          1hr wave variables start in 2015.
           Files from 2022-2023 on use valid_time (and pressure_level) instead of
           time (and level); open with the preprocess on the Catalog page. Short-name dirs (3hr/T2m, sp, olr, mfd, uvq) are 1 deg.
           The land-sea mask is one static file (frequency fx).
-          1hr 2023-2025 exists as both daily and yearly files for 7 variables
-          (the catalog uses the daily files).
-          Pressure-level monthly means for 2022 stop in September (geopotential,
-          specific_humidity, temperature).
 
     # ERA5T rolling archive (docs/runbook-era5t.md): separate tree and catalog,
     # never mixed into era5. Enable after the T3 build passes check_catalog.py.

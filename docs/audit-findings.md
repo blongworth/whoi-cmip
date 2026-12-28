@@ -411,18 +411,17 @@ don't mix grids.
 twice for 2023-2025, as daily files *and* yearly `YYYY_<var>.nc` (17,170 files
 = 16,071 days 1979-2022 + 1,096 days + 3 yearly). Decision (2026-11-15):
 catalog the daily files; the 21 yearly files are dropped from
-`products/era5.yaml` and are catalog-invalid. Removing them from the store is a
-later proposal. `6hr`: monthly files (single levels), daily files (pressure
+`products/era5.yaml`. Quarantined 2026-12-23 (`docs/era5-plan.md` 1c'). `6hr`: monthly files (single levels), daily files (pressure
 levels). `daily/surface_latent_heat_flux`: 2022-2023 only.
 
-**Coverage** ends differ by variable: 1hr to 2022-12-31 or 2025, 6hr pressure
-levels to 2022-10-31, wave variables 2015 to 2022-10, 3hr 1 deg to
-2021-03/05/08.
+**Coverage** (live catalog, 2026-12-28): 1hr 1979 to 2026-09-30, except wave
+variables (from 2015) and `geopotential` (2023-2025); monthly means 1979 to
+2026-09; 6hr pressure levels to 2022-10-31; 3hr 1 deg to 2021-03/05/08.
 
-**Gaps and bad files** (open):
+**Gaps and bad files** (resolved):
 - Pressure-level monthly means 2022 stop at September (`geopotential`,
-  `specific_humidity`, `temperature`): old 9-month downloads, never replaced.
-  Proposal: re-fetch 2022.
+  `specific_humidity`, `temperature`): old 9-month downloads. Replaced; the
+  2022 files hold 12 months (checked 2026-12-28).
 - 6hr `volumetric_soil_water_layer_4`: `1998-11_...nc` holds October 1998;
   moot, since 6hr soil water is dropped (`docs/era5-plan.md`, "Variable
   changes").
@@ -449,8 +448,8 @@ quarantine is needed. Outside the catalog root. Deleted by the maintainer
 **CDS variable rename** (2026-12-15): the CDS request value for
 `evaporation` is now `total_evaporation` (`source.request_names` in the
 product manifests); store paths, catalog and the name in the files (`e`)
-are unchanged. Open: confirm on the first new fetch that the file still
-holds `e` (`check_fetched` reports `content_bad` if not).
+are unchanged. Confirmed 2026-12-28: a new ERA5T fetch (1hr, 2026-12-21)
+still holds `e` (`check_fetched` reports `content_bad` if not).
 
 Decided and done: ERA5 holds final data only (2026-11-18; ERA5T is its own
 product, `docs/runbook-era5t.md`); the L2 repair replaced the ERA5T found in

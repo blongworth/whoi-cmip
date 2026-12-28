@@ -68,7 +68,7 @@ ERA5 backfills share the CDS queue with ERA5T: keep them off Sunday nights
 ## Store layout
 
 ```
-/proj/cmip6/data/         holdings: cmip6/ (DRS layout), era5/, era5t/, reanalysis/, ocean_reanalysis/, cmems/, prism/
+/proj/cmip6/data/         holdings: cmip6/ (DRS layout), era5/, era5t/, reanalysis/, ocean_reanalysis/, cmems/, prism/, cesm/
 /proj/cmip6/catalog/next  built catalogs waiting for promotion
 /proj/cmip6/catalog/live  catalogs in use (read by the site build and by users)
 /proj/cmip6/site/         site releases (14 kept)

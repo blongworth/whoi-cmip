@@ -1,6 +1,7 @@
 # ERA5 plan: repair, backfill, automate, ERA5T
 
-Working plan for an agent (or person) on hydra. Status: 2026-12-04. Read
+Working plan for an agent (or person) on hydra. Status: 2026-12-28: phases
+0-2 and the variable changes are done; next is the October run (phase 3). Read
 `CLAUDE.md` first; its rules win over anything here. Background and decisions:
 `docs/audit-runbook.md` "Updating ERA5", `docs/audit-findings.md` "ERA5",
 `docs/era5-variables.md`. Open items: `docs/todo.md`.
@@ -45,7 +46,7 @@ gate passes. Record each result (date, job id, counts, problems) in
 | HDF5 | `export HDF5_USE_FILE_LOCKING=FALSE` (the scripts set it; set it in ad hoc Python too) |
 
 Updated groups (decided 2026-11-18, changed 2026-12-04): `single-levels/1hr`
-(33 variables, daily files), `single-levels/monthly-means` (39) and
+(38 variables, daily files), `single-levels/monthly-means` (42) and
 `pressure-levels/monthly-means` (5), one file per variable per year. Final
 ERA5 only (`expver` `0001`); a month is planned once it is 3 months old.
 Newest final month: 2026-09-30 in December 2026, 2026-10-31 from
@@ -335,7 +336,7 @@ The job (`slurm/update_product.sbatch`, header has the details): plan the
 newest window with `--check-expver`, download, check, install additions if
 auto-approved, plan replacements (never applied by the job), rebuild, check
 and promote the catalog, write `report.md`. Every month: ~1,000 new 1hr day
-files, and the 44 current-year monthly-means files are replaced (reviewed).
+files, and the 47 current-year monthly-means files are replaced (reviewed).
 
 1. 2026-12-08 and 2027-01-08: run by hand
    (`sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch`); after

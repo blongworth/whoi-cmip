@@ -1,39 +1,30 @@
 # To do
 
-Open items only; done items are removed (last pruned 2026-12-18; git
+Open items only; done items are removed (last pruned 2026-12-28; git
 history has them). Details and numbers: `docs/audit-findings.md`. Nothing here moves, renames, or deletes
 anything on `/proj/cmip6`; cleanup items are proposals that go through plan,
 approval, apply (`docs/audit-runbook.md`). Remove an item when it is done.
 
 ## Catalogs and site
 
-- [ ] **Re-run the site summary and render** with every enabled catalog
-  (`sbatch slurm/build_site.sbatch` now uses all enabled catalogs by default;
-  summary checked locally 2026-11-17: five catalogs, 31,162 datasets), on HPC
-  where the notebooks can execute. Check that
-  the Products page lists every product (listed-only ones as "path only") with
-  their citations, that Store contents totals look right, and that a HYCOM or
-  ECCO dataset page shows the Notes block with the open options (last
-  release `20261207T221423Z`; page check still to do).
-- [ ] **Store inventory in `live`** (`docs/audit-runbook.md` 8c): seed
-  `catalog/live/whoi_holdings.json` from
-  `runs/2026-11-17_holdings/whoi_holdings.json` so site builds keep the
-  counts, then run `scripts/submit_holdings_build.sh` (the November counts
-  predate the ORAS5 extraction and the ERA5 variable changes), review
-  `holdings_changes.md`, promote and rebuild the site.
+- [ ] **Page check of the live site** (built with every enabled
+  catalog; current release in `/proj/cmip6/site/LATEST`): the Products page lists every product
+  (listed-only ones as "path only") with their citations, Store contents
+  totals look right, and a HYCOM or ECCO dataset page shows the Notes block
+  with the open options.
 - [ ] **Licences and citations** (`manifests/catalogs.yaml`, marked FILL IN or
   CONFIRM): licence for `soda3122`, `bran2020`, `hycom_gofs30/31`, `eccov5`,
   `prism`, `oras5`, `cfsr932`; confirm the draft citations and the ERA5 DOIs
   and licence text.
-- [ ] **Confirm the synchronous Dask scheduler in a site build**
-  (`docs/audit-findings.md`, "Threaded dataset opens segfault on hydra").
-  Since 2026-12-22 the notebooks, site snippets and Browse snippet set
-  `scheduler="synchronous"` and `threaded=False`, and
-  `site/reading-netcdf.qmd` explains both. Run `slurm/build_site.sbatch` and
-  check all three notebooks execute.
 - [ ] **Plotly figures in dark mode**: notebook plots keep plotly's light
   template and show as light panels on the dark theme. Fix when the
   notebooks are next executed (e.g. a template that follows the page).
+- [ ] **Intermittent test** in `tests/test_promote_catalog.py`:
+  `test_execute_copies_json_last_and_leaves_no_temp` sometimes fails on the
+  second `promote` (seen 2026-12-28, also on a clean `HEAD`). Likely
+  `filecmp.cmp` reusing a cached result; confirm, then fix.
+- [ ] **Store README** (`/proj/cmip6/README.md`): add `data/cesm/` to its
+  layout (maintainer).
 - [ ] Optional: `check_nc.py --deep` (reads the last time step of every file)
   on the catalogued products.
 
@@ -164,13 +155,14 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
   monthly, final ERA5 only (`docs/audit-runbook.md`, "Updating ERA5").
 - [ ] **Decide how often catalogs are checked and rebuilt** (regular or on
   demand, per product). Nothing in the docs assumes a nightly rebuild.
-- [ ] **ERA5 rollout** (`docs/audit-runbook.md`, "Updating ERA5"): L0 CDS
-  account, licences, `~/.cdsapirc`, reachability from login/compute nodes;
-  L1 one day + one monthly file; L2 ERA5T audit over 2022 on and reviewed
-  replacement (44 monthly-means files for 2025, 1hr December 2025);
-  L3 backfill (1hr from 2022-11/2023-01; 6hr pressure levels dropped
-  2026-12-04, so the ~44k requests / ~2 TB estimate is high); L4 cron on the 10th (00:00 UTC), then
-  `auto_install: additions` after two clean manual months.
+- [ ] **ERA5 monthly updates** (`docs/era5-plan.md`, phase 3; setup, repair,
+  backfill and variable changes done by 2026-12-23, final ERA5 through
+  2026-09-30). Next: the October 2026 run by hand on 2027-01-08
+  (`sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch`). Preview
+  2026-12-28: 1,178 new 1hr files and 47 monthly-means year files to
+  replace. Review and apply additions and replacements, rebuild and promote.
+  Then check the first ERA5T expiry (below). After two clean manual months:
+  `auto_install: additions` and cron on the 10th (00:00 UTC).
 - [ ] **ERA5T rolling archive** (`docs/runbook-era5t.md`; built T1-T3
   2026-12-11 to 17, `docs/archive/era5t-plan.md`): weekly and unattended
   since 2026-12-17. Left:
@@ -180,39 +172,30 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
     store; ERA5's monthly run is still by hand). Check `expire.md`: only
     files ERA5 holds as final, nothing inside the window, nothing outside
     `data/era5t`. Then read failure mails only.
-  - Site: add `--catalog $L/whoi_era5t.csv` to the summary command in
-    `CLAUDE.md`; a "preliminary, rolling 3 months" note on the `era5t`
-    dataset pages (from the caveats); move the `era5t` bullet in
-    `docs/era5-variables.md` from "Proposed" to "Current"; check the ERA5T
-    sections of `site/notebooks/era5.ipynb`.
+  - Site: check that the `era5t` dataset pages show the "preliminary,
+    rolling window" caveats, and check the ERA5T sections of
+    `site/notebooks/era5.ipynb`.
 - [ ] **`/proj/cmip6/data/era5t` permissions**: the root is
   `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs
   are `blongworth:domain_users` 755 (ERA5's are `sg-cmip6-mgr`, `rwxrwsr-x`).
   maintainer: `chgrp -R sg-cmip6-mgr` and `chmod g+ws` on the directories before
-  the service account takes over.
+  the service account takes over. `data/cesm` and `data/reanalysis` also have
+  group `domain_users` (seen 2026-12-28).
 - [ ] **Service account** for the ERA5 and ERA5T jobs (the maintainer's account for
   now; move with `scripts/schedule.sh --install` / `--remove`).
-- [ ] **ERA5T after the variable change** (2026-12-21, `docs/runbook-era5t.md`,
-  "Changing variables"): quarantine the four ERA5T files of the dropped variables
-  (`single-levels/monthly-means/{instantaneous_surface_sensible_heat_flux,land_sea_mask}/2026-1{0,1}_*.nc`);
-  expiry never lists them, so no report will remind you. Check the first
-  weekly run fetched the new variables.
-- [ ] **ERA5 1hr `geopotential`**: a constant field (orography), ~23 GB/yr
-  if updated daily. Keep it in the updated group, or drop it from updates.
-- [ ] **ERA5 variable changes** (decided 2026-12-11; `docs/era5-plan.md`,
-  "Variable changes"): manifest updated and `plan_moves.py quarantine`
-  added. To do: pilot the new variables, backfill (1hr ~3.5 TB, monthly
-  small), quarantine the dropped files (6hr soil water, 1 deg `Z`, monthly
-  `ishf`, 47 land-sea masks), rebuild and promote the catalog.
-- [ ] **ERA5 caveats on the site**: after the backfill, update `years` and
-  `caveats` for `era5` in `manifests/catalogs.yaml` ("final ERA5 through
-  <date>, updated monthly").
+- [ ] **ERA5T files of dropped variables**: the four files were quarantined
+  2026-12-28 (`/proj/cmip6/tmp/quarantine/20261228T135652Z`). Left
+  (maintainer): `rmdir` the two empty dirs under
+  `era5t/single-levels/monthly-means`, delete the quarantine after the hold.
+  The next weekly run (2027-01-04) should show 0 invalid.
 - [ ] **ERA5 from NCAR GDEX** (option, 2026-12-02): ds633.x over Globus
   (`source.kind: globus`, built). Pilot one file (runbook 6, ladder G-E1) and
   compare it with the CDS file; GDEX names, layout and variables differ, so
   the recommendation is a separate tree (`reanalysis/era5_gdex/`) with its own
-  catalog entry, not mixed into `era5`. Decide before the ERA5 backfill (L3)
-  whether bulk history comes from GDEX instead of ~44k CDS requests.
+  catalog entry, not mixed into `era5`. The ERA5 backfill came from the CDS
+  (done 2026-12-21), so this is only for new needs: keep or drop.
+- [ ] **ERA5 1hr waves before 2015**: the 11 wave variables start in 2015
+  (monthly means in 1979). Decide whether to backfill 1979-2014.
 - [ ] **MERRA-2** (2026-12-11; `manifests/products/merra2.yaml`, runbook
   "Adding a reanalysis product"): monthly means, same variables as 20CRv3
   (T2M, QV2M, SLP, EFLUX, HFLUX, PRECTOT, PRECTOTCORR, U, V, OMEGA; no 2 m
@@ -303,12 +286,9 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
   the 95 `mixed`, the 17 unmapped.
 - [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
   table), and look at the 5 `mixed` and 6 `none` gap dirs.
-- [ ] **CMIP6 invalid list** (`docs/cmip6-invalid-plan.md`): store work
-  done 2026-12-23; promote `whoi_cmip6` from `catalog/next` (0 invalid) and
-  rebuild the site. `cesm` is listed (2e, done 2026-12-23): rebuild the
-  store inventory (audit-runbook 8c) so the card shows its size; fill in
-  its provider url and citation. Left: KACE-1-0-G `Amon` files with
-  `table_id = day` (3e).
+- [ ] **CMIP6 invalid list** (`docs/cmip6-invalid-plan.md`): done and live
+  since 2026-12-23 (0 invalid). Left: provider url, citation and licence for
+  `cesm`, and KACE-1-0-G `Amon` files with `table_id = day` (3e).
 - [ ] Then decide: `mixed` dirs' files not in the latest version
   (quarantine), upstream gaps (list on site), KACE labels, stray `logs/`/`runs/` dirs, version dir
   renames.
@@ -324,9 +304,6 @@ Re-fetch from the source (repair plan):
   axis) and relabel or list them.
 - [ ] BRAN2020: 3 files with wrong times (`south_salt_1999_330`,
   `north_temp_2000_085`, `north_temp_2003_229`).
-- [ ] ERA5: pressure-level monthly means 2022 stop in September
-  (`geopotential`, `specific_humidity`, `temperature`). (6hr
-  `volumetric_soil_water_layer_4` `1998-11`: moot, 6hr soil water is dropped.)
 - [ ] GREP daily gaps (longest 1999-06-26 to 2001-06-30), or list as incomplete.
   2026-12-07: CMEMS no longer serves GREP v2 (only `202311`: 3 members, FOAM
   dropped), so the 12 truncated files and the gaps have no like-for-like
@@ -334,16 +311,9 @@ Re-fetch from the source (repair plan):
   truncated files), and/or add `202311` as a separate product (~17 TB daily).
 
 Set aside after a checksum pass (quarantine, never delete):
-- [x] ERA5: `monthly-means/evaporation/x.nc`,
-  `1hr/evaporation/1993-05-03_evaporation_corrupted.nc`, and the 21 yearly 1hr
-  files for 2023-2025 (redundant with the daily files; catalog-invalid).
-  Quarantined 2026-12-23 with the dropped variables (`docs/era5-plan.md` 1c').
 - [ ] ERA5 quarantine `/proj/cmip6/tmp/quarantine/20261223T124934Z` (2,740
   files, 429 GB) and `20261223T134635Z` (43 ERA5 `.lck` files): delete after
   the hold (maintainer).
-- [x] `era5/quarantine_2022_20260807T140218` (28 files): deleted by the
-  maintainer 2026-12-23. `era5/download-scripts` archived to
-  `/proj/cmip6/archive/old-scripts/download-scripts`.
 - [ ] Litter: `.DS_Store`, `._*`, `*.nc.lck`, `index.html` and `wget-log` under HYCOM.
   HYCOM part (12 `wget-log*`, `GOFS30/1995/index.html`, and a saved FTP
   listing named U+F021 in `HYCOMvGOFS30/`) quarantined 2026-12-07 (cleanup

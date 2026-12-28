@@ -90,7 +90,7 @@ uv run ruff check && uv run ruff format --check && uv run pytest
 L=/proj/cmip6/catalog/live   # ~/mnt/cmip6/catalog/live on a mac with the mount
 uv run scripts/summarize_catalog.py --catalog $L/whoi_cmip6.csv --catalog $L/whoi_20crv3.csv --products manifests/catalogs.yaml --out site/data
 # add --vocab $L/whoi_cmip_vocabulary.csv once the vocabulary is in live
-# non-CMIP6 products (era5, glorys12v1, bran2020, ...; docs/audit-runbook.md
+# non-CMIP6 products (era5, era5t, glorys12v1, bran2020, ...; docs/audit-runbook.md
 # "Non-CMIP6 trees"): add --catalog $L/whoi_<output>.csv for each one enabled
 # in manifests/catalogs.yaml. site/data/holdings.json (Products and Store contents pages):
 # cp $L/whoi_holdings.json site/data/holdings.json (store inventory; audit-runbook 8c)

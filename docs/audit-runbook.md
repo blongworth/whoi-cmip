@@ -495,7 +495,7 @@ cp $R/whoi_holdings.json $L/.whoi_holdings.json.tmp && mv $L/.whoi_holdings.json
 scripts/submit_site_build.sh
 ```
 
-Trees scanned: `era5 era5t reanalysis ocean_reanalysis cmems prism` (set
+Trees scanned: `era5 era5t reanalysis ocean_reanalysis cmems prism cesm` (set
 `TREES` for a subset, e.g. a test run). The X4 scans (2026-11-14) took one
 array per tree with `%20` concurrency.
 
@@ -667,7 +667,7 @@ uv run scripts/download_product.py --fetch $F --staging-root $STAGING --log $R/d
 ## Updating ERA5
 
 Decision (2026-11-18): ERA5 is updated monthly from the Copernicus Climate
-Data Store (CDS), **final ERA5 only**. Kept current: `single-levels/1hr` (33
+Data Store (CDS), **final ERA5 only**. Kept current: `single-levels/1hr` (38
 variables) and the monthly means (single and pressure levels). The 1 deg
 3hr/6hr groups, 6hr single and pressure levels and daily latent heat flux are
 frozen history; updates to `pressure-levels/6hr` stopped 2026-12-04. The
@@ -687,8 +687,8 @@ with final ERA5 (`expver` `0001`) 2-3 months after the month, and the two
 can differ (2021-09 to 2021-12 globally, 2024-07 to 2024-11 over the Alps).
 So a month is planned only once it is `final_lag_months` (3) old, and every
 downloaded time step must be `0001`. ERA5T never goes into
-`era5/reanalysis`; if it is wanted, it gets its own product and catalog
-(`era5t`, a rolling window), as CEDA and DKRZ do.
+`era5/reanalysis`; it has its own product and catalog (`era5t`, a rolling
+window; `docs/runbook-era5t.md`), as CEDA and DKRZ do.
 
 **One-time setup (ladder L0).** A CDS account; accept the licence of each of
 the four datasets on its CDS page (Download tab); put the API key in
@@ -745,7 +745,7 @@ sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch
 sbatch --export=ALL,PRODUCT=era5,STAMP=2026-12-08 slurm/update_product.sbatch
 ```
 
-Rollout ladder:
+Rollout ladder (L0-L3 done by 2026-12-23; L4 is next, `docs/era5-plan.md` phase 3):
 
 | Level | What | Gate |
 |---|---|---|
@@ -754,9 +754,6 @@ Rollout ladder:
 | L2 | ERA5T audit: `--window 2022-01-01 <final> --check-expver` (every new-CDS file, not just the job's window); replace the ERA5T files (reviewed) | replacements applied; audit shows no `present_preliminary` |
 | L3 | backfill by group and year with `PLAN_ARGS="--window ... --group ..."` (about 44k requests, ~2 TB), approvals by hand | catalog check passes after each batch |
 | L4 | cron on the 10th of each month, 00:00 UTC (`0 0 10 * *`, `slurm/schedule.cron`, `scripts/schedule.sh` on hydra-l1); set `auto_install: additions` after two clean manual months | monthly `report.md` |
-
-The replace path can also fix the known gaps in updated groups (pressure-level
-monthly means 2022 stop in September: the 2022 year file).
 
 ## Non-CMIP6 trees
 

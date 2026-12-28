@@ -1,0 +1,3 @@
+# Notebooks are committed without outputs. The filter is set up once per clone
+# (README.md, "Notebooks in git"); tests/test_notebooks_stripped.py checks it.
+*.ipynb filter=nbstripout

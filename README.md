@@ -99,6 +99,8 @@ uv sync --all-groups
 Then, as needed:
 
 - **Quarto** 1.10.19 in `~/opt/quarto` (same version as CI; `site/README.md`).
+- **Notebook filter**, once per clone: the three `git config` lines in
+  "Development", "Notebooks in git".
 - **Failure mail:** `export CMIP_NOTIFY_EMAIL=<address>` in `~/.bashrc`.
   Slurm here has no mail domain, so without `--mail-user` failure mail
   reaches no one. `submit_site_build.sh` and the cron lines use it.
@@ -265,6 +267,20 @@ uv sync --all-groups
 uv run ruff check --fix && uv run ruff format && uv run pytest
 uv run quarto preview site        # local site preview (site/README.md)
 ```
+
+**Notebooks in git.** Notebooks are committed without outputs. A git filter
+(`.gitattributes`, `nbstripout`) strips them on `git add`; your working copy
+keeps its outputs, and a site build no longer shows up in `git status`. Git
+doesn't copy filter settings, so run this once in each clone, after `uv sync`:
+
+```bash
+git config filter.nbstripout.clean 'uv run --no-sync nbstripout --keep-id --extra-keys metadata.language_info'
+git config filter.nbstripout.smudge cat
+git config filter.nbstripout.required true
+```
+
+Without it, outputs can be committed; `tests/test_notebooks_stripped.py`
+then fails, in CI too.
 
 CI runs the same checks plus shellcheck, a site render from test fixtures,
 browser tests, a link check and an Apache config test.

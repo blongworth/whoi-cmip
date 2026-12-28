@@ -54,8 +54,9 @@ uv run quarto render site      # or: uv run quarto preview site
   external script or stylesheet is left. After upgrading Quarto or the plotly
   Python package, a failing render names the new URL: add it to `vendor.yml`
   and run `vendor_js.py --update`.
-- Notebooks (`notebooks/*.ipynb`) are committed without outputs (quarto writes
-  outputs back into them, so strip before committing). `quarto render` executes
+- Notebooks (`notebooks/*.ipynb`) are committed without outputs. Quarto writes
+  outputs back into the working copies; a git filter keeps them out of commits
+  (set up once per clone: `README.md`, "Notebooks in git"). `quarto render` executes
   them where the catalog is reachable (hydra, or a Mac with the mount) and
   caches results in `_freeze/` (`freeze: auto`; untracked and ignored). CI
   renders with `--no-execute`, so its pages have code but no output.

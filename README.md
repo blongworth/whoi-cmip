@@ -39,7 +39,7 @@ dry run by default.
 | Slurm compute nodes | builds, checks, scans, large downloads; jobs use `uv run --frozen` |
 | hydra DTN | ESGF queries (needs outbound HTTPS) |
 | VM (`cmip.whoi.edu`) | Apache; `/vast/cmip6` is `/proj/cmip6` mounted read-only; `cmip-pull.timer` |
-| GitHub Actions | checks only (`.github/workflows/check.yml`); never deploys |
+| GitHub Actions | checks only (`.github/workflows/check.yml`; `apache.yml` when `infra/apache/` changes); never deploys |
 
 ## What runs, and when
 
@@ -283,7 +283,8 @@ Without it, outputs can be committed; `tests/test_notebooks_stripped.py`
 then fails, in CI too.
 
 CI runs the same checks plus shellcheck, a site render from test fixtures,
-browser tests, a link check and an Apache config test.
+browser tests and a link check. The Apache config test (`apache.yml`) runs
+only when `infra/apache/` changes, or by hand from the Actions page.
 `tests/test_update_jobs.py` runs both update jobs with every Python step
 stubbed (`tests/update_job_stub.py`): change a job and its test together. It
 needs bash >= 4.4, so it is skipped with macOS's `/bin/bash` and runs in CI.

@@ -133,8 +133,8 @@ and restores it when it exits. If a job was killed, check
   renew itself. Who renews it is open (IT-9). Check the expiry with
   `echo | openssl s_client -connect cmip.whoi.edu:443 2>/dev/null | openssl x509 -noout -enddate`;
   after a new certificate, `sudo apachectl configtest && sudo systemctl reload apache2`.
-- **VM config:** edit under `infra/`, merge (CI runs `infra/apache/ci_test.sh`
-  on the Apache config), update a checkout on the VM, then
+- **VM config:** edit under `infra/`, merge (the `apache` workflow runs
+  `infra/apache/ci_test.sh` when `infra/apache/` changes), update a checkout on the VM, then
   `sudo infra/vm/setup.sh`.
 - **Compression:** site JSON (`data/`) is gzipped by `mod_deflate` (the
   catalog summary is ~17 MB raw, ~0.5 MB gzipped). Check with

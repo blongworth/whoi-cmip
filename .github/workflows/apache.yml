@@ -1,0 +1,29 @@
+# Checks infra/apache/cmip.conf with real requests on a disposable runner:
+# redirects, downloads, ranges, access rules, headers. Never deploys.
+# Runs only when the Apache files change, or by hand (Actions > apache >
+# Run workflow), e.g. after a new Ubuntu or Apache release.
+name: apache
+
+on:
+  push:
+    paths:
+      - "infra/apache/**"
+      - ".github/workflows/apache.yml"
+  pull_request:
+    paths:
+      - "infra/apache/**"
+      - ".github/workflows/apache.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Apache config
+        run: sudo CI=true infra/apache/ci_test.sh

@@ -147,7 +147,7 @@ on VAST and 7 on the VM.
 | `infra/vm/pull_site.sh` | VM | New `LATEST` with `BUILD_OK` -> rsync to `/srv/cmip/releases/<stamp>/`, check count, smoke test, switch `staging` symlink; promote to `current` unless `HOLD`. Keep 7. Also `--promote`, `--rollback <stamp>`. |
 | `infra/vm/smoke_test.sh` | VM | Key pages exist; summary and config JSON parse; rows > 0; `vendor/` hashes match |
 | `infra/vm/cmip-pull.{service,timer}` | VM | Every 15 min as `cmipsite`. The unit runs `/srv/cmip/bin/pull_site.sh` (copy `infra/vm/*.sh` there). |
-| `infra/apache/cmip.conf` (5.13) | VM | §5.2, for IT review. `infra/apache/ci_test.sh` checks it with real requests on the CI runner. |
+| `infra/apache/cmip.conf` (5.13) | VM | §5.2, for IT review. `infra/apache/ci_test.sh` checks it with real requests on a CI runner (`apache.yml`, when `infra/apache/` changes). |
 | `infra/vm/setup.sh` | VM | §5.1–5.2: packages, `cmipsite`, `/srv/cmip/bin`, vhost, timer. Idempotent; stops if the read-only mount or certificate is missing. |
 | `docs/runbook-site.md` (6.4) | — | §7 |
 

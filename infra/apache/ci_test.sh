@@ -4,7 +4,10 @@
 # this on the VM: it overwrites /etc/apache2, /srv/cmip, /vast/cmip6 and the
 # certificate directory with fakes.
 #
-#   sudo CI=true infra/apache/ci_test.sh <rendered site dir, e.g. site/_site>
+#   sudo CI=true infra/apache/ci_test.sh
+#
+# Run by .github/workflows/apache.yml when infra/apache/ changes. Uses a small
+# stand-in site, so nothing needs rendering first.
 #
 # Checks (docs/deploy-plan.md §5.2 and §8, docs/vm-spec.md §4 and §6): config
 # syntax; http redirects to https; pages served from the current release;
@@ -16,18 +19,24 @@ set -euo pipefail
 
 [[ "${CI:-}" == true ]] || { echo "refusing: set CI=true on a disposable host" >&2; exit 1; }
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
-site=$(cd "${1:?usage: ci_test.sh <rendered site dir>}" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
-[[ -f $site/index.html ]] || { echo "no $site/index.html; render the site first" >&2; exit 1; }
 
 if ! command -v apache2ctl >/dev/null || ! command -v curl >/dev/null || ! command -v openssl >/dev/null; then
     { apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q apache2 curl openssl; } >/dev/null
 fi
 
-# fake release, store, and certificate at the production paths
+# a packaged Apache may already be running (apt starts it)
+if command -v systemctl >/dev/null; then systemctl stop apache2 2>/dev/null || true; fi
+
+# stand-in release, fake store and certificate at the production paths
 stamp=20260101T000000Z
 rm -rf /srv/cmip && mkdir -p /srv/cmip/releases
-cp -r "$site" /srv/cmip/releases/$stamp
+release=/srv/cmip/releases/$stamp
+mkdir -p $release/data
+for page in index browse; do
+    echo "<!doctype html><title>$page</title>" >$release/$page.html
+done
+{ printf '{"rows": ['; printf '"cmip6",%.0s' {1..1000}; echo '""]}'; } >$release/data/site_config.json
 ln -sfn /srv/cmip/releases/$stamp /srv/cmip/current
 store=/vast/cmip6/data/cmip6/x
 rm -rf /vast/cmip6 && mkdir -p $store /vast/cmip6/catalog
@@ -46,7 +55,17 @@ a2enmod -q ssl headers ratelimit expires env alias mime deflate
 a2dissite -q 000-default || true
 a2ensite -q cmip
 apache2ctl configtest
-apache2ctl -k restart 2>/dev/null || apache2ctl -k start
+
+# On the CI runner port 443 is sometimes taken when Apache starts (three runs
+# in December 2026, holder unknown): show what holds the ports, then retry.
+started=
+for attempt in 1 2 3 4 5; do
+    if apache2ctl -k start; then started=yes; break; fi
+    echo "apache did not start (attempt $attempt); listening on 80 and 443:" >&2
+    ss -ltnp '( sport = :80 or sport = :443 )' >&2 || true
+    sleep 3
+done
+[[ -n $started ]] || { echo "apache did not start" >&2; exit 1; }
 sleep 1
 
 fail=0

@@ -12,13 +12,13 @@ Example:
 from __future__ import annotations
 
 import argparse
-import getpass
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
 import polars as pl
 
+from whoi_cmip.identity import who
 from whoi_cmip.manifest import RepairManifest, dump
 from whoi_cmip.repairs import new_version_actions, plan, summary_markdown
 
@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         inputs["fetch_new_versions"] = "true"
     m = RepairManifest(
         created=datetime.now(UTC),
-        created_by=f"plan_repairs.py ({getpass.getuser()})",
+        created_by=f"plan_repairs.py ({who()})",
         inputs=inputs,
         actions=actions,
     )

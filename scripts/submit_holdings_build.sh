@@ -7,7 +7,8 @@
 #   scripts/submit_holdings_build.sh                     # all trees
 #   TREES="era5 era5t" scripts/submit_holdings_build.sh  # a test run
 #
-# Output in OUT (default runs/<date>_holdings): scan_<tree>/, inventory/,
+# Output in OUT (default
+# /proj/cmip6/updates/audit/<date>_holdings): scan_<tree>/, inventory/,
 # whoi_holdings.json. Nothing is promoted: review and copy into live by hand
 # (docs/audit-runbook.md, "8c. Store inventory"). cmip6 is never scanned
 # (catalogued; far too big to walk). Failure mail goes to $CMIP_NOTIFY_EMAIL.
@@ -15,9 +16,12 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 D=${DATA:-/proj/cmip6/data}
-OUT=${OUT:-$PWD/runs/$(date +%F)_holdings}
+RUNS=${RUNS:-/proj/cmip6/updates}
+LOGS=${LOGS:-/proj/cmip6/logs}
+OUT=${OUT:-$RUNS/audit/$(date +%F)_holdings}
 TREES=${TREES:-era5 era5t reanalysis ocean_reanalysis cmems prism cesm}
-mkdir -p logs "$OUT"
+umask 002
+mkdir -p "$LOGS" "$OUT"
 
 mail=()
 if [[ -n ${CMIP_NOTIFY_EMAIL:-} ]]; then
@@ -41,7 +45,7 @@ for t in $TREES; do
   n=$(uv run --frozen scripts/audit/scan_holdings.py --root "$D/$t" --list-shards \
     "${args[@]}" | wc -l)
   [[ $n -gt 0 ]] || { echo "no shards in $D/$t" >&2; exit 1; }
-  j=$(sbatch --parsable "${mail[@]}" --array=0-$((n - 1))%20 \
+  j=$(sbatch --parsable "${mail[@]}" --output="$LOGS/%x_%A_%a.out" --array=0-$((n - 1))%20 \
     "--export=ALL,ROOT=$D/$t,OUT=$OUT/scan_$t,SPLIT=$split" \
     slurm/scan_holdings.sbatch)
   echo "$t: $n shards, job $j"
@@ -49,6 +53,6 @@ for t in $TREES; do
 done
 
 dep=$(IFS=:; echo "${jobs[*]}")
-j=$(sbatch --parsable "${mail[@]}" --dependency=afterok:"$dep" \
+j=$(sbatch --parsable "${mail[@]}" --output="$LOGS/%x_%j.out" --dependency=afterok:"$dep" \
   --export=ALL,OUT="$OUT" slurm/build_holdings.sbatch)
 echo "build: job $j (after $dep); output in $OUT"

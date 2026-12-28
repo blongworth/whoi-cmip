@@ -55,6 +55,7 @@ CRAWL_DEPTH = 10
 DEFAULT_VERSION = "1"
 # (max step in days, frequency); first row with step <= max wins. Ranges are
 # wide enough for month and year lengths.
+_DATED = re.compile(r"^\d{4}-\d{2}-\d{2}(_|$)")
 _FREQUENCIES = (
     (0.75 / 24, "subhr"),
     (1.5 / 24, "1hr"),
@@ -244,6 +245,17 @@ def build_from_paths(
     _check_collisions(df)
     df = df.select(list(CATALOG_SCHEMA)).sort("path")
     return df, invalid.cast(INVALID_SCHEMA).sort("path")
+
+
+def ncinfo_dirs(root: str | os.PathLike) -> list[Path]:
+    """The ``<tree>/<date>[_label]/`` dirs under ``root``, oldest first, so that
+    ``load_ncinfo`` lets a later check of a file replace an earlier one."""
+    found = {p.parent for p in Path(root).glob("*/*/ncinfo_*.parquet")}
+    if not found:
+        raise ValueError(f"no <tree>/<date>/ncinfo_*.parquet under {root}")
+    if bad := sorted(str(d) for d in found if not _DATED.match(d.name)):
+        raise ValueError(f"ncinfo dirs must be named <YYYY-MM-DD>[_label]: {bad}")
+    return sorted(found, key=lambda d: (d.name, d.parent.name))
 
 
 def load_ncinfo(

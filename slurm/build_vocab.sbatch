@@ -5,10 +5,11 @@
 # $OUT/whoi_cmip_vocabulary_report.json, then promote by hand to
 # /proj/cmip6/catalog/live (temp name, then rename; docs/audit-runbook.md).
 #
-#   sbatch --export=ALL,VAR_ATTRS=$PWD/runs/vocab,OUT=$PWD/runs/$(date +%F)_vocab \
+#   sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,OUT=/proj/cmip6/updates/audit/$(date +%F)_vocab \
 #       slurm/build_vocab.sbatch
 #
-# Needs: OUT, VAR_ATTRS. Optional: LIVE, MANIFEST.
+# Needs: OUT. Optional: VAR_ATTRS (scan_var_attrs.sbatch output, default
+# /proj/cmip6/catalog/vocab-cache), LIVE, MANIFEST.
 #
 #SBATCH --job-name=build_vocab
 #SBATCH --cpus-per-task=1
@@ -17,9 +18,10 @@
 #SBATCH --output=logs/build_vocab_%j.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${OUT:?set OUT to the output directory}"
-: "${VAR_ATTRS:?set VAR_ATTRS to the scan_var_attrs output directory}"
+VAR_ATTRS="${VAR_ATTRS:-/proj/cmip6/catalog/vocab-cache}"
 LIVE="${LIVE:-/proj/cmip6/catalog/live}"
 MANIFEST="${MANIFEST:-manifests/catalogs.yaml}"
 

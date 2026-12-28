@@ -3,11 +3,12 @@
 # (scripts/audit/extract_archives.py; ORAS5 plan: docs/archive/oras5-plan.md). Reads the
 # store, writes only staging and node-local scratch. Resubmit to resume.
 #
-#   mkdir -p logs; D=$(date +%F)
+#   R=/proj/cmip6/updates/oras5/$(date +%F)_extract; mkdir -p $R
 #   ROOT=/proj/cmip6/data/ocean_reanalysis/ORAS5/oras5/monthly/oras5
-#   uv run scripts/audit/extract_archives.py shards --root $ROOT > runs/${D}_oras5/shards.txt
-#   N=$(wc -l < runs/${D}_oras5/shards.txt)
-#   sbatch --array=0-$((N - 1))%8 --export=ALL,ROOT=$ROOT,LOGDIR=runs/${D}_oras5/extract \
+#   uv run scripts/audit/extract_archives.py shards --root $ROOT > $R/shards.txt
+#   N=$(wc -l < $R/shards.txt)
+#   sbatch --array=0-$((N - 1))%8 -o /proj/cmip6/logs/%x_%A_%a.out \
+#       --export=ALL,ROOT=$ROOT,LOGDIR=$R/extract \
 #       slurm/extract_archives.sbatch
 # One shard, no array: add SHARD=r1x1/sosaline/opa0 to --export, drop --array.
 # SHARDS_FILE=<file>: task i takes line i+1 of the file (a fixed list, safe
@@ -20,6 +21,7 @@
 #SBATCH --time=08:00:00
 #SBATCH --output=logs/extract_archives_%A_%a.out
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${ROOT:?set ROOT to the archive tree}"
 : "${LOGDIR:?set LOGDIR to the log directory}"

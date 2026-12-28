@@ -4,11 +4,12 @@
 # node. Never writes to the store; installing is a reviewed move afterwards
 # (plan_moves.py, apply_moves.py).
 #
+# R=/proj/cmip6/updates/cmip6/<date>_G (the run directory of the transfer).
 # First, on the login node, check every task in the task log is finished:
-#   uv run scripts/audit/download_globus.py status --tasks runs/<date>_G/globus_tasks.parquet
+#   uv run scripts/audit/download_globus.py status --tasks $R/globus_tasks.parquet
 # Then submit from the repo root (MANIFEST_ARG is --repairs or --fetch):
-#   mkdir -p logs
-#   sbatch --export=ALL,MANIFEST_ARG=--repairs,MANIFEST=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=runs/<date>_G/download.parquet \
+#   sbatch -o /proj/cmip6/logs/%x_%j.out \
+#       --export=ALL,MANIFEST_ARG=--repairs,MANIFEST=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=$R/download.parquet \
 #       slurm/finalize_globus.sbatch
 # The job has no Globus sign-in, so it skips the task check (--ignore-tasks).
 # Re-running is safe: finished files are re-verified, not changed.
@@ -20,6 +21,7 @@
 #SBATCH --output=logs/finalize_globus_%j.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${MANIFEST_ARG:?set MANIFEST_ARG to --repairs or --fetch}"
 : "${MANIFEST:?set MANIFEST to the repairs or fetch manifest}"

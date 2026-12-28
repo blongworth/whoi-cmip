@@ -12,11 +12,13 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-mkdir -p logs
+LOGS=${LOGS:-/proj/cmip6/logs}
+umask 002
+mkdir -p "$LOGS"
 mail=()
 if [[ -n ${CMIP_NOTIFY_EMAIL:-} ]]; then
   mail=(--mail-type=FAIL --mail-user="$CMIP_NOTIFY_EMAIL")
 else
   echo "warning: CMIP_NOTIFY_EMAIL is not set; a failed build will not be mailed" >&2
 fi
-sbatch "${mail[@]}" "$@" slurm/build_site.sbatch
+sbatch "${mail[@]}" --output="$LOGS/%x_%j.out" "$@" slurm/build_site.sbatch

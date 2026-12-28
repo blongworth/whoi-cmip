@@ -14,10 +14,10 @@ slurm/scan_var_attrs.sbatch), not on the login node.
 
 Example:
     uv run scripts/scan_var_attrs.py --catalog /proj/cmip6/catalog/live/whoi_era5.csv \
-        --out runs/vocab
+        --out /proj/cmip6/catalog/vocab-cache
     # on a mac with the store mounted
     uv run scripts/scan_var_attrs.py --catalog ~/mnt/cmip6/catalog/live/whoi_20crv3.csv \
-        --replace-prefix /proj/cmip6 ~/mnt/cmip6 --out runs/vocab
+        --replace-prefix /proj/cmip6 ~/mnt/cmip6 --out /tmp/vocab
 """
 
 from __future__ import annotations

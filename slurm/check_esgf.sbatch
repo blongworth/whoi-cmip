@@ -6,8 +6,9 @@
 # failure skips what is done.
 #
 # Submit from the repo root:
-#   mkdir -p logs
-#   sbatch --export=ALL,SCAN=$PWD/runs/2026-11-12_L4/scan,OUT=$PWD/runs/<date>_esgf_gaps,ISSUES=$PWD/runs/2026-11-30_repair0/issues.parquet,ISSUE_CLASS=missing \
+#   A=/proj/cmip6/updates/audit
+#   sbatch -o /proj/cmip6/logs/%x_%j.out \
+#       --export=ALL,SCAN=$A/<date>_L4/scan,OUT=$A/<date>_esgf_gaps,ISSUES=$A/<date>_repair0/issues.parquet,ISSUE_CLASS=missing \
 #       slurm/check_esgf.sbatch
 # Optional: ISSUE_CLASS (one or several separated by ":"; default broken and
 # missing), SOURCE_IDS (":"-separated), INDEX_URL (default ORNL bridge).
@@ -19,6 +20,7 @@
 #SBATCH --output=logs/check_esgf_%j.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${SCAN:?set SCAN to the scan dir (holdings_*.parquet)}"
 : "${OUT:?set OUT to the output dir}"

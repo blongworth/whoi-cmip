@@ -3,7 +3,7 @@
 Opens no data files. With --manifest each product uses its builder: cmip6
 (DRS paths), reanalysis (paths matched against the product manifest named
 by ``spec``) or generic (facets from the ``check_nc.py`` headers: needs
---ncinfo, and files without an ncinfo row are invalid).
+--ncinfo or --ncinfo-root, and files without an ncinfo row are invalid).
 
 Writes <out>/<output>.csv, <output>.json (temp file then rename) and
 <name>_invalid.parquet (non-DRS or excluded files, for review). Run
@@ -13,17 +13,17 @@ Examples:
     # from manifests/catalogs.yaml (every enabled product, or --product)
     uv run scripts/build_catalog.py --manifest manifests/catalogs.yaml --out catalog/next
 
-    # a generic product (ncinfo from check_nc.py over the same tree; repeat
-    # --ncinfo for several trees). --include-disabled builds a product that
+    # a generic product (headers from check_nc.py; --ncinfo DIR, repeatable,
+    # picks single dirs instead). --include-disabled builds a product that
     # is not enabled yet (with --product only), to check it before enabling.
     uv run scripts/build_catalog.py --manifest manifests/catalogs.yaml \
         --product bran2020 --include-disabled \
-        --ncinfo runs/x/ncinfo_ocean_reanalysis --ncinfo runs/x/ncinfo_cmems \
+        --ncinfo-root /proj/cmip6/catalog/ncinfo \
         --out catalog/next
 
     # ladder: one subtree of the DRS root, excluding files check_nc flagged
     uv run scripts/build_catalog.py --drs-root /proj/cmip6/data/cmip6 --name whoi_cmip6 \
-        --root /proj/cmip6/data/cmip6/CMIP/NCAR/CESM2 --ncinfo ncinfo/ --out runs/x/catalog
+        --root /proj/cmip6/data/cmip6/CMIP/NCAR/CESM2 --ncinfo ncinfo/ --out $R/catalog
 """
 
 from __future__ import annotations
@@ -54,11 +54,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--name", default="whoi_cmip6", help="with --drs-root")
     ap.add_argument("--root", action="append", help="crawl only these subtrees")
     ap.add_argument("--out", required=True)
-    ap.add_argument(
+    nc = ap.add_mutually_exclusive_group()
+    nc.add_argument(
         "--ncinfo",
         action="append",
         help="dir of ncinfo_*.parquet (repeatable; for a file in several, the "
         "last dir wins, e.g. a re-check after repairs): exclude nc_status != ok",
+    )
+    nc.add_argument(
+        "--ncinfo-root",
+        help="dir of <tree>/<date>/ncinfo_*.parquet (/proj/cmip6/catalog/ncinfo): "
+        "use them all, later dates winning",
     )
     ap.add_argument("--exclude-pattern", action="append", default=[], help="glob")
     ap.add_argument("--jobs", type=int, default=-1, help="joblib workers")
@@ -91,8 +97,12 @@ def main(argv: list[str] | None = None) -> int:
     else:
         jobs = [(args.name, args.drs_root, "WHOI CMIP6 holdings", "cmip6", None, None)]
     exclude = nci = None
-    if args.ncinfo:
-        nci = generic.load_ncinfo(args.ncinfo)
+    if args.ncinfo or args.ncinfo_root:
+        try:
+            dirs = args.ncinfo or generic.ncinfo_dirs(args.ncinfo_root)
+            nci = generic.load_ncinfo(dirs)
+        except ValueError as exc:
+            ap.error(str(exc))
         exclude = set(
             nci.filter(pl.col("nc_status") != "ok").select("path").collect()["path"]
         )
@@ -122,7 +132,9 @@ def main(argv: list[str] | None = None) -> int:
                 if prod is None:
                     raise ValueError(f"{name}: generic products need a manifest entry")
                 if nci is None:
-                    raise ValueError(f"{name}: generic products need --ncinfo")
+                    raise ValueError(
+                        f"{name}: generic products need --ncinfo or --ncinfo-root"
+                    )
                 df, invalid = generic.build(prod, nci, **kw)
                 extra = {"time_dim": prod.time_dim or generic.time_dim(nci, df["path"])}
             else:

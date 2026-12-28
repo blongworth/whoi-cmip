@@ -16,9 +16,9 @@ JSON never finds a missing or half-written CSV. Nothing in next is changed.
 Example:
     uv run scripts/check_catalog.py --catalog catalog/next/whoi_era5.json \\
         --previous catalog/live/whoi_era5.json --products manifests/catalogs.yaml \\
-        --report runs/check_era5.json
-    uv run scripts/promote_catalog.py --name whoi_era5 --report runs/check_era5.json
-    uv run scripts/promote_catalog.py --name whoi_era5 --report runs/check_era5.json --execute
+        --report $R/check_era5.json
+    uv run scripts/promote_catalog.py --name whoi_era5 --report $R/check_era5.json
+    uv run scripts/promote_catalog.py --name whoi_era5 --report $R/check_era5.json --execute
 """
 
 from __future__ import annotations

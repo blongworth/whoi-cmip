@@ -17,11 +17,10 @@
 # Submit from the repo root (first runs: by hand; later from cron on the 10th,
 # slurm/schedule.cron, after monthly means are published around the 6th).
 # By hand, add --mail-user=$CMIP_NOTIFY_EMAIL or failure mail reaches no one:
-#   mkdir -p logs
-#   sbatch --export=ALL,PRODUCT=era5 slurm/update_product.sbatch
+#   sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,PRODUCT=era5 slurm/update_product.sbatch
 # Resubmit with the same STAMP to resume (the plan is reused; finished files
 # are re-verified, not fetched again):
-#   sbatch --export=ALL,PRODUCT=era5,STAMP=2026-12-08 slurm/update_product.sbatch
+#   sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,PRODUCT=era5,STAMP=2026-12-08 slurm/update_product.sbatch
 # Backfill or audit: PLAN_ARGS="--window 2022-11-01 2023-10-31 --group single-levels/1hr"
 # One CDS request per variable and month: DOWNLOAD_ARGS=--month-requests
 #
@@ -33,6 +32,7 @@
 #SBATCH --output=logs/update_product_%j.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 PRODUCT="${PRODUCT:-era5}"
 SPEC="${SPEC:-manifests/products/${PRODUCT}.yaml}"

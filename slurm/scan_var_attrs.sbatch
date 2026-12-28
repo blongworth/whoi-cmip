@@ -5,11 +5,12 @@
 # between runs: samples already read are reused, so a rerun opens only new
 # variables.
 #
-#   mkdir -p logs
 #   N=$(uv run scripts/enabled_catalogs.py | wc -l)
-#   J=$(sbatch --parsable --array=0-$((N - 1)) --export=ALL,OUT=$PWD/runs/vocab \
+#   J=$(sbatch --parsable --array=0-$((N - 1)) \
+#       -o /proj/cmip6/logs/%x_%A_%a.out --export=ALL,OUT=/proj/cmip6/catalog/vocab-cache \
 #       slurm/scan_var_attrs.sbatch)
-#   sbatch --dependency=afterok:$J --export=ALL,VAR_ATTRS=$PWD/runs/vocab,OUT=$PWD/runs/$(date +%F)_vocab \
+#   sbatch --dependency=afterok:$J -o /proj/cmip6/logs/%x_%j.out \
+#       --export=ALL,OUT=/proj/cmip6/updates/audit/$(date +%F)_vocab \
 #       slurm/build_vocab.sbatch
 #
 # Needs: OUT. Optional: LIVE (default /proj/cmip6/catalog/live),
@@ -22,6 +23,7 @@
 #SBATCH --output=logs/scan_var_attrs_%A_%a.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${OUT:?set OUT to the var_attrs directory (kept between runs)}"
 LIVE="${LIVE:-/proj/cmip6/catalog/live}"

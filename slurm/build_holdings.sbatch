@@ -5,7 +5,7 @@
 # scripts/submit_holdings_build.sh after its scan arrays; by hand, with the
 # scan_<tree> dirs already in OUT:
 #
-#   sbatch --export=ALL,OUT=$PWD/runs/<date>_holdings slurm/build_holdings.sbatch
+#   sbatch --export=ALL,OUT=/proj/cmip6/updates/audit/<date>_holdings slurm/build_holdings.sbatch
 #
 # Writes $OUT/whoi_holdings.json and $OUT/inventory/ (inventory.md,
 # holdings_changes.md against live, duplicates, owners). Promotes nothing:
@@ -17,6 +17,7 @@
 #SBATCH --time=00:30:00
 #SBATCH --output=logs/holdings_%j.log
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${OUT:?set OUT to the run directory (holds the scan_<tree> dirs)}"
 cd "${SLURM_SUBMIT_DIR:-.}"

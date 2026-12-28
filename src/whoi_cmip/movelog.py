@@ -22,7 +22,6 @@ Safety rules:
 
 from __future__ import annotations
 
-import getpass
 import json
 import os
 import socket
@@ -31,6 +30,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from whoi_cmip.identity import who
 from whoi_cmip.manifest import MoveManifest
 
 
@@ -60,7 +60,7 @@ class MoveLog:
         entry = {
             "ts": datetime.now(UTC).isoformat(),
             "run_id": self.run_id,
-            "user": getpass.getuser(),
+            "user": who(),
             "host": socket.gethostname(),
             **entry,
         }

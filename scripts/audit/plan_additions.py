@@ -20,7 +20,6 @@ Example:
 from __future__ import annotations
 
 import argparse
-import getpass
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -36,6 +35,7 @@ from whoi_cmip.esgf import (
     local_datasets,
     query_datasets,
 )
+from whoi_cmip.identity import who
 from whoi_cmip.manifest import CoreManifest, RepairManifest, dump, load
 from whoi_cmip.repairs import addition_actions, summary_markdown
 
@@ -106,7 +106,7 @@ def main(argv: list[str] | None = None, fetcher: Fetcher | None = None) -> int:
     actions = addition_actions(ds, fs)
     m = RepairManifest(
         created=datetime.now(UTC),
-        created_by=f"plan_additions.py ({getpass.getuser()})",
+        created_by=f"plan_additions.py ({who()})",
         inputs={
             "core": str(Path(args.core).resolve()),
             "scan": str(Path(args.scan).resolve()),

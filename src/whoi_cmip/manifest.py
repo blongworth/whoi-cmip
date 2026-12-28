@@ -201,7 +201,15 @@ class MoveManifest(_Strict):
     # Filled in by hand after review. apply_moves --execute refuses without them.
     approved_by: str | None = None
     approved_on: date | None = None
+    # Move log of this manifest (plan_moves.py --run-dir): the default --log of
+    # apply_moves.py, and how rollback_moves.py --manifest finds it.
+    log: str | None = None
     moves: list[Move] = Field(default_factory=list)
+
+    @field_validator("log")
+    @classmethod
+    def _abs_log(cls, v: str | None) -> str | None:
+        return v if v is None else _check_abs(v)
 
     @model_validator(mode="after")
     def _no_collisions(self) -> MoveManifest:

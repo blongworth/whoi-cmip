@@ -5,6 +5,7 @@ synthetic new-CDS NetCDFs; the final product is test_cds's ERA5 spec."""
 import copy
 import json
 import os
+import re
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -145,10 +146,12 @@ def test_repo_schedule_and_catalog_entry():
     weekly = active[1]
     assert weekly.startswith("0 3 * * 1 cd @REPO@ && ")
     assert (
-        "sbatch --mail-user=@MAIL@ --dependency=singleton"
+        r"sbatch --mail-user=@MAIL@ --output=@LOGS@/\%x_\%j.out --dependency=singleton"
         " --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch" in weekly
     )
-    assert "%" not in weekly  # cron would need \\%
+    assert not re.search(r"(?<!\\)%", weekly)  # cron ends the command at a bare %
+    assert "umask 002 && mkdir -p @LOGS@ && " in weekly
+    assert weekly.endswith(">> @LOGS@/cron.log 2>&1")
     t = load(REPO / "manifests/products/era5t.yaml", ProductManifest)
     assert t.source.auto_install == "additions"
     cat = yaml.safe_load((REPO / "manifests/catalogs.yaml").read_text())

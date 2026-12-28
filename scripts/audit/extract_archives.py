@@ -15,18 +15,17 @@ Examples:
     # their staged files present are skipped)
     uv run scripts/audit/extract_archives.py extract --root $R --shard r1x1/sosaline/opa0 \
         --store-root /proj/cmip6/data --staging-root /proj/cmip6/tmp/staging \
-        --log-dir runs/2026-12-08_oras5/extract
+        --log-dir $R/extract
     uv run scripts/audit/extract_archives.py extract ... --execute
 
     # all logs -> one UNAPPROVED repair manifest + per-archive summary
-    uv run scripts/audit/extract_archives.py manifest --log-dir runs/2026-12-08_oras5/extract \
+    uv run scripts/audit/extract_archives.py manifest --log-dir $R/extract \
         --product oras5 --out manifests/repairs/2026-12-08-oras5.yaml
 """
 
 from __future__ import annotations
 
 import argparse
-import getpass
 import os
 import sys
 import time
@@ -43,6 +42,7 @@ from whoi_cmip.archives import (
     shards,
 )
 from whoi_cmip.download import DEFAULT_PROTECTED, _check_staging_root
+from whoi_cmip.identity import who
 from whoi_cmip.manifest import dump
 
 
@@ -136,7 +136,7 @@ def cmd_manifest(args) -> int:
     m, summary = repair_manifest(
         log,
         args.product,
-        created_by=f"extract_archives.py manifest ({getpass.getuser()}); "
+        created_by=f"extract_archives.py manifest ({who()}); "
         "archive:// urls are not downloadable: plan_moves.py repairs only",
         inputs={"log_dir": str(args.log_dir)},
     )

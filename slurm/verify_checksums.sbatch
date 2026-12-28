@@ -1,11 +1,11 @@
 #!/bin/bash
 # sha256 of a candidate set (read-only). Select candidates first:
 #   uv run scripts/audit/verify_checksums.py select --scan scan/ --ncinfo ncinfo/ \
-#       --esgf esgf/esgf_compare.parquet --out checksums/candidates.parquet
-# Then:
-#   mkdir -p logs; N=10
-#   sbatch --array=0-$((N - 1))%10 \
-#       --export=ALL,CANDIDATES=$PWD/checksums/candidates.parquet,OUT=$PWD/checksums,N=$N \
+#       --esgf esgf/esgf_compare.parquet --out $C/candidates.parquet
+# Then, with C=/proj/cmip6/updates/audit/<date>_checksums:
+#   N=10
+#   sbatch --array=0-$((N - 1))%10 -o /proj/cmip6/logs/%x_%A_%a.out \
+#       --export=ALL,CANDIDATES=$C/candidates.parquet,OUT=$C,N=$N \
 #       slurm/verify_checksums.sbatch
 #
 #SBATCH --job-name=verify_checksums
@@ -15,6 +15,7 @@
 #SBATCH --output=logs/verify_checksums_%A_%a.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${CANDIDATES:?set CANDIDATES to candidates.parquet}"
 : "${OUT:?set OUT to the output directory}"

@@ -5,7 +5,6 @@ title: "cmip6.whoi.edu is shutting down"
 date: 2026-12-30
 author: Brett Longworth
 categories: [news, site]
-draft: true
 ---
 
 The old CMIP6 Community Storage Server site, cmip6.whoi.edu, shuts down on

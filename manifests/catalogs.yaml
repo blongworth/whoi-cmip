@@ -596,7 +596,8 @@ listed:
     # Native CESM output moved out of the CMIP6 tree on 2026-12-23
     # (docs/cmip6-invalid-plan.md, phase 2): 579 files, 216 GB. Contents and
     # grids read from the file names (Phase 0 scan); not CMOR-ized, so no
-    # CMIP6 facets. Provider, url, citation: CONFIRM (maintainer).
+    # CMIP6 facets. Provider, url, citation, licence from the providers' pages
+    # (NCAR GDEX d651027 and d651056, iHESP archive), 2026-12-28.
     - name: cesm
       path: cesm
       description: >-
@@ -609,7 +610,8 @@ listed:
       realm: [atmosphere, ocean, sea-ice]
       domain: global
       resolution: "about 1 deg (LENS, f09_g16); about 0.25 deg atmosphere and 0.1 deg ocean (CESM_HR, ne120_t12)"
-      provider: NCAR (Community Earth System Model)
+      provider: NCAR (LENS, CESM2-LE); iHESP - Texas A&M, QNLM, NCAR (CESM_HR)
+      url: "https://www.cesm.ucar.edu/community-projects"
       years: 1850-2100 (varies by run)
       caveats: >-
           Native CESM file names and variables, not CMIP6: not in the CMIP6
@@ -617,5 +619,19 @@ listed:
           each for PSL and SST but only 12-13 for diatChl and spChl;
           CESM_HR has SST only; CESM2-LE has aice only (70 files). Ask
           before relying on it.
-      citation: null # FILL IN (maintainer)
-      license: null # FILL IN (maintainer)
+          Please acknowledge: LENS, the CESM Large Ensemble Community Project
+          and NSF/CISL/Yellowstone; CESM2-LE, the CESM2 Large Ensemble
+          Community Project and the IBS Center for Climate Physics; CESM_HR,
+          iHESP and QNLM. CESM_HR source pages:
+          https://ihesp.github.io/archive/products/ihesp-products/data-release/HIST_TNST/index.html
+          (historical) and
+          https://ihesp.github.io/archive/products/ihesp-products/data-release/RCP85_TNST/index.html
+          (RCP8.5).
+      citation: >-
+          LENS: Kay, J. E. et al. (2015), Bull. Amer. Meteor. Soc. 96, 1333-1349,
+          doi:10.1175/BAMS-D-13-00255.1; data doi:10.5065/D6J101D1.
+          CESM2-LE: Rodgers, K. B. et al. (2021), Earth Syst. Dynam. 12, 1393-1411,
+          doi:10.5194/esd-12-1393-2021; data doi:10.26024/KGMP-C556.
+          CESM_HR: Chang, P. et al. (2020), J. Adv. Model. Earth Syst. 12,
+          e2020MS002298, doi:10.1029/2020MS002298.
+      license: CC BY 4.0 (LENS, CESM2-LE); not stated by the provider (CESM_HR)

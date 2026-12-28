@@ -287,8 +287,9 @@ Numeric `1/` dirs are matched to ESGF by name and size and repaired in place
 - [ ] List the 83 upstream gaps on the site (dataset page or a known-issues
   table), and look at the 5 `mixed` and 6 `none` gap dirs.
 - [ ] **CMIP6 invalid list** (`docs/cmip6-invalid-plan.md`): done and live
-  since 2026-12-23 (0 invalid). Left: provider url, citation and licence for
-  `cesm`, and KACE-1-0-G `Amon` files with `table_id = day` (3e).
+  since 2026-12-23 (0 invalid). Left: a licence for the
+  `cesm` `CESM_HR` files (iHESP states none; the project ended in 2022, so ask
+  Texas A&M or NCAR), and KACE-1-0-G `Amon` files with `table_id = day` (3e).
 - [ ] Then decide: `mixed` dirs' files not in the latest version
   (quarantine), upstream gaps (list on site), KACE labels, stray `logs/`/`runs/` dirs, version dir
   renames.

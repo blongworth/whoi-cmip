@@ -40,8 +40,8 @@ apart from each catalog's invalid list. Not cataloged: PRISM and cfsr932
 **Open decisions** (details below; actions in `docs/todo.md`).
 - CMIP6 version dir renames (numeric `1`, bare-date dirs): later.
 - Native CESM output, now in `/proj/cmip6/data/cesm` (2026-12-23): listed
-  on the Products page, not catalogued (decided 2026-12-23); provider, url,
-  citation still to fill in.
+  on the Products page, not catalogued (decided 2026-12-23). `CESM_HR` is
+  from iHESP, with no stated licence.
 - GREP daily: freeze v2 as incomplete, and/or add the `202311` release.
 - Cleanup proposals (quarantines, duplicates, stray files) and the owner
   questions, waiting on approval.

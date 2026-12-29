@@ -2,8 +2,8 @@
 # List macOS litter (.DS_Store, AppleDouble ._*) under ROOT. Read-only; delete
 # by hand after review. One find per top-level dir, in parallel.
 #
-#   mkdir -p logs
-#   sbatch --export=ALL,OUT=$PWD/runs/$(date +%F)_macos_litter slurm/list_macos_litter.sbatch
+#   sbatch -o /proj/cmip6/logs/%x_%j.out \
+#       --export=ALL,OUT=/proj/cmip6/updates/audit/$(date +%F)_macos_litter slurm/list_macos_litter.sbatch
 #
 # Output: $OUT/all.txt (absolute paths, sorted), $OUT/find.err (non-empty =
 # list incomplete; job exits 1), per-dir lists in $OUT/parts/.
@@ -26,6 +26,7 @@
 #SBATCH --output=logs/macos_litter_%j.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${OUT:?set OUT}"
 ROOT="${ROOT:-/proj/cmip6/data}"

@@ -18,17 +18,17 @@ only; never start a full-store scan for this.
 Examples:
     # HPC login node: read-only listing + store check
     uv run scripts/plan_product.py --product manifests/products/20crv3.yaml \\
-        --store-root /proj/cmip6/data --out runs/2026-11-20_20crv3/plan \\
+        --store-root /proj/cmip6/data --out $R/plan \\
         --fetch-out manifests/fetch/2026-11-20-20crv3.yaml
 
     # ladder L1: one group, one variable, two years
     uv run scripts/plan_product.py --product manifests/products/20crv3.yaml \
         --group 2mMO --variable air --years 2014 2015 \
-        --store-root /proj/cmip6/data --out runs/x/plan --fetch-out manifests/fetch/x.yaml
+        --store-root /proj/cmip6/data --out $R/plan --fetch-out manifests/fetch/x.yaml
 
     # no network: store check only
     uv run scripts/plan_product.py --product manifests/products/20crv3.yaml \\
-        --store-root /proj/cmip6/data --out runs/x/plan --offline
+        --store-root /proj/cmip6/data --out $R/plan --offline
 
 CDS products (ERA5, source kind cds) are planned from dates, not a listing
 (no network): every file of the groups with a cds block inside the window
@@ -40,7 +40,7 @@ present_ok, present_unreadable (report only). --window and --today pick
 other dates (backfill, ERA5T audit).
 
     uv run scripts/plan_product.py --product manifests/products/era5.yaml \\
-        --store-root /proj/cmip6/data --out runs/x/plan --fetch-out runs/x/fetch.yaml \\
+        --store-root /proj/cmip6/data --out $R/plan --fetch-out $R/fetch.yaml \\
         --check-expver
     # ERA5T audit of everything from the new CDS on
     ... --window 2022-01-01 2026-08-31 --check-expver
@@ -64,13 +64,12 @@ months not yet in the store, so it also picks up newly published months.
 
     uv run scripts/plan_product.py --product manifests/products/merra2.yaml \\
         --group M2TMNXSLV.5.12.4 --variable SLP --years 1980 1981 \\
-        --store-root /proj/cmip6/data --out runs/x/plan --fetch-out runs/x/fetch.yaml
+        --store-root /proj/cmip6/data --out $R/plan --fetch-out $R/fetch.yaml
 """
 
 from __future__ import annotations
 
 import argparse
-import getpass
 import os
 import sys
 from datetime import UTC, date, datetime
@@ -83,6 +82,7 @@ import polars as pl
 os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")
 
 from whoi_cmip import cds, opendap, products, rolling
+from whoi_cmip.identity import who
 from whoi_cmip.manifest import (
     FetchManifest,
     GlobusConfig,
@@ -213,7 +213,7 @@ def plan_cds(m: ProductManifest, args, ap) -> int:
         items = cds.fetch_items(status, m, cds.edge_from(m, newest))
         fm = FetchManifest(
             created=datetime.now(UTC),
-            created_by=f"plan_product.py ({getpass.getuser()})",
+            created_by=f"plan_product.py ({who()})",
             product=m.product,
             spec=str(args.product),
             items=items,
@@ -279,7 +279,7 @@ def plan_opendap(m: ProductManifest, args, ap, get: opendap.Getter | None) -> in
         items = opendap.fetch_items(status)
         fm = FetchManifest(
             created=datetime.now(UTC),
-            created_by=f"plan_product.py ({getpass.getuser()})",
+            created_by=f"plan_product.py ({who()})",
             product=m.product,
             spec=str(args.product),
             items=items,
@@ -405,7 +405,7 @@ def main(
         items = products.fetch_items(status)
         fm = FetchManifest(
             created=datetime.now(UTC),
-            created_by=f"plan_product.py ({getpass.getuser()})",
+            created_by=f"plan_product.py ({who()})",
             product=m.product,
             spec=str(args.product),
             items=items,

@@ -2,10 +2,11 @@
 
 --execute needs the manifest's approved_by/approved_on filled in (the maintainer's
 written sign-off) and refuses if any move would overwrite or lacks its src.
-Every step goes to the append-only --log; re-running resumes.
+Every step goes to the append-only --log (default: the log recorded in the
+manifest by plan_moves.py --run-dir); re-running resumes.
 
 Examples:
-    uv run scripts/apply_moves.py --manifest manifests/moves/x.yaml --log runs/x.jsonl
+    uv run scripts/apply_moves.py --manifest manifests/moves/x.yaml --log $R/moves.jsonl
     uv run scripts/apply_moves.py ... --execute --limit 10   # first batch only
 """
 
@@ -22,19 +23,23 @@ from whoi_cmip.movelog import MoveError, MoveLog, apply, check
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--manifest", required=True)
-    ap.add_argument("--log", required=True, help="append-only JSONL move log")
+    ap.add_argument(
+        "--log", help="append-only JSONL move log (default: the manifest's)"
+    )
     ap.add_argument("--execute", action="store_true")
     ap.add_argument("--limit", type=int, help="apply at most N pending moves")
     args = ap.parse_args(argv)
 
     m = load(args.manifest, MoveManifest)
-    log = MoveLog(Path(args.log))
+    if not (args.log or m.log):
+        ap.error("--log is required: the manifest records no move log")
+    log = MoveLog(Path(args.log or m.log))
     p = check(m, log)
     print(
         f"{'EXECUTE' if args.execute else 'DRY RUN'}: {len(m.moves)} moves, "
         f"done={p.done} pending={len(p.todo)} "
         f"resumable={len(p.finish_unlink) + len(p.finish_log)} "
-        f"problems={len(p.problems)} approved={m.approved}"
+        f"problems={len(p.problems)} approved={m.approved} log={log.path}"
     )
     for msg in p.problems[:50]:
         print("  PROBLEM", msg)

@@ -1395,3 +1395,24 @@ def test_demoted_finds_fields_left_as_coordinates():
     )
     assert check_catalog.demoted(ds) == ["p72.162"]
     assert check_catalog.demoted(ds.reset_coords("p72.162").drop_vars("p72.162")) == []
+
+
+def test_ncinfo_root_order(tmp_path):
+    """Later dates win across trees; undated dirs and empty roots are refused."""
+    for tree, day, status in [
+        ("prism", "2026-12-08_post", "ok"),
+        ("cmems", "2026-11-12", "broken"),
+    ]:
+        d = tmp_path / tree / day
+        d.mkdir(parents=True)
+        pl.DataFrame({"path": ["/x.nc"], "nc_status": [status]}).write_parquet(
+            d / "ncinfo_all.parquet"
+        )
+    dirs = generic.ncinfo_dirs(tmp_path)
+    assert [d.parent.name for d in dirs] == ["cmems", "prism"]
+    assert generic.load_ncinfo(dirs).collect()["nc_status"].to_list() == ["ok"]
+    with pytest.raises(ValueError, match="no <tree>/<date>"):
+        generic.ncinfo_dirs(tmp_path / "prism")
+    (tmp_path / "prism" / "2026-12-08_post").rename(tmp_path / "prism" / "post")
+    with pytest.raises(ValueError, match="must be named"):
+        generic.ncinfo_dirs(tmp_path)

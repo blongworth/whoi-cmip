@@ -19,7 +19,7 @@ covers exactly them. Exit 1 if any key has no vocabulary row.
 Example:
     L=/proj/cmip6/catalog/live
     uv run scripts/build_vocab.py --catalog $L/whoi_cmip6.csv --catalog $L/whoi_era5.csv \
-        --var-attrs runs/vocab --out catalog/next
+        --var-attrs /proj/cmip6/catalog/vocab-cache --out catalog/next
 """
 
 from __future__ import annotations

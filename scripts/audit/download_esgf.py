@@ -9,7 +9,7 @@ read), and are never written into the live store; installing them is a reviewed 
 
 Example:
     uv run scripts/audit/download_esgf.py --repairs manifests/repairs/2026-11-20.yaml \
-        --staging-root <STAGING_ROOT> --log runs/dl.parquet            # dry run
+        --staging-root <STAGING_ROOT> --log $R/dl.parquet              # dry run
     uv run scripts/audit/download_esgf.py ... --execute
 """
 

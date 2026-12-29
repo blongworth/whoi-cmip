@@ -30,6 +30,7 @@
 #SBATCH --output=logs/site_%j.log
 #SBATCH --mail-type=FAIL
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 export PATH=$HOME/opt/quarto/bin:$PATH
 # HDF5 file locking fails on VAST/NFS ("NetCDF: HDF error"); docs/audit-findings.md.
@@ -40,10 +41,11 @@ export ITK_ESM_THREADING=False
 cd "${SLURM_SUBMIT_DIR:-.}"
 
 quarto --version
-uv sync --all-groups
+# --frozen: never rewrite uv.lock in the checkout the scheduled jobs use
+uv sync --frozen --all-groups
 
 L=/proj/cmip6/catalog/live
-cats=${CATALOGS:-$(uv run scripts/enabled_catalogs.py manifests/catalogs.yaml)}
+cats=${CATALOGS:-$(uv run --frozen scripts/enabled_catalogs.py manifests/catalogs.yaml)}
 args=()
 for c in $cats; do
   c=${c#whoi_}
@@ -68,7 +70,7 @@ done
 catalog_version=$(date -u -r "$newest" +%F)
 echo "catalog_version: $catalog_version ($newest)"
 
-uv run scripts/summarize_catalog.py "${args[@]}" --products manifests/catalogs.yaml --out site/data
+uv run --frozen scripts/summarize_catalog.py "${args[@]}" --products manifests/catalogs.yaml --out site/data
 # store inventory (scripts/submit_holdings_build.sh, promoted by hand): files
 # and TB per product on the Products and Store contents pages; without it they
 # are left out. Only the live copy is used, never one left in site/data.
@@ -84,7 +86,7 @@ out=$(mktemp -d "${TMPDIR:-/tmp}/cmip-site.XXXXXX")
 chmod 755 "$out" # mktemp -d is 700; publish copies this mode to the release dir
 cp site/_variables.yml "$saved"
 trap 'cp "$saved" site/_variables.yml && rm -f "$saved"; rm -rf "$out"' EXIT
-uv run scripts/write_site_config.py --production site/_production.yml \
+uv run --frozen scripts/write_site_config.py --production site/_production.yml \
   --set "catalog_version=$catalog_version"
-uv run quarto render site --profile production --output-dir "$out"
+uv run --frozen quarto render site --profile production --output-dir "$out"
 scripts/publish_site.sh --publish "$out"

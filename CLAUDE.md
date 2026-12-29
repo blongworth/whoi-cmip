@@ -13,6 +13,12 @@ Code for reorganizing and cataloguing the WHOI CMIP6 holdings on VAST
 - Site: `site/` is its own Quarto project (`site/README.md`). Hosting design
   and decisions: `docs/deploy-plan.md`; operations: `docs/runbook-site.md`.
   The original site plan is in `docs/archive/static-site-plan.md` (history).
+- Operations: the `wcmip` command (`src/whoi_cmip/cli.py`, README);
+  service account setup and cutover: `docs/service-account.md` (commands),
+  `docs/service-account-plan.md` (progress and order). Run outputs go
+  to `/proj/cmip6/updates/<product or audit>/<stamp>/`, job logs to
+  `/proj/cmip6/logs`, not into the checkout. Never run an agent as the service
+  account.
 - Audit: `docs/audit-runbook.md` (HPC steps, rollout ladder);
   `docs/audit-findings.md` (what the audit found, open decisions).
 - Store vocabulary (`whoi_cmip_vocabulary.csv`, variable definitions next to

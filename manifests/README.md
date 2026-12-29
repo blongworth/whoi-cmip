@@ -18,7 +18,8 @@ Per-run manifests, one file per run, named `<date>-<what>.yaml`:
 | `moves/` | `plan_moves.py` (UNAPPROVED) | `apply_moves.py --execute`, after `approved_by` / `approved_on` are filled in |
 
 Commit a per-run manifest once it has been reviewed and applied: together
-with the move logs under `runs/` (on HPC), these are the record of every
+with the move logs (`/proj/cmip6/updates/<product or audit>/<stamp>/`; the
+manifest's `log` field if planned with `--run-dir`), these are the record of every
 change made to `/proj/cmip6`. Nothing reads the old ones; leave them as
 history. The scheduled update jobs write theirs under
 `/proj/cmip6/updates/<product>/<stamp>/` instead.

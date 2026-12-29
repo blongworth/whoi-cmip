@@ -32,7 +32,7 @@ resumed.
 
 Example:
     uv run scripts/download_product.py --fetch manifests/fetch/2026-11-20-20crv3.yaml \\
-        --staging-root <STAGING_ROOT> --log runs/x/download.parquet    # dry run
+        --staging-root <STAGING_ROOT> --log $R/download.parquet    # dry run
     uv run scripts/download_product.py ... --execute
 """
 

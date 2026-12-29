@@ -5,8 +5,8 @@
 # is a reviewed move afterwards (plan_moves.py repairs, apply_moves.py).
 #
 # Dry run first on the login node, then submit from the repo root:
-#   mkdir -p logs
-#   sbatch --export=ALL,REPAIRS=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=runs/<date>_esgf/download.parquet \
+#   sbatch -o /proj/cmip6/logs/%x_%j.out \
+#       --export=ALL,REPAIRS=manifests/repairs/<date>.yaml,STAGING=/proj/cmip6/tmp/staging,LOG=/proj/cmip6/updates/cmip6/<date>_esgf/download.parquet \
 #       slurm/download_esgf.sbatch
 # Optional: TIMEOUT (read timeout, seconds; default 300). THREDDS NCSS subsets
 # (HYCOM) build the file before sending: use e.g. TIMEOUT=1800.
@@ -20,6 +20,7 @@
 #SBATCH --output=logs/download_esgf_%j.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${REPAIRS:?set REPAIRS to the repairs manifest (plan_repairs.py)}"
 : "${STAGING:?set STAGING to the staging root}"

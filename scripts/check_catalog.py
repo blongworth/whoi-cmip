@@ -24,7 +24,7 @@ Exit 0 if every check passes, else 1. --report writes the results as JSON.
 
 Example:
     uv run scripts/check_catalog.py --catalog catalog/next/whoi_cmip6.json \
-        --previous catalog/live/whoi_cmip6.json --report runs/check.json
+        --previous catalog/live/whoi_cmip6.json --report $R/check.json
 """
 
 from __future__ import annotations

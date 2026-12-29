@@ -1,9 +1,11 @@
 #!/bin/bash
 # Read-only NetCDF check: one array task per holdings_*.parquet shard.
 #
-#   mkdir -p logs; SCAN=$PWD/scan OUT=$PWD/ncinfo
+#   SCAN=/proj/cmip6/updates/audit/<date>_L4/scan   # scan_holdings.sbatch output
+#   OUT=/proj/cmip6/catalog/ncinfo/<tree>/$(date +%F)   # read by build_catalog.sbatch
 #   N=$(uv run scripts/check_nc.py --scan "$SCAN" --list-shards | wc -l)
-#   sbatch --array=0-$((N - 1))%20 --export=ALL,SCAN="$SCAN",OUT="$OUT" \
+#   sbatch --array=0-$((N - 1))%20 -o /proj/cmip6/logs/%x_%A_%a.out \
+#       --export=ALL,SCAN="$SCAN",OUT="$OUT" \
 #       slurm/check_nc.sbatch
 # One shard by tag (L2/L3), no array: add SHARD=<tag> (see --list-shards) to
 #   --export and drop --array.
@@ -16,6 +18,7 @@
 #SBATCH --output=logs/check_nc_%A_%a.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${SCAN:?set SCAN to the holdings parquet directory}"
 : "${OUT:?set OUT to the output directory}"

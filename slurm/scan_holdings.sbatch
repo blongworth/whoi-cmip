@@ -2,9 +2,10 @@
 # Read-only holdings scan: one array task per top-level directory of $ROOT.
 #
 # Submit with the array size taken from the shard list, e.g.:
-#   mkdir -p logs; ROOT=/proj/cmip6/data/cmip6 OUT=$PWD/scan
+#   ROOT=/proj/cmip6/data/cmip6 OUT=/proj/cmip6/updates/audit/$(date +%F)_L4/scan
 #   N=$(uv run scripts/audit/scan_holdings.py --root "$ROOT" --list-shards | wc -l)
-#   sbatch --array=0-$((N - 1))%20 --export=ALL,ROOT="$ROOT",OUT="$OUT" \
+#   sbatch --array=0-$((N - 1))%20 -o /proj/cmip6/logs/%x_%A_%a.out \
+#       --export=ALL,ROOT="$ROOT",OUT="$OUT" \
 #       slurm/scan_holdings.sbatch
 # Split big dirs over more tasks: SPLIT="CMIP:CMIP/EC-Earth-Consortium" (colon
 # separated). Use the same value for --list-shards (one --split per dir) and
@@ -27,6 +28,7 @@
 #SBATCH --output=logs/scan_holdings_%A_%a.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${ROOT:?set ROOT to the tree to scan}"
 : "${OUT:?set OUT to the output directory}"

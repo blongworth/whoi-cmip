@@ -673,3 +673,41 @@ def test_plan_moves_quarantine_cli(tmp_path):
     assert m.approved_by is None
     assert len(m.moves) == 1 and m.moves[0].kind == "quarantine"
     assert m.moves[0].dst.endswith("/a/f.nc")
+
+
+def test_run_dir_records_the_log(tree, tmp_path, capsys):
+    """plan --run-dir -> apply and rollback find the log in the manifest; two
+    manifests of one run keep separate logs."""
+    store = tmp_path / "s"
+    for n in ("a", "b"):
+        (store / "d").mkdir(parents=True, exist_ok=True)
+        (store / "d" / f"{n}.nc").write_text(n)
+        (tmp_path / f"{n}.txt").write_text(f"{store / 'd' / n}.nc\n")
+        rc = plan_moves.main(
+            [
+                *("quarantine", "--paths", str(tmp_path / f"{n}.txt")),
+                *("--store-root", str(store)),
+                *("--quarantine-root", str(tmp_path / "q" / n)),
+                *("--run-dir", str(tmp_path / "run")),
+                *("--out", str(tmp_path / f"moves-{n}.yaml")),
+            ]
+        )
+        assert rc == 0
+        path = tmp_path / f"moves-{n}.yaml"
+        m = load(path, MoveManifest)
+        assert m.log == str((tmp_path / "run").resolve() / f"moves-{n}.jsonl")
+        ok = {"approved_by": "t", "approved_on": date(2026, 12, 28)}
+        dump(m.model_copy(update=ok), path)
+        assert apply_moves.main(["--manifest", str(path), "--execute"]) == 0
+    assert not list((store / "d").iterdir())
+    a = str(tmp_path / "moves-a.yaml")
+    assert rollback_moves.main(["--manifest", a, "--execute"]) == 0
+    assert [p.name for p in (store / "d").iterdir()] == ["a.nc"]
+
+
+def test_log_required_without_run_dir(tmp_path):
+    f = tmp_path / "m.yaml"
+    dump(manifest([]), f)
+    for cli in (apply_moves, rollback_moves):
+        with pytest.raises(SystemExit):
+            cli.main(["--manifest", str(f)])

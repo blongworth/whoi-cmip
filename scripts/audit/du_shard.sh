@@ -8,13 +8,13 @@
 # replace cmip6/CMIP with its cmip6/CMIP/* subdirs if it dominates:
 #   bash scripts/audit/du_shard.sh --list > shards.txt
 #
-# Submit (logs/ must exist; %16 caps concurrent walkers, tune 8-32;
+# Submit (%16 caps concurrent walkers, tune 8-32;
 # add --partition/--account as the cluster requires):
-#   mkdir -p logs
-#   sbatch --array=1-$(wc -l < shards.txt)%16 scripts/audit/du_shard.sh
+#   sbatch --array=1-$(wc -l < shards.txt)%16 -o /proj/cmip6/logs/%x_%A_%a.out \
+#       scripts/audit/du_shard.sh
 #
 # Try one shard by hand first:
-#   SLURM_ARRAY_TASK_ID=1 OUT=runs/du/test bash scripts/audit/du_shard.sh
+#   SLURM_ARRAY_TASK_ID=1 OUT=/tmp/du-test bash scripts/audit/du_shard.sh
 #
 # Output: $OUT/<task>.tsv, one line, no header:
 #   shard files apparent_bytes allocated_bytes nonnc_files nonnc_bytes errors
@@ -27,6 +27,7 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=logs/du_%A_%a.log
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 ROOT=${ROOT:-/proj/cmip6/data}
 
@@ -41,7 +42,8 @@ if [[ "${1:-}" == "--list" ]]; then
 fi
 
 SHARDS=${SHARDS:-shards.txt}
-OUT=${OUT:-runs/du/${SLURM_ARRAY_JOB_ID:-manual}}
+RUNS=${RUNS:-/proj/cmip6/updates}
+OUT=${OUT:-$RUNS/audit/du_${SLURM_ARRAY_JOB_ID:-manual}}
 task=${SLURM_ARRAY_TASK_ID:?set SLURM_ARRAY_TASK_ID}
 mkdir -p "$OUT"
 

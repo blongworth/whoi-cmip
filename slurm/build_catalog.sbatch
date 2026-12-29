@@ -5,19 +5,20 @@
 # docs/todo.md); the job then exits 1, and whoi_cmip6 is summarized only if its
 # own check passed.
 #
-#   mkdir -p logs
-#   sbatch --export=ALL,OUT=$PWD/runs/$(date +%F)_catalog,NCINFO=$PWD/runs/<date>_L4/ncinfo \
+#   sbatch -o /proj/cmip6/logs/%x_%j.out \
+#       --export=ALL,PRODUCT=glorys12v1,OUT=/proj/cmip6/updates/glorys12v1/$(date +%F)_catalog \
 #       slurm/build_catalog.sbatch
+# (all products: no PRODUCT, OUT=/proj/cmip6/updates/audit/$(date +%F)_catalog)
 # Smoke test on one subtree first (cmip6 only):
-#   ... --export=ALL,OUT=...,NCINFO=...,PRODUCT=cmip6,SUBTREE=/proj/cmip6/data/cmip6/CMIP/NCAR/CESM2
+#   ... --export=ALL,OUT=...,PRODUCT=cmip6,SUBTREE=/proj/cmip6/data/cmip6/CMIP/NCAR/CESM2
 # Chain the full build after a successful smoke test:
 #   J=$(sbatch --parsable ...smoke...); sbatch --dependency=afterok:$J ...full...
 #
-# Needs: OUT, NCINFO (one ncinfo dir, or several separated by ":", e.g.
-# $R/ncinfo_ocean_reanalysis:$R/ncinfo_cmems:$R/ncinfo_prism). For a file in
-# several, the last dir wins: put re-checks after repairs after the audit's
-# ncinfo (e.g. $L4/ncinfo:$R/ncinfo_post).
-# Optional: MANIFEST (default manifests/catalogs.yaml),
+# Needs: OUT.
+# Optional: NCINFO_ROOT (default /proj/cmip6/catalog/ncinfo: every
+# <tree>/<date>/ under it, later dates winning), or NCINFO to pick single
+# dirs instead (separated by ":"; for a file in several, the last dir wins).
+# MANIFEST (default manifests/catalogs.yaml),
 # PRODUCT (one product name), INCLUDE_DISABLED=1 (with PRODUCT: build it even
 # if not enabled yet), SUBTREE (crawl one subtree; cmip6 only; not ROOT, which
 # the runbook exports as the store root).
@@ -31,9 +32,10 @@
 #SBATCH --output=logs/build_catalog_%j.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 : "${OUT:?set OUT to the output directory}"
-: "${NCINFO:?set NCINFO to the ncinfo parquet directory}"
+NCINFO_ROOT="${NCINFO_ROOT:-/proj/cmip6/catalog/ncinfo}"
 MANIFEST="${MANIFEST:-manifests/catalogs.yaml}"
 
 cd "${SLURM_SUBMIT_DIR}"
@@ -42,13 +44,17 @@ mkdir -p "$OUT/checks"
 export HDF5_USE_FILE_LOCKING=FALSE
 
 args=(--manifest "$MANIFEST" --out "$OUT" --jobs "${SLURM_CPUS_PER_TASK:-1}")
-IFS=: read -ra ncinfo_dirs <<< "$NCINFO"
-for d in "${ncinfo_dirs[@]}"; do args+=(--ncinfo "$d"); done
+if [[ -n "${NCINFO:-}" ]]; then
+    IFS=: read -ra ncinfo_dirs <<< "$NCINFO"
+    for d in "${ncinfo_dirs[@]}"; do args+=(--ncinfo "$d"); done
+else
+    args+=(--ncinfo-root "$NCINFO_ROOT")
+fi
 [[ -n "${PRODUCT:-}" ]] && args+=(--product "$PRODUCT")
 [[ -n "${INCLUDE_DISABLED:-}" ]] && args+=(--include-disabled)
 [[ -n "${SUBTREE:-}" ]] && args+=(--root "$SUBTREE")
 
-echo "host=$(hostname) out=${OUT} ncinfo=${NCINFO} product=${PRODUCT:-all} subtree=${SUBTREE:-all}"
+echo "host=$(hostname) out=${OUT} ncinfo=${NCINFO:-$NCINFO_ROOT} product=${PRODUCT:-all} subtree=${SUBTREE:-all}"
 uv run --frozen scripts/build_catalog.py "${args[@]}"
 
 failed=()

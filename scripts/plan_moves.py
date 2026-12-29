@@ -47,13 +47,13 @@ Examples:
 from __future__ import annotations
 
 import argparse
-import getpass
 import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import polars as pl
 
+from whoi_cmip.identity import who
 from whoi_cmip.manifest import (
     FetchManifest,
     MoveManifest,
@@ -127,6 +127,11 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--note", help="why (kept on each move)")
     for p in (r, g, i, x, q, d):
         p.add_argument("--out", required=True)
+        p.add_argument(
+            "--run-dir",
+            help="run directory (/proj/cmip6/updates/<scope>/<stamp>): records "
+            "<run-dir>/<name of --out>.jsonl in the manifest as its move log",
+        )
     args = ap.parse_args(argv)
     approved_by = approved_on = None
 
@@ -152,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
             log = pl.read_parquet(args.download_log) if args.download_log else None
             why_not = auto_approvable(policy, moves, report, log)
             if why_not is None:
-                approved_by = f"auto (auto_install: additions; {getpass.getuser()})"
+                approved_by = f"auto (auto_install: additions; {who()})"
                 approved_on = date.today()
                 print(
                     "auto-approved: additions only, all checks passed", file=sys.stderr
@@ -195,10 +200,13 @@ def main(argv: list[str] | None = None) -> int:
 
     m = MoveManifest(
         created=datetime.now(UTC),
-        created_by=f"plan_moves.py {args.cmd} ({getpass.getuser()})",
+        created_by=f"plan_moves.py {args.cmd} ({who()})",
         description=desc,
         approved_by=approved_by,
         approved_on=approved_on,
+        log=str(Path(args.run_dir).resolve() / f"{Path(args.out).stem}.jsonl")
+        if args.run_dir
+        else None,
         moves=moves,
     )
     out = Path(args.out)

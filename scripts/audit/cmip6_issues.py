@@ -7,9 +7,9 @@ Writes to --out:
     issues.md        counts by class/reason, top source_ids and dirs
 
 Example (HPC, L4 outputs):
-    R=runs/2026-11-12_L4
+    R=/proj/cmip6/updates/audit/2026-11-12_L4
     uv run scripts/audit/cmip6_issues.py --scan $R/scan --ncinfo $R/ncinfo \
-        --gaps $R/gaps --out runs/$(date +%F)_repair0
+        --gaps $R/gaps --out /proj/cmip6/updates/audit/$(date +%F)_repair0
 """
 
 from __future__ import annotations

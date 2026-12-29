@@ -208,10 +208,18 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
       `sg-cmip6-mgr` 755 without setgid, so subdirectories made by the installs
       are `blongworth:domain_users` 755 (ERA5's are `sg-cmip6-mgr`, `rwxrwsr-x`).
       maintainer: `chgrp -R sg-cmip6-mgr` and `chmod g+ws` on the directories before
-      the service account takes over. `data/cesm` and `data/reanalysis` also have
+      the service account takes over (`scripts/audit/fix_modes.py`;
+      `docs/service-account.md`, section 2). `data/cesm` and `data/reanalysis` also have
       group `domain_users` (seen 2026-12-28).
-- [ ] **Service account** for the ERA5 and ERA5T jobs (the maintainer's account for
-      now; move with `scripts/schedule.sh --install` / `--remove`).
+- [ ] **Service account**: code ready 2026-12-28; requests, permissions, setup,
+      trial and cutover are in `docs/service-account.md`. Not before the ERA5
+      October run (2027-01-08).
+- [ ] **Project-owned CDS and Earthdata accounts** for the service account
+      (dataset licenses accepted there; Earthdata tokens last about 60 days). It
+      starts with the maintainer's own keys.
+- [ ] **Retention** for `/proj/cmip6/logs` and `/proj/cmip6/updates`: nothing
+      clears them.
+- [ ] **Alert when cron stops submitting**: nothing reports a missed Monday run.
 - [ ] **ERA5T files of dropped variables**: the four files were quarantined
       2026-12-28 (`/proj/cmip6/tmp/quarantine/20261228T135652Z`). Left
       (maintainer): `rmdir` the two empty dirs under
@@ -262,8 +270,8 @@ runs, and when"); the rest needs planning in `docs/deploy-plan.md` and
       installed.
 - [ ] **Generic products** (GLORYS, SODA): new files stay invalid until
       `check_nc.py` is re-run on them; make that a required update step.
-      Proposal for scheduled rebuilds: a persistent ncinfo per tree
-      (`/proj/cmip6/catalog/ncinfo/<tree>/`) and an incremental `check_nc.py`
+      `build_catalog.sbatch` now reads `/proj/cmip6/catalog/ncinfo/<tree>/<date>/`
+      by default. Still proposed: an incremental `check_nc.py`
       mode that reads only new paths or ones whose size or mtime changed.
 - [ ] **Runbook section "Updating a product"** (`docs/audit-runbook.md`), once
       the above is decided: plan, download, approve, move, `check_nc` (generic),

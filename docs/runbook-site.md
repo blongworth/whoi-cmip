@@ -24,15 +24,15 @@ pull() { sudo -u cmipsite /srv/cmip/bin/pull_site.sh "$@"; }
 
 1. Preview locally: `uv run quarto preview site`.
 2. Merge to `main` (CI must pass).
-3. On HPC, in the clone:
+3. On HPC, as the service account (in a personal clone: `uv run wcmip`):
 
    ```bash
-   git pull && scripts/submit_site_build.sh
+   wcmip pull && wcmip site --submit
    ```
 
    The wrapper mails a failed build to `$CMIP_NOTIFY_EMAIL`. Set it once in
    `~/.bashrc` (`export CMIP_NOTIFY_EMAIL=<your address>`), not in the repo.
-   Without it the wrapper warns and submits anyway: Slurm here has no mail
+   Without it `wcmip` refuses: Slurm here has no mail
    domain, so failure mail without `--mail-user` reaches no one.
 
    The VM picks the release up within 15 minutes of the job ending (later
@@ -55,7 +55,7 @@ systemctl list-timers cmip-pull.timer
 `current` and `staging` should both point at the `LATEST` stamp unless
 `HOLD` is set.
 
-On HPC: `logs/site_<job>.log`; Slurm mails `$CMIP_NOTIFY_EMAIL` on failure
+On HPC: `/proj/cmip6/logs/cmip-site_<job>.out`; Slurm mails `$CMIP_NOTIFY_EMAIL` on failure
 (when submitted with `scripts/submit_site_build.sh`).
 
 ## Bad release
@@ -91,7 +91,7 @@ next timer run or start it now: `sudo systemctl start cmip-pull.service`.
 ## A build failed on HPC
 
 Nothing changes on the site: `LATEST` is written only after a complete
-release. Read `logs/site_<job>.log`, fix, and re-run. Common causes:
+release. Read `/proj/cmip6/logs/cmip-site_<job>.out`, fix, and re-run. Common causes:
 
 - A live catalog CSV is missing for an enabled product in
   `manifests/catalogs.yaml` (`missing /proj/cmip6/catalog/live/whoi_<name>.csv`).

@@ -20,7 +20,7 @@ Per archive (``extract_archive``):
    at the start of the file name is present (``expect_var``); its first time
    is in the ``YYYYMM`` named in the file name. Archives named ``_YYYY`` must
    hold exactly the 12 months of that year.
-4. Copy it to ``<staging>/<rel>`` (``.part``, then rename; mode 644), where
+4. Copy it to ``<staging>/<rel>`` (``.part``, then rename; mode 664), where
    ``<rel>`` is the archive's directory relative to the store root plus the
    member's base name.
 
@@ -266,7 +266,7 @@ def extract_archive(
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 part = dst.with_name(dst.name + ".part")
                 shutil.copyfile(out, part)
-                os.chmod(part, 0o644)
+                os.chmod(part, 0o664)
                 if part.stat().st_size != r["staged_bytes"]:
                     part.unlink()
                     r.update(status="stage_size_mismatch")

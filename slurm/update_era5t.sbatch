@@ -31,11 +31,10 @@
 #
 # Scheduled weekly (Mondays 03:00 UTC) from cron on hydra-l1, installed with
 # scripts/schedule.sh from slurm/schedule.cron (docs/runbook-era5t.md). By hand, from the repo root:
-#   sbatch --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
+#   sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,MODE=refresh,EXPIRE=execute slurm/update_era5t.sbatch
 # Other uses:
-#   mkdir -p logs
-#   sbatch --export=ALL,EXPIRE=execute slurm/update_era5t.sbatch
-#   sbatch --export=ALL,MODE=update slurm/update_era5t.sbatch   # no refresh
+#   sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,EXPIRE=execute slurm/update_era5t.sbatch
+#   sbatch -o /proj/cmip6/logs/%x_%j.out --export=ALL,MODE=update slurm/update_era5t.sbatch   # no refresh
 # Resubmit with the same STAMP to resume (the plan is reused).
 #
 #SBATCH --job-name=update_era5t
@@ -46,6 +45,7 @@
 #SBATCH --output=logs/update_era5t_%j.out
 
 set -euo pipefail
+umask 002 # group-writable output: maintainers and the service account share it
 
 PRODUCT=era5t
 SPEC="manifests/products/era5t.yaml"

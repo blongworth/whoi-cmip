@@ -3,6 +3,14 @@ title: "WHOI CMIP Data Server"
 toc: false
 ---
 
+::: {.callout-important}
+## cmip6.whoi.edu has been shut down
+
+This site replaces it. See
+[where things moved](blog/posts/2027-01-old-site-shutdown/index.qmd),
+including new download URLs.
+:::
+
 ::: {.callout-warning}
 ## Preview
 
